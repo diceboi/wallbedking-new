@@ -6588,13 +6588,21 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                     </span>
                   ) : (
                     <>
-                      <span className="text-[9px] uppercase tracking-widest text-wbk-black/80 font-semibold flex items-center gap-1">
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${isOutOfStock ? "bg-red-600" : "bg-green-600"}`}
-                        />
-                        <span>{t("common.total", "Total")}</span>
-                      </span>
-                      <div className="flex items-baseline gap-1.5">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[9px] uppercase tracking-widest text-wbk-black/80 font-semibold flex items-center gap-1">
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${isOutOfStock ? "bg-red-600" : "bg-green-600"}`}
+                          />
+                          <span>{t("common.total", "Total")}</span>
+                        </span>
+                        {productPricing.isOnSale && (
+                          <span className="text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wider bg-wbk-black text-white px-1 sm:px-1.5 py-0.5 rounded-none leading-none">
+                            {productPricing.discountLabel ||
+                              t("product.sale", "Sale")}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-baseline gap-1.5 mt-0.5">
                         <span
                           className={`font-bold text-sm sm:text-xl md:text-2xl leading-none ${
                             productPricing.isOnSale
@@ -6605,19 +6613,13 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                           {formatPrice(totalDecimal, locale)}
                         </span>
                         {productPricing.isOnSale && (
-                          <span className="text-[10px] sm:text-xs text-black line-through font-normal hidden sm:inline">
+                          <span className="text-[10px] sm:text-xs text-wbk-black/75 line-through font-normal leading-none">
                             {formatPrice(
                               productPricing.regularRaw +
                                 sofaSurcharge +
                                 regularCabinetSurcharge,
                               locale,
                             )}
-                          </span>
-                        )}
-                        {productPricing.isOnSale && (
-                          <span className="text-[9px] font-bold uppercase tracking-wider bg-wbk-black text-white px-1.5 py-0.5 rounded-none hidden xs:inline-block">
-                            {productPricing.discountLabel ||
-                              t("product.sale", "Sale")}
                           </span>
                         )}
                       </div>

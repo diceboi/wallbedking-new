@@ -351,7 +351,7 @@ export function Header() {
           </nav>
 
           {/* Tablet/Compact Full-Height Borderless SearchBar (md to < 1440px) */}
-          <div className="hidden md:flex min-[1440px]:hidden flex-1 items-stretch h-full max-w-md mx-2 min-w-0">
+          <div className="hidden md:max-[1440px]:flex flex-1 items-stretch h-full max-w-md mx-2 min-w-0">
             <SearchBar compact />
           </div>
 
