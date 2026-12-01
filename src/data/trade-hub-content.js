@@ -10,19 +10,34 @@ export const PARTNER_ROLES = [
 
 export const PRODUCT_RANGE_MEDIA = {
   classic: {
+    slug: "classic-morphy-bed",
     image:
       "https://unrqbejocbteebsworuq.supabase.co/storage/v1/object/public/ProductImages/wallbeds/1K/160x200-CV-MORPHY_5.webp",
-    href: "/products/beds?collection=morphy",
+    hoverImage:
+      "https://unrqbejocbteebsworuq.supabase.co/storage/v1/object/public/ProductImages/wallbeds/1K/160x200-CV-MORPHY_1-m.webp",
+    href: "/products/beds/classic-morphy-bed",
+    isIntegrated: false,
+    colors: ["#A5988E", "#D2AA7C", "#E4E0DE", "#090A0A"],
   },
   studio: {
+    slug: "studio-morphy-bed",
     image:
       "https://unrqbejocbteebsworuq.supabase.co/storage/v1/object/public/ProductImages/wallbeds/1K/160x200-SV-MORPHY_5.webp",
-    href: "/products/beds?collection=morphy",
+    hoverImage:
+      "https://unrqbejocbteebsworuq.supabase.co/storage/v1/object/public/ProductImages/wallbeds/1K/160x200-SV-MORPHY_1-m.webp",
+    href: "/products/beds/studio-morphy-bed",
+    isIntegrated: false,
+    colors: ["#A5988E", "#D2AA7C", "#E4E0DE", "#090A0A"],
   },
   integrated: {
+    slug: "integrated-morphy-bed",
     image:
       "https://unrqbejocbteebsworuq.supabase.co/storage/v1/object/public/ProductImages/wallbeds/1K/160x200-IV-MORPHY_5.webp",
-    href: "/products/beds?collection=morphy",
+    hoverImage:
+      "https://unrqbejocbteebsworuq.supabase.co/storage/v1/object/public/ProductImages/wallbeds/1K/160x200-IV-MORPHY_1-m.webp",
+    href: "/products/beds/integrated-morphy-bed",
+    isIntegrated: true,
+    colors: ["#A5988E", "#D2AA7C", "#E4E0DE", "#090A0A"],
   },
 };
 

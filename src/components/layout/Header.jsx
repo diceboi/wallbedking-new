@@ -348,15 +348,10 @@ export function Header() {
             <MainMenu />
           </nav>
 
-          {/* Tablet/Compact Full-Height Borderless SearchBar (md to < 1440px) */}
-          <div className="hidden md:flex min-[1440px]:hidden flex-1 items-stretch h-full max-w-md mx-2 min-w-0">
-            <SearchBar compact />
-          </div>
-
-          {/* Right section: Desktop Search Icon Dropdown, Language, Account, Cart, MobileToggle */}
+          {/* Right section: Search Icon Dropdown, Language, Account, Cart, MobileToggle */}
           <div className="flex items-center gap-2.5 sm:gap-3 xl:gap-3 shrink-0">
-            {/* Desktop Compact Search Icon with Dropdown (>= 1440px) */}
-            <div className="hidden min-[1440px]:flex items-center">
+            {/* Compact Search Icon Button with Dropdown (md+) */}
+            <div className="hidden md:flex items-center">
               <SearchBar dropdown />
             </div>
             {/* Language Selector Dropdown */}
