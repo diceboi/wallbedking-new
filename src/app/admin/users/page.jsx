@@ -26,8 +26,10 @@ import {
   IconEdit,
   IconExternalLink,
   IconBuildingStore,
+  IconBriefcase,
 } from "@tabler/icons-react";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { AdminTradeApplicationsTab } from "@/components/admin/AdminTradeApplicationsTab";
 import {
   WHOLESALE_MARKETS,
   WHOLESALE_TIER_TYPES,
@@ -37,6 +39,8 @@ import {
 export default function AdminUsersPage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("users"); // 'users' | 'trade_applications'
+  const [tradeStats, setTradeStats] = useState({ total: 0, pending: 0 });
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all"); // 'all' | 'admin' | 'customer'
   const [hasProfilesTable, setHasProfilesTable] = useState(false);
@@ -145,6 +149,14 @@ export default function AdminUsersPage() {
 
   useEffect(() => {
     fetchUsers();
+    fetch("/api/admin/trade-applications", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.success && data.stats) {
+          setTradeStats(data.stats);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const fetchUsers = async () => {
@@ -504,7 +516,33 @@ SELECT
   NOW()
 FROM auth.users u
 ON CONFLICT (id) DO UPDATE
-SET email = EXCLUDED.email, role = EXCLUDED.role, updated_at = NOW();`;
+SET email = EXCLUDED.email, role = EXCLUDED.role, updated_at = NOW();
+
+-- Trade Partner Applications (from /trade Hub)
+CREATE TABLE IF NOT EXISTS public.trade_applications (
+  id BIGSERIAL PRIMARY KEY,
+  full_name TEXT NOT NULL,
+  company_name TEXT DEFAULT '',
+  email TEXT NOT NULL,
+  phone TEXT DEFAULT '',
+  partner_type TEXT DEFAULT 'fitter_installer',
+  location TEXT DEFAULT '',
+  message TEXT DEFAULT '',
+  details JSONB DEFAULT '{}'::jsonb,
+  locale TEXT DEFAULT 'en',
+  status TEXT DEFAULT 'pending',
+  admin_notes TEXT DEFAULT '',
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_trade_applications_status ON public.trade_applications (status);
+CREATE INDEX IF NOT EXISTS idx_trade_applications_email ON public.trade_applications (email);
+ALTER TABLE public.trade_applications ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Service role full access on trade_applications" ON public.trade_applications;
+CREATE POLICY "Service role full access on trade_applications"
+  ON public.trade_applications FOR ALL TO service_role
+  USING (true) WITH CHECK (true);`;
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(sqlSchema);
@@ -516,10 +554,10 @@ SET email = EXCLUDED.email, role = EXCLUDED.role, updated_at = NOW();`;
     <div className="space-y-6">
       {/* Top Header */}
       <AdminPageHeader
-        badge="Customer & Access Management"
-        title="Users & Roles"
-        count={totalCount}
-        description="Manage registered store customers, delivery addresses, saved 3D designs, and administrator roles."
+        badge="Customer, Trade & Access Management"
+        title="Users & Trade Partners"
+        count={activeTab === "users" ? totalCount : tradeStats.total}
+        description="Manage registered store customers, wholesale partners, administrator roles, and incoming Trade Hub applications."
         actions={
           <>
             <button
@@ -542,7 +580,49 @@ SET email = EXCLUDED.email, role = EXCLUDED.role, updated_at = NOW();`;
             </button>
           </>
         }
-      />
+      >
+        <div className="flex flex-wrap items-center gap-1.5 bg-[#F4F2F0] p-1 border border-wbk-lightgrey/80 w-fit">
+          <button
+            type="button"
+            onClick={() => setActiveTab("users")}
+            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer ${
+              activeTab === "users"
+                ? "bg-wbk-black text-white shadow-2xs"
+                : "text-wbk-brown hover:text-wbk-black"
+            }`}
+          >
+            <IconUsers size={15} />
+            <span>Registered Users ({totalCount})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("trade_applications")}
+            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer ${
+              activeTab === "trade_applications"
+                ? "bg-wbk-black text-white shadow-2xs"
+                : "text-wbk-brown hover:text-wbk-black"
+            }`}
+          >
+            <IconBriefcase size={15} />
+            <span>Trade Applications ({tradeStats.total})</span>
+            {tradeStats.pending > 0 && (
+              <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-wbk-gold text-wbk-black leading-none">
+                {tradeStats.pending} new
+              </span>
+            )}
+          </button>
+        </div>
+      </AdminPageHeader>
+
+      {activeTab === "trade_applications" ? (
+        <AdminTradeApplicationsTab
+          users={users}
+          onOpenWholesaleModal={handleOpenWholesaleModal}
+          onOpenSqlModal={() => setShowSqlModal(true)}
+          onStatsChange={setTradeStats}
+        />
+      ) : (
+        <>
 
       {/* Alert message */}
       {message && (
@@ -900,6 +980,8 @@ SET email = EXCLUDED.email, role = EXCLUDED.role, updated_at = NOW();`;
           View SQL Script
         </button>
       </div>
+        </>
+      )}
 
       {/* User Delivery Addresses Modal (Admin) */}
       {selectedUserForAddresses && (

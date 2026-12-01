@@ -574,7 +574,7 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
     const matchUs = variants.find(
       (v) =>
         (v.sizeSlug_us || "").toLowerCase().replace(/[^a-z0-9]/g, "") ===
-          clean ||
+        clean ||
         (v.size_us || "").toLowerCase().replace(/[^a-z0-9]/g, "") === clean ||
         (v.size_eu || "").toLowerCase().replace(/[^a-z0-9]/g, "") === clean,
     );
@@ -750,11 +750,11 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
     if (!familyVariants || familyVariants.length === 0) {
       const defaultLabel = isUS
         ? activeProduct.size_us ||
-          formatSizeLabelI18n(
-            activeProduct.sizeLabel || "Standard",
-            "us",
-            activeProduct,
-          )
+        formatSizeLabelI18n(
+          activeProduct.sizeLabel || "Standard",
+          "us",
+          activeProduct,
+        )
         : activeProduct.size_eu || activeProduct.sizeLabel || "Standard";
       return [
         {
@@ -877,8 +877,8 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
           selectedVariant.size_us ||
           formatSizeLabelI18n(
             selectedVariant.sizeLabel ||
-              selectedVariant.size ||
-              selectedVariant.name,
+            selectedVariant.size ||
+            selectedVariant.name,
             "us",
             selectedVariant,
           )
@@ -967,10 +967,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
       // Bed variants scoped by format
       const bedFormatVariants = isBedProduct
         ? familyVariants.filter(
-            (v) =>
-              (v.orientation || "Vertical").toLowerCase() ===
-              initialFormat.toLowerCase(),
-          )
+          (v) =>
+            (v.orientation || "Vertical").toLowerCase() ===
+            initialFormat.toLowerCase(),
+        )
         : familyVariants;
       const searchPool =
         bedFormatVariants.length > 0 ? bedFormatVariants : familyVariants;
@@ -989,7 +989,7 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
               v.slug === sizeQuery ||
               v.sizeLabel === sizeQuery ||
               (v.sizeSlug || "").toLowerCase().replace(/[^a-z0-9]/g, "") ===
-                cleanSize),
+              cleanSize),
         );
         if (!targetVariant) {
           const colorVariants = searchPool.filter(
@@ -1044,17 +1044,17 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
         targetVariant = isTableProduct
           ? searchPool[0]
           : findMatchingVariant(searchPool, "135x190") ||
-            findMatchingVariant(searchPool, "160x200") ||
-            searchPool[0];
+          findMatchingVariant(searchPool, "160x200") ||
+          searchPool[0];
       }
 
       if (targetVariant) {
         setSelectedVariant(targetVariant);
         setProductSize(
           targetVariant.sizeLabel ||
-            targetVariant.size ||
-            targetVariant.name ||
-            "Standard",
+          targetVariant.size ||
+          targetVariant.name ||
+          "Standard",
         );
         if (targetVariant.sub_category) {
           setProductStyle(targetVariant.sub_category);
@@ -1066,9 +1066,9 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
         setSelectedVariant(activeProduct);
         setProductSize(
           activeProduct.sizeLabel ||
-            activeProduct.size ||
-            activeProduct.name ||
-            "Standard",
+          activeProduct.size ||
+          activeProduct.name ||
+          "Standard",
         );
       }
 
@@ -1343,9 +1343,9 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
         setSelectedVariant(nextVariant);
         setProductSize(
           nextVariant.sizeLabel ||
-            nextVariant.size ||
-            nextVariant.name ||
-            "Standard",
+          nextVariant.size ||
+          nextVariant.name ||
+          "Standard",
         );
         if (nextVariant.sub_category) setProductStyle(nextVariant.sub_category);
         if (nextVariant.orientation) setProductFormat(nextVariant.orientation);
@@ -1357,10 +1357,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
       const currentColor = selectedVariant?.color || activeProduct?.color;
       const pool = isBedProduct
         ? familyVariants.filter(
-            (v) =>
-              (v.orientation || "Vertical").toLowerCase() ===
-              (productFormat || "Vertical").toLowerCase(),
-          )
+          (v) =>
+            (v.orientation || "Vertical").toLowerCase() ===
+            (productFormat || "Vertical").toLowerCase(),
+        )
         : familyVariants;
       const searchPool = pool.length > 0 ? pool : familyVariants;
 
@@ -1413,12 +1413,12 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
 
       const match =
         (targetProduct &&
-        searchPool.some(
-          (p) =>
-            (p.id && p.id === targetProduct.id) ||
-            (p.sku && p.sku === targetProduct.sku) ||
-            p.slug === targetProduct.slug,
-        )
+          searchPool.some(
+            (p) =>
+              (p.id && p.id === targetProduct.id) ||
+              (p.sku && p.sku === targetProduct.sku) ||
+              p.slug === targetProduct.slug,
+          )
           ? targetProduct
           : null) ||
         searchPool.find((v) => {
@@ -1527,12 +1527,12 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
   const displayProduct = selectedVariant || activeProduct;
   const isComingSoon = Boolean(
     !isWholesale &&
-      (displayProduct?.is_coming_soon ||
-        activeProduct?.is_coming_soon ||
-        (Array.isArray(displayProduct?.tags) &&
-          displayProduct.tags.includes("coming-in-january")) ||
-        (Array.isArray(activeProduct?.tags) &&
-          activeProduct.tags.includes("coming-in-january"))),
+    (displayProduct?.is_coming_soon ||
+      activeProduct?.is_coming_soon ||
+      (Array.isArray(displayProduct?.tags) &&
+        displayProduct.tags.includes("coming-in-january")) ||
+      (Array.isArray(activeProduct?.tags) &&
+        activeProduct.tags.includes("coming-in-january"))),
   );
   const currentWholesalePricing = useMemo(() => {
     if (!isWholesale || !wholesaleAuthorized) return null;
@@ -1721,8 +1721,8 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
   ).toLowerCase();
   const isIntegratedMorphy = Boolean(
     isMorphyBed &&
-      (effectiveStyle.includes("integrated") ||
-        (productSlug || "").toLowerCase().includes("integrated")),
+    (effectiveStyle.includes("integrated") ||
+      (productSlug || "").toLowerCase().includes("integrated")),
   );
   const canSelectCabinet = Boolean(
     isIntegratedMorphy && isCabinetEligibleSize(displayProduct, productSize, locale),
@@ -1849,12 +1849,12 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
   );
   const cabinetPriceValue = canSelectCabinet
     ? calculateCabinetPrice(
-        displayProduct,
-        productFormat,
-        productSize,
-        currentPrice,
-        locale,
-      )
+      displayProduct,
+      productFormat,
+      productSize,
+      currentPrice,
+      locale,
+    )
     : 0;
   const sofaSurcharge = isMorphyBed && sofaIncluded ? sofaPriceValue : 0;
   const cabinetSurcharge =
@@ -2456,25 +2456,25 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
       price: totalDecimal,
       options: isTableProduct
         ? {
-            finish: parseTableFinish(displayProduct, 0, familyVariants).label,
-            material:
-              displayProduct.material || activeProduct?.material || "Standard",
-            sku: displayProduct.sku,
-            dimensions: displayProduct.table_size || displayProduct.dimensions,
-          }
+          finish: parseTableFinish(displayProduct, 0, familyVariants).label,
+          material:
+            displayProduct.material || activeProduct?.material || "Standard",
+          sku: displayProduct.sku,
+          dimensions: displayProduct.table_size || displayProduct.dimensions,
+        }
         : {
-            size: formatSizeLabel(productSize, locale) || "Standard",
-            orientation: productFormat,
-            type: productStyle,
-            sofaIncluded: Boolean(sofaIncluded),
-            sofaPrice: sofaPriceValue,
-            ...(canSelectCabinet
-              ? {
-                  cabinetIncluded: hasCabinetSelected,
-                  cabinetPrice: cabinetPriceValue,
-                }
-              : {}),
-          },
+          size: formatSizeLabel(productSize, locale) || "Standard",
+          orientation: productFormat,
+          type: productStyle,
+          sofaIncluded: Boolean(sofaIncluded),
+          sofaPrice: sofaPriceValue,
+          ...(canSelectCabinet
+            ? {
+              cabinetIncluded: hasCabinetSelected,
+              cabinetPrice: cabinetPriceValue,
+            }
+            : {}),
+        },
       href: `/products/${categorySlug}/${productSlug}${isTableProduct && displayProduct?.slug ? `?variant=${displayProduct.slug}` : productSize ? `?size=${encodeURIComponent(productSize)}` : ""}`,
     };
 
@@ -2552,35 +2552,35 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
       ? displayProduct.gallery
       : isTableProduct || isSpecialtyProduct
         ? [
-            {
-              src: displayProduct.image,
-              alt: `${displayProduct.name || "Product"} Primary View`,
-            },
-            ...(displayProduct.hover_image || displayProduct.hoverImage
-              ? [
-                  {
-                    src:
-                      displayProduct.hover_image || displayProduct.hoverImage,
-                    alt: `${displayProduct.name || "Product"} View 2`,
-                  },
-                ]
-              : []),
-          ]
+          {
+            src: displayProduct.image,
+            alt: `${displayProduct.name || "Product"} Primary View`,
+          },
+          ...(displayProduct.hover_image || displayProduct.hoverImage
+            ? [
+              {
+                src:
+                  displayProduct.hover_image || displayProduct.hoverImage,
+                alt: `${displayProduct.name || "Product"} View 2`,
+              },
+            ]
+            : []),
+        ]
         : [
-            {
-              src: displayProduct.image,
-              alt: `${localizedProductName} Primary View`,
-            },
-            {
-              src: displayProduct.hover_image || displayProduct.hoverImage,
-              alt: `${localizedProductName} Open View`,
-            },
-            ...GLOBAL_GALLERY_TEMPLATES.filter(
-              (img) =>
-                img.src !== displayProduct.image &&
-                img.src !== displayProduct.hover_image,
-            ),
-          ];
+          {
+            src: displayProduct.image,
+            alt: `${localizedProductName} Primary View`,
+          },
+          {
+            src: displayProduct.hover_image || displayProduct.hoverImage,
+            alt: `${localizedProductName} Open View`,
+          },
+          ...GLOBAL_GALLERY_TEMPLATES.filter(
+            (img) =>
+              img.src !== displayProduct.image &&
+              img.src !== displayProduct.hover_image,
+          ),
+        ];
 
   const galleryImages = useMemo(() => {
     if (!parsedProductVideo) return baseGalleryImages;
@@ -2846,22 +2846,22 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
               <h1 className="font-new-york text-2xl sm:text-3xl text-wbk-black leading-tight tracking-tight">
                 {isTableProduct
                   ? activeProduct?.title ||
-                    activeProduct?.name?.split(" - ")[0] ||
-                    displayProduct?.title ||
-                    displayProduct?.name?.split(" - ")[0]
+                  activeProduct?.name?.split(" - ")[0] ||
+                  displayProduct?.title ||
+                  displayProduct?.name?.split(" - ")[0]
                   : localizedProductName}
               </h1>
               <div className="flex flex-wrap items-center gap-2 text-xs font-poppins text-wbk-brown">
                 {(displayProduct?.sku ||
                   activeProduct?.sku ||
                   familyVariants?.find((v) => v.sku)?.sku) && (
-                  <span className="inline-flex items-center px-3 py-1 rounded-full font-mono text-xs bg-[#F4F2F0] text-wbk-black border border-wbk-lightgrey/60 shadow-2xs">
-                    SKU:{" "}
-                    {displayProduct?.sku ||
-                      activeProduct?.sku ||
-                      familyVariants?.find((v) => v.sku)?.sku}
-                  </span>
-                )}
+                    <span className="inline-flex items-center px-3 py-1 rounded-full font-mono text-xs bg-[#F4F2F0] text-wbk-black border border-wbk-lightgrey/60 shadow-2xs">
+                      SKU:{" "}
+                      {displayProduct?.sku ||
+                        activeProduct?.sku ||
+                        familyVariants?.find((v) => v.sku)?.sku}
+                    </span>
+                  )}
               </div>
 
               {/* Product Tags (hide coming-in-january tag under SKU to avoid duplication) */}
@@ -2966,22 +2966,22 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                   <h1 className="font-new-york text-3xl xl:text-4xl text-wbk-black leading-tight tracking-tight">
                     {isTableProduct
                       ? activeProduct?.title ||
-                        activeProduct?.name?.split(" - ")[0] ||
-                        displayProduct?.title ||
-                        displayProduct?.name?.split(" - ")[0]
+                      activeProduct?.name?.split(" - ")[0] ||
+                      displayProduct?.title ||
+                      displayProduct?.name?.split(" - ")[0]
                       : localizedProductName}
                   </h1>
                   <div className="flex flex-wrap items-center gap-2 text-xs font-poppins text-wbk-brown">
                     {(displayProduct?.sku ||
                       activeProduct?.sku ||
                       familyVariants?.find((v) => v.sku)?.sku) && (
-                      <span className="inline-flex items-center px-3 py-1 rounded-full font-mono text-xs bg-[#F4F2F0] text-wbk-black border border-wbk-lightgrey/60 shadow-2xs">
-                        SKU:{" "}
-                        {displayProduct?.sku ||
-                          activeProduct?.sku ||
-                          familyVariants?.find((v) => v.sku)?.sku}
-                      </span>
-                    )}
+                        <span className="inline-flex items-center px-3 py-1 rounded-full font-mono text-xs bg-[#F4F2F0] text-wbk-black border border-wbk-lightgrey/60 shadow-2xs">
+                          SKU:{" "}
+                          {displayProduct?.sku ||
+                            activeProduct?.sku ||
+                            familyVariants?.find((v) => v.sku)?.sku}
+                        </span>
+                      )}
                   </div>
 
                   {/* Product Tags (Desktop — hide coming-in-january under SKU) */}
@@ -3044,31 +3044,28 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                   setFormatOpen(false);
                                 }
                               }}
-                              className={`w-full flex items-center justify-between px-3.5 py-2.5 border border-wbk-black/40 rounded-full text-xs font-semibold text-wbk-black bg-white/70 hover:bg-white backdrop-blur-xs transition-all duration-200 ${
-                                familyVariants.length > 1
-                                  ? "cursor-pointer"
-                                  : "cursor-default"
-                              }`}
+                              className={`w-full flex items-center justify-between px-3.5 py-2.5 border border-wbk-black/40 rounded-full text-xs font-semibold text-wbk-black bg-white/70 hover:bg-white backdrop-blur-xs transition-all duration-200 ${familyVariants.length > 1
+                                ? "cursor-pointer"
+                                : "cursor-default"
+                                }`}
                             >
                               <div className="flex items-center gap-2.5 min-w-0 pr-2">
                                 {activeParsed.isTwoTone ? (
                                   <span
-                                    className={`w-4 h-4 rounded-full border shrink-0 block shadow-2xs ${
-                                      activeParsed.topHex === "#FFFFFF"
-                                        ? "border-black/30"
-                                        : "border-black/15"
-                                    }`}
+                                    className={`w-4 h-4 rounded-full border shrink-0 block shadow-2xs ${activeParsed.topHex === "#FFFFFF"
+                                      ? "border-black/30"
+                                      : "border-black/15"
+                                      }`}
                                     style={{
                                       background: `linear-gradient(135deg, ${activeParsed.topHex} 50%, ${activeParsed.legHex} 50%)`,
                                     }}
                                   />
                                 ) : (
                                   <span
-                                    className={`w-4 h-4 rounded-full border shrink-0 block shadow-2xs ${
-                                      activeParsed.topHex === "#FFFFFF"
-                                        ? "border-black/30"
-                                        : "border-black/15"
-                                    }`}
+                                    className={`w-4 h-4 rounded-full border shrink-0 block shadow-2xs ${activeParsed.topHex === "#FFFFFF"
+                                      ? "border-black/30"
+                                      : "border-black/15"
+                                      }`}
                                     style={{
                                       backgroundColor: activeParsed.topHex,
                                     }}
@@ -3097,9 +3094,8 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                 {familyVariants.length > 1 && (
                                   <IconChevronDown
                                     size={14}
-                                    className={`text-wbk-brown transition-transform duration-200 ${
-                                      tableFinishOpen ? "rotate-180" : ""
-                                    }`}
+                                    className={`text-wbk-brown transition-transform duration-200 ${tableFinishOpen ? "rotate-180" : ""
+                                      }`}
                                   />
                                 )}
                               </div>
@@ -3132,31 +3128,28 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                         handleTableVariantSelect(variant);
                                         setTableFinishOpen(false);
                                       }}
-                                      className={`w-full text-left px-4 py-2.5 hover:bg-wbk-lightgrey/30 font-medium transition-colors flex items-center justify-between cursor-pointer ${
-                                        isSelected
-                                          ? "text-wbk-gold font-semibold bg-[#F4F2F0]/60"
-                                          : "text-wbk-black"
-                                      }`}
+                                      className={`w-full text-left px-4 py-2.5 hover:bg-wbk-lightgrey/30 font-medium transition-colors flex items-center justify-between cursor-pointer ${isSelected
+                                        ? "text-wbk-gold font-semibold bg-[#F4F2F0]/60"
+                                        : "text-wbk-black"
+                                        }`}
                                     >
                                       <div className="flex items-center gap-2.5 min-w-0 pr-2">
                                         {parsed.isTwoTone ? (
                                           <span
-                                            className={`w-4 h-4 rounded-full border shrink-0 block shadow-2xs ${
-                                              parsed.topHex === "#FFFFFF"
-                                                ? "border-black/30"
-                                                : "border-black/15"
-                                            }`}
+                                            className={`w-4 h-4 rounded-full border shrink-0 block shadow-2xs ${parsed.topHex === "#FFFFFF"
+                                              ? "border-black/30"
+                                              : "border-black/15"
+                                              }`}
                                             style={{
                                               background: `linear-gradient(135deg, ${parsed.topHex} 50%, ${parsed.legHex} 50%)`,
                                             }}
                                           />
                                         ) : (
                                           <span
-                                            className={`w-4 h-4 rounded-full border shrink-0 block shadow-2xs ${
-                                              parsed.topHex === "#FFFFFF"
-                                                ? "border-black/30"
-                                                : "border-black/15"
-                                            }`}
+                                            className={`w-4 h-4 rounded-full border shrink-0 block shadow-2xs ${parsed.topHex === "#FFFFFF"
+                                              ? "border-black/30"
+                                              : "border-black/15"
+                                              }`}
                                             style={{
                                               backgroundColor: parsed.topHex,
                                             }}
@@ -3228,11 +3221,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                 handleOptionChange(item, undefined, undefined);
                                 setFormatOpen(false);
                               }}
-                              className={`w-full text-left px-4 py-2 hover:bg-wbk-lightgrey/30 font-medium transition-colors cursor-pointer ${
-                                productFormat === item
-                                  ? "text-wbk-gold font-semibold"
-                                  : "text-wbk-black"
-                              }`}
+                              className={`w-full text-left px-4 py-2 hover:bg-wbk-lightgrey/30 font-medium transition-colors cursor-pointer ${productFormat === item
+                                ? "text-wbk-gold font-semibold"
+                                : "text-wbk-black"
+                                }`}
                             >
                               {item}
                             </button>
@@ -3276,11 +3268,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                 handleOptionChange(undefined, item, undefined);
                                 setStyleOpen(false);
                               }}
-                              className={`w-full text-left px-4 py-2 hover:bg-wbk-lightgrey/30 font-medium transition-colors cursor-pointer ${
-                                productStyle === item
-                                  ? "text-wbk-gold font-semibold"
-                                  : "text-wbk-black"
-                              }`}
+                              className={`w-full text-left px-4 py-2 hover:bg-wbk-lightgrey/30 font-medium transition-colors cursor-pointer ${productStyle === item
+                                ? "text-wbk-gold font-semibold"
+                                : "text-wbk-black"
+                                }`}
                             >
                               {item}
                             </button>
@@ -3322,11 +3313,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                               title={colorName}
                               aria-label={colorName}
                               onClick={() => handleColorChange(colorName)}
-                              className={`w-7 h-7 rounded-full transition-all cursor-pointer flex items-center justify-center ${
-                                isSelected
-                                  ? "ring-2 ring-offset-2 ring-wbk-black scale-110"
-                                  : "ring-1 ring-black/20 hover:scale-105"
-                              }`}
+                              className={`w-7 h-7 rounded-full transition-all cursor-pointer flex items-center justify-center ${isSelected
+                                ? "ring-2 ring-offset-2 ring-wbk-black scale-110"
+                                : "ring-1 ring-black/20 hover:scale-105"
+                                }`}
                               style={{ backgroundColor: hex }}
                             />
                           );
@@ -3348,9 +3338,9 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                       <label className="block text-[10px] uppercase tracking-wider font-semibold text-wbk-brown mb-1 font-poppins">
                         {isTableProduct
                           ? t(
-                              "product.tableVariantLabel",
-                              "Finish & Variation:",
-                            )
+                            "product.tableVariantLabel",
+                            "Finish & Variation:",
+                          )
                           : t("product.colorLabel", "Finish / Colour:")}
                       </label>
                       <button
@@ -3404,12 +3394,11 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                             return (
                               <>
                                 <span
-                                  className={`w-3.5 h-3.5 rounded-full border shrink-0 ${
-                                    currentColor === "White" ||
+                                  className={`w-3.5 h-3.5 rounded-full border shrink-0 ${currentColor === "White" ||
                                     hex === "#FFFFFF"
-                                      ? "border-black/30"
-                                      : "border-black/20"
-                                  }`}
+                                    ? "border-black/30"
+                                    : "border-black/20"
+                                    }`}
                                   style={{ backgroundColor: hex }}
                                 />
                                 <span className="truncate">{currentColor}</span>
@@ -3477,19 +3466,17 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                   handleColorChange(colorName);
                                   setColorOpen(false);
                                 }}
-                                className={`w-full text-left px-4 py-2 hover:bg-wbk-lightgrey/30 font-medium transition-colors flex items-center justify-between cursor-pointer ${
-                                  isSelected
-                                    ? "text-wbk-gold font-semibold bg-[#F4F2F0]/60"
-                                    : "text-wbk-black"
-                                }`}
+                                className={`w-full text-left px-4 py-2 hover:bg-wbk-lightgrey/30 font-medium transition-colors flex items-center justify-between cursor-pointer ${isSelected
+                                  ? "text-wbk-gold font-semibold bg-[#F4F2F0]/60"
+                                  : "text-wbk-black"
+                                  }`}
                               >
                                 <div className="flex items-center gap-2.5 min-w-0 pr-2">
                                   <span
-                                    className={`w-3.5 h-3.5 rounded-full border shrink-0 ${
-                                      colorName === "White" || hex === "#FFFFFF"
-                                        ? "border-black/30"
-                                        : "border-black/20"
-                                    }`}
+                                    className={`w-3.5 h-3.5 rounded-full border shrink-0 ${colorName === "White" || hex === "#FFFFFF"
+                                      ? "border-black/30"
+                                      : "border-black/20"
+                                      }`}
                                     style={{ backgroundColor: hex }}
                                   />
                                   <span className="truncate">{colorName}</span>
@@ -3549,7 +3536,7 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                     const targetSlug = getFlagshipSlug(
                                       categorySlug,
                                       item.product.sub_category ||
-                                        item.product.type,
+                                      item.product.type,
                                       item.product.orientation,
                                     );
                                     if (
@@ -3587,16 +3574,15 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                 );
                                 setSizeOpen(false);
                               }}
-                              className={`w-full text-left px-3 py-2 text-xs hover:bg-[#F4F2F0] transition-colors flex items-center justify-between cursor-pointer ${
-                                (
-                                  selectedVariant
-                                    ? selectedVariant.id === item.product?.id ||
-                                      selectedVariant.sku === item.product?.sku
-                                    : productSize === item.label
-                                )
-                                  ? "font-semibold text-wbk-black bg-[#F4F2F0]/60"
-                                  : "text-wbk-brown"
-                              }`}
+                              className={`w-full text-left px-3 py-2 text-xs hover:bg-[#F4F2F0] transition-colors flex items-center justify-between cursor-pointer ${(
+                                selectedVariant
+                                  ? selectedVariant.id === item.product?.id ||
+                                  selectedVariant.sku === item.product?.sku
+                                  : productSize === item.label
+                              )
+                                ? "font-semibold text-wbk-black bg-[#F4F2F0]/60"
+                                : "text-wbk-brown"
+                                }`}
                             >
                               <span className="flex items-center gap-1.5">
                                 <span>{item.label}</span>
@@ -3605,10 +3591,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                     item.product?.stock !== null &&
                                     Number(item.product.stock) <= 0) ||
                                     item.product?.in_stock === false) && (
-                                  <span className="text-[10px] text-[#B85A53] font-normal">
-                                    ({t("waitlist.outOfStock", "Out of Stock")})
-                                  </span>
-                                )}
+                                    <span className="text-[10px] text-[#B85A53] font-normal">
+                                      ({t("waitlist.outOfStock", "Out of Stock")})
+                                    </span>
+                                  )}
                               </span>
                               {item.product && !isWholesale && (
                                 <span className="text-[11px] text-wbk-brown font-poppins">
@@ -3660,11 +3646,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                         <button
                           type="button"
                           onClick={() => setSofaIncluded(true)}
-                          className={`relative z-10 flex-1 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors duration-200 cursor-pointer text-center ${
-                            sofaIncluded
-                              ? "text-white"
-                              : "text-wbk-brown hover:text-wbk-black"
-                          }`}
+                          className={`relative z-10 flex-1 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors duration-200 cursor-pointer text-center ${sofaIncluded
+                            ? "text-white"
+                            : "text-wbk-brown hover:text-wbk-black"
+                            }`}
                         >
                           {sofaIncluded && (
                             <motion.div
@@ -3684,11 +3669,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                         <button
                           type="button"
                           onClick={() => setSofaIncluded(false)}
-                          className={`relative z-10 flex-1 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors duration-200 cursor-pointer text-center ${
-                            !sofaIncluded
-                              ? "text-white"
-                              : "text-wbk-brown hover:text-wbk-black"
-                          }`}
+                          className={`relative z-10 flex-1 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors duration-200 cursor-pointer text-center ${!sofaIncluded
+                            ? "text-white"
+                            : "text-wbk-brown hover:text-wbk-black"
+                            }`}
                         >
                           {!sofaIncluded && (
                             <motion.div
@@ -3782,11 +3766,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                         <button
                           type="button"
                           onClick={() => setCabinetIncluded(true)}
-                          className={`relative z-10 flex-1 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors duration-200 cursor-pointer text-center ${
-                            cabinetIncluded
-                              ? "text-white"
-                              : "text-wbk-brown hover:text-wbk-black"
-                          }`}
+                          className={`relative z-10 flex-1 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors duration-200 cursor-pointer text-center ${cabinetIncluded
+                            ? "text-white"
+                            : "text-wbk-brown hover:text-wbk-black"
+                            }`}
                         >
                           {cabinetIncluded && (
                             <motion.div
@@ -3806,11 +3789,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                         <button
                           type="button"
                           onClick={() => setCabinetIncluded(false)}
-                          className={`relative z-10 flex-1 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors duration-200 cursor-pointer text-center ${
-                            !cabinetIncluded
-                              ? "text-white"
-                              : "text-wbk-brown hover:text-wbk-black"
-                          }`}
+                          className={`relative z-10 flex-1 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors duration-200 cursor-pointer text-center ${!cabinetIncluded
+                            ? "text-white"
+                            : "text-wbk-brown hover:text-wbk-black"
+                            }`}
                         >
                           {!cabinetIncluded && (
                             <motion.div
@@ -3944,11 +3926,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                               <button
                                 type="button"
                                 onClick={() => handleWholesaleAdd("unit")}
-                                className={`flex-1 h-10 px-4 border text-[11px] font-semibold uppercase tracking-wider rounded-full transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                                  wholesaleAddedType === "unit"
-                                    ? "bg-emerald-600 border-emerald-600 text-white"
-                                    : "bg-wbk-black hover:bg-wbk-green hover:text-wbk-black text-white border-wbk-black hover:border-wbk-green"
-                                }`}
+                                className={`flex-1 h-10 px-4 border text-[11px] font-semibold uppercase tracking-wider rounded-full transition-all flex items-center justify-center gap-1.5 cursor-pointer ${wholesaleAddedType === "unit"
+                                  ? "bg-emerald-600 border-emerald-600 text-white"
+                                  : "bg-wbk-black hover:bg-wbk-green hover:text-wbk-black text-white border-wbk-black hover:border-wbk-green"
+                                  }`}
                               >
                                 {wholesaleAddedType === "unit" ? (
                                   <>
@@ -4034,11 +4015,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                 <button
                                   type="button"
                                   onClick={() => handleWholesaleAdd("container")}
-                                  className={`flex-1 h-10 px-4 border text-[11px] font-semibold uppercase tracking-wider rounded-full transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                                    wholesaleAddedType === "container"
-                                      ? "bg-emerald-600 border-emerald-600 text-white"
-                                      : "bg-wbk-gold hover:bg-wbk-black text-wbk-black hover:text-white border-wbk-gold hover:border-wbk-black"
-                                  }`}
+                                  className={`flex-1 h-10 px-4 border text-[11px] font-semibold uppercase tracking-wider rounded-full transition-all flex items-center justify-center gap-1.5 cursor-pointer ${wholesaleAddedType === "container"
+                                    ? "bg-emerald-600 border-emerald-600 text-white"
+                                    : "bg-wbk-gold hover:bg-wbk-black text-wbk-black hover:text-white border-wbk-gold hover:border-wbk-black"
+                                    }`}
                                 >
                                   {wholesaleAddedType === "container" ? (
                                     <>
@@ -4076,252 +4056,248 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                   </div>
                 ) : (
                   <>
-                {/* Stock Status Indicator - Positioned directly above Price with eye-catching basic green / red colors */}
-                {!isAvailableInRegion ? (
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-neutral-100 border border-neutral-300 text-neutral-700 text-xs font-semibold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-neutral-400" />
-                    <span>
-                      {t(
-                        "product.notAvailableInRegion",
-                        "Not Available in Your Region",
-                      )}
-                    </span>
-                  </div>
-                ) : isComingSoon ? null : isOutOfStock ? (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-red-50 border border-red-300 text-red-700 text-xs font-bold shadow-2xs">
-                      <span className="w-2 h-2 rounded-full bg-red-600 ring-2 ring-red-200" />
-                      <span>{t("waitlist.outOfStock", "Out of Stock")}</span>
-                    </span>
-                    {!isTraditionalBed && (
-                      <button
-                        type="button"
-                        onClick={() => setIsWaitlistModalOpen(true)}
-                        className="text-xs text-red-700 hover:text-black underline font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
-                      >
-                        <IconBell size={13} className="text-red-600" />
+                    {/* Stock Status Indicator - Positioned directly above Price with eye-catching basic green / red colors */}
+                    {!isAvailableInRegion ? (
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-neutral-100 border border-neutral-300 text-neutral-700 text-xs font-semibold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-neutral-400" />
                         <span>
                           {t(
-                            "waitlist.joinWaitlistBtn",
-                            "Join Waitlist / Notify Me",
+                            "product.notAvailableInRegion",
+                            "Not Available in Your Region",
                           )}
                         </span>
-                      </button>
+                      </div>
+                    ) : isComingSoon ? null : isOutOfStock ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-red-50 border border-red-300 text-red-700 text-xs font-bold shadow-2xs">
+                          <span className="w-2 h-2 rounded-full bg-red-600 ring-2 ring-red-200" />
+                          <span>{t("waitlist.outOfStock", "Out of Stock")}</span>
+                        </span>
+                        {!isTraditionalBed && (
+                          <button
+                            type="button"
+                            onClick={() => setIsWaitlistModalOpen(true)}
+                            className="text-xs text-red-700 hover:text-black underline font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                          >
+                            <IconBell size={13} className="text-red-600" />
+                            <span>
+                              {t(
+                                "waitlist.joinWaitlistBtn",
+                                "Join Waitlist / Notify Me",
+                              )}
+                            </span>
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-green-50 border border-green-300 text-green-700 text-xs font-bold shadow-2xs">
+                        <span className="w-2 h-2 rounded-full bg-green-600 ring-2 ring-green-200 animate-pulse" />
+                        <span>
+                          {t("common.inStock", "In Stock • Fast Dispatch")}
+                        </span>
+                      </div>
                     )}
-                  </div>
-                ) : (
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-green-50 border border-green-300 text-green-700 text-xs font-bold shadow-2xs">
-                    <span className="w-2 h-2 rounded-full bg-green-600 ring-2 ring-green-200 animate-pulse" />
-                    <span>
-                      {t("common.inStock", "In Stock • Fast Dispatch")}
-                    </span>
-                  </div>
-                )}
 
-                {/* Total Price Display */}
-                {isComingSoon ? (
-                  <div className="space-y-1 pt-1 pb-1">
-                    <span className="text-[10px] uppercase tracking-wider text-wbk-brown font-semibold block">
-                      {t("common.availability", "Availability")}
-                    </span>
-                    <div className="text-xl xl:text-2xl font-bold tracking-tight text-wbk-black font-new-york">
-                      {t("product.comingSoonPriceLabel", "Coming in January")}
-                    </div>
-                    <p className="text-[11px] text-wbk-brown">
-                      {t(
-                        "product.comingSoonPriceSub",
-                        "Pricing & ordering open in January",
-                      )}
-                    </p>
-                  </div>
-                ) : (
-                <div className="space-y-2 pt-1 pb-1">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-[10px] uppercase tracking-wider text-wbk-brown font-semibold">
-                      {t("common.price", "Price")}
-                    </span>
+                    {/* Total Price Display */}
+                    {isComingSoon ? (
+                      <div className="space-y-1 pt-1 pb-1">
+                        <span className="text-[10px] uppercase tracking-wider text-wbk-brown font-semibold block">
+                          {t("common.availability", "Availability")}
+                        </span>
+                        <div className="text-xl xl:text-2xl font-bold tracking-tight text-wbk-black font-new-york">
+                          {t("product.comingSoonPriceLabel", "Coming in January")}
+                        </div>
+                        <p className="text-[11px] text-wbk-brown">
+                          {t(
+                            "product.comingSoonPriceSub",
+                            "Pricing & ordering open in January",
+                          )}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="space-y-2 pt-1 pb-1">
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-[10px] uppercase tracking-wider text-wbk-brown font-semibold">
+                            {t("common.price", "Price")}
+                          </span>
 
-                    {/* Prominent Solid Sale Badge (matches ProductCard badge exactly) */}
-                    {productPricing.isOnSale && (
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`px-3.5 py-1.5 text-xs sm:text-[13px] font-bold uppercase tracking-wider shadow-sm flex items-center gap-1.5 ${
-                            displayProduct?.is_bundle
-                              ? "bg-emerald-700 text-white"
-                              : "bg-[#2D5A27] text-white"
-                          }`}
+                          {/* Prominent Solid Sale Badge (matches ProductCard badge exactly) */}
+                          {productPricing.isOnSale && (
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`px-3.5 py-1.5 text-xs sm:text-[13px] font-bold uppercase tracking-wider shadow-sm flex items-center gap-1.5 ${displayProduct?.is_bundle
+                                  ? "bg-emerald-700 text-white"
+                                  : "bg-[#2D5A27] text-white"
+                                  }`}
+                              >
+                                <span>
+                                  {displayProduct?.is_bundle
+                                    ? `${productPricing.discountLabel || "-10%"} ${t("product.bundleBadge", "Pack")}`
+                                    : `${t("product.sale", "Sale")} ${productPricing.discountLabel || ""}`}
+                                </span>
+                              </span>
+                              {productPricing.appliedCampaign?.status ===
+                                "preview" && (
+                                  <span
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-400 text-amber-950 text-[10px] font-bold uppercase tracking-wider shadow-sm"
+                                    title="Admin Preview: Only visible to logged-in administrators"
+                                  >
+                                    <IconEyeCheck className="w-3 h-3" />
+                                    Preview
+                                  </span>
+                                )}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex items-baseline gap-3">
+                          <span
+                            className={`text-2xl xl:text-3xl font-bold tracking-tight ${productPricing.isOnSale
+                              ? "text-[#2D5A27]"
+                              : "text-wbk-black"
+                              }`}
+                          >
+                            {formatPrice(totalDecimal, locale)}
+                          </span>
+                          {productPricing.isOnSale && (
+                            <span className="text-sm text-black line-through font-normal">
+                              {formatPrice(
+                                productPricing.regularRaw +
+                                sofaSurcharge +
+                                regularCabinetSurcharge,
+                                locale,
+                              )}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Desktop CTA Button */}
+                    {isComingSoon ? (
+                      <div className="space-y-2">
+                        <button
+                          type="button"
+                          onClick={() => setIsWaitlistModalOpen(true)}
+                          className="w-full py-3.5 px-5 bg-wbk-gold hover:bg-wbk-black text-wbk-black hover:text-white border border-wbk-gold hover:border-wbk-black text-xs font-semibold uppercase tracking-widest rounded-full transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer group"
+                        >
+                          <IconBell
+                            size={16}
+                            className="text-wbk-black group-hover:text-white transition-colors"
+                          />
+                          <span>
+                            {t(
+                              "product.notifyLaunchBtn",
+                              "Notify Me When Available",
+                            )}
+                          </span>
+                        </button>
+                        {isAcousticBooth && (
+                          <Link
+                            href={localizedHref("/contact")}
+                            className="w-full py-2.5 px-5 bg-white hover:bg-wbk-black text-wbk-black hover:text-white border border-wbk-black/40 hover:border-wbk-black text-[11px] font-semibold uppercase tracking-wider rounded-full transition-all duration-200 flex items-center justify-center gap-2"
+                          >
+                            <span>
+                              {t(
+                                "product.requestCommercialQuote",
+                                "Request Early / B2B Quote",
+                              )}
+                            </span>
+                            <IconArrowRight size={14} />
+                          </Link>
+                        )}
+                      </div>
+                    ) : isOutOfStock ? (
+                      isTraditionalBed && morphyHref ? (
+                        <Link
+                          href={morphyHref}
+                          className="w-full py-3.5 px-6 bg-wbk-gold hover:bg-wbk-black text-wbk-black hover:text-white border border-wbk-gold hover:border-wbk-black text-xs font-semibold uppercase tracking-widest rounded-full transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer group"
                         >
                           <span>
-                            {displayProduct?.is_bundle
-                              ? `${productPricing.discountLabel || "-10%"} ${t("product.bundleBadge", "Pack")}`
-                              : `${t("product.sale", "Sale")} ${productPricing.discountLabel || ""}`}
+                            {t("product.checkOutMorphy", "Check out MORPHY")}
+                          </span>
+                          <IconArrowRight
+                            size={16}
+                            className="transition-transform duration-300 group-hover:translate-x-1"
+                          />
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setIsWaitlistModalOpen(true)}
+                          className="w-full py-3 px-5 bg-wbk-gold hover:bg-wbk-black text-wbk-black hover:text-white border border-wbk-gold hover:border-wbk-black text-xs font-semibold uppercase tracking-widest rounded-full transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer group"
+                        >
+                          <IconBell
+                            size={16}
+                            className="animate-bounce text-wbk-black group-hover:text-white transition-colors"
+                          />
+                          <span>
+                            {t(
+                              "waitlist.joinWaitlistBtn",
+                              "Join Waitlist / Notify Me",
+                            )}
+                          </span>
+                        </button>
+                      )
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleAddToCart}
+                        title={
+                          isAdded
+                            ? t("common.addedToCart", "Added to Cart!")
+                            : t("common.addToCart", "Add to Cart")
+                        }
+                        className={`w-full py-3.5 px-6 border text-xs font-semibold uppercase tracking-widest rounded-full transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer ${isAdded
+                          ? "bg-emerald-600 border-emerald-600 text-white"
+                          : "bg-wbk-black hover:bg-wbk-green hover:text-wbk-black text-white border-wbk-black hover:border-wbk-green"
+                          }`}
+                      >
+                        {isAdded ? (
+                          <>
+                            <IconCheck size={18} className="text-white" />
+                            <span>{t("common.addedToCart", "Added to Cart!")}</span>
+                          </>
+                        ) : (
+                          <>
+                            <IconShoppingCart
+                              size={18}
+                              className="transition-transform duration-200 group-hover:scale-110"
+                            />
+                            <span>{t("common.addToCart", "Add to Cart")}</span>
+                          </>
+                        )}
+                      </button>
+                    )}
+
+                    {/* Micro Guarantee / Delivery Note (hidden for Coming Soon to keep layout clean) */}
+                    {!isComingSoon && (
+                      <div className="flex items-center justify-between text-[11px] text-wbk-brown pt-0.5">
+                        <span className="flex items-center gap-1.5">
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full shrink-0 ${isOutOfStock && isTraditionalBed
+                              ? "bg-[#B85A53]"
+                              : "bg-wbk-green"
+                              }`}
+                          />
+                          <span>
+                            {isOutOfStock
+                              ? isTraditionalBed
+                                ? t(
+                                  "product.availableInMorphy",
+                                  "Available in Morphy Collection",
+                                )
+                                : t("common.restockSoon", "Restock in progress")
+                              : t("common.freeDelivery", "Free UK/EU Delivery")}
                           </span>
                         </span>
-                        {productPricing.appliedCampaign?.status ===
-                          "preview" && (
-                          <span
-                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-400 text-amber-950 text-[10px] font-bold uppercase tracking-wider shadow-sm"
-                            title="Admin Preview: Only visible to logged-in administrators"
-                          >
-                            <IconEyeCheck className="w-3 h-3" />
-                            Preview
+                        {!isTableProduct && (
+                          <span className="text-[11px] font-medium text-wbk-brown/80">
+                            {displayProduct?.warranty || "5-Year Guarantee"}
                           </span>
                         )}
                       </div>
                     )}
-                  </div>
-
-                  <div className="flex items-baseline gap-3">
-                    <span
-                      className={`text-2xl xl:text-3xl font-bold tracking-tight ${
-                        productPricing.isOnSale
-                          ? "text-[#2D5A27]"
-                          : "text-wbk-black"
-                      }`}
-                    >
-                      {formatPrice(totalDecimal, locale)}
-                    </span>
-                    {productPricing.isOnSale && (
-                      <span className="text-sm text-black line-through font-normal">
-                        {formatPrice(
-                          productPricing.regularRaw +
-                            sofaSurcharge +
-                            regularCabinetSurcharge,
-                          locale,
-                        )}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                )}
-
-                {/* Desktop CTA Button */}
-                {isComingSoon ? (
-                  <div className="space-y-2">
-                    <button
-                      type="button"
-                      onClick={() => setIsWaitlistModalOpen(true)}
-                      className="w-full py-3.5 px-5 bg-wbk-gold hover:bg-wbk-black text-wbk-black hover:text-white border border-wbk-gold hover:border-wbk-black text-xs font-semibold uppercase tracking-widest rounded-full transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer group"
-                    >
-                      <IconBell
-                        size={16}
-                        className="text-wbk-black group-hover:text-white transition-colors"
-                      />
-                      <span>
-                        {t(
-                          "product.notifyLaunchBtn",
-                          "Notify Me When Available",
-                        )}
-                      </span>
-                    </button>
-                    {isAcousticBooth && (
-                      <Link
-                        href={localizedHref("/contact")}
-                        className="w-full py-2.5 px-5 bg-white hover:bg-wbk-black text-wbk-black hover:text-white border border-wbk-black/40 hover:border-wbk-black text-[11px] font-semibold uppercase tracking-wider rounded-full transition-all duration-200 flex items-center justify-center gap-2"
-                      >
-                        <span>
-                          {t(
-                            "product.requestCommercialQuote",
-                            "Request Early / B2B Quote",
-                          )}
-                        </span>
-                        <IconArrowRight size={14} />
-                      </Link>
-                    )}
-                  </div>
-                ) : isOutOfStock ? (
-                  isTraditionalBed && morphyHref ? (
-                    <Link
-                      href={morphyHref}
-                      className="w-full py-3.5 px-6 bg-wbk-gold hover:bg-wbk-black text-wbk-black hover:text-white border border-wbk-gold hover:border-wbk-black text-xs font-semibold uppercase tracking-widest rounded-full transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer group"
-                    >
-                      <span>
-                        {t("product.checkOutMorphy", "Check out MORPHY")}
-                      </span>
-                      <IconArrowRight
-                        size={16}
-                        className="transition-transform duration-300 group-hover:translate-x-1"
-                      />
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setIsWaitlistModalOpen(true)}
-                      className="w-full py-3 px-5 bg-wbk-gold hover:bg-wbk-black text-wbk-black hover:text-white border border-wbk-gold hover:border-wbk-black text-xs font-semibold uppercase tracking-widest rounded-full transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer group"
-                    >
-                      <IconBell
-                        size={16}
-                        className="animate-bounce text-wbk-black group-hover:text-white transition-colors"
-                      />
-                      <span>
-                        {t(
-                          "waitlist.joinWaitlistBtn",
-                          "Join Waitlist / Notify Me",
-                        )}
-                      </span>
-                    </button>
-                  )
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleAddToCart}
-                    title={
-                      isAdded
-                        ? t("common.addedToCart", "Added to Cart!")
-                        : t("common.addToCart", "Add to Cart")
-                    }
-                    className={`w-full py-3.5 px-6 border text-xs font-semibold uppercase tracking-widest rounded-full transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer ${
-                      isAdded
-                        ? "bg-emerald-600 border-emerald-600 text-white"
-                        : "bg-wbk-black hover:bg-wbk-green hover:text-wbk-black text-white border-wbk-black hover:border-wbk-green"
-                    }`}
-                  >
-                    {isAdded ? (
-                      <>
-                        <IconCheck size={18} className="text-white" />
-                        <span>{t("common.addedToCart", "Added to Cart!")}</span>
-                      </>
-                    ) : (
-                      <>
-                        <IconShoppingCart
-                          size={18}
-                          className="transition-transform duration-200 group-hover:scale-110"
-                        />
-                        <span>{t("common.addToCart", "Add to Cart")}</span>
-                      </>
-                    )}
-                  </button>
-                )}
-
-                {/* Micro Guarantee / Delivery Note (hidden for Coming Soon to keep layout clean) */}
-                {!isComingSoon && (
-                <div className="flex items-center justify-between text-[11px] text-wbk-brown pt-0.5">
-                  <span className="flex items-center gap-1.5">
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                        isOutOfStock && isTraditionalBed
-                          ? "bg-[#B85A53]"
-                          : "bg-wbk-green"
-                      }`}
-                    />
-                    <span>
-                      {isOutOfStock
-                        ? isTraditionalBed
-                          ? t(
-                              "product.availableInMorphy",
-                              "Available in Morphy Collection",
-                            )
-                          : t("common.restockSoon", "Restock in progress")
-                        : t("common.freeDelivery", "Free UK/EU Delivery")}
-                    </span>
-                  </span>
-                  {!isTableProduct && (
-                    <span className="text-[11px] font-medium text-wbk-brown/80">
-                      {displayProduct?.warranty || "5-Year Guarantee"}
-                    </span>
-                  )}
-                </div>
-                )}
                   </>
                 )}
               </div>
@@ -4414,11 +4390,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                           animate={{ opacity: 1, scale: 1 }}
                           exit={{ opacity: 0 }}
                           transition={{ duration: 0.25, ease: "easeOut" }}
-                          className={`max-h-full max-w-full object-contain filter drop-shadow-xs select-none transition-transform duration-300 ${
-                            currentMainImage?.src?.includes("MORPHY")
-                              ? "scale-[1.2] group-hover:scale-[1.3]"
-                              : "scale-100 group-hover:scale-105"
-                          }`}
+                          className={`max-h-full max-w-full object-contain filter drop-shadow-xs select-none transition-transform duration-300 ${currentMainImage?.src?.includes("MORPHY")
+                            ? "scale-[1.2] group-hover:scale-[1.3]"
+                            : "scale-100 group-hover:scale-105"
+                            }`}
                         />
                       </AnimatePresence>
 
@@ -4492,11 +4467,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                 <div className="relative w-full">
                   {/* Left Arrow Button */}
                   <div
-                    className={`absolute -left-2 sm:left-0 top-1/2 -translate-y-1/2 z-30 transition-all duration-200 ${
-                      isMobileGalleryBeginning
-                        ? "opacity-0 pointer-events-none scale-90"
-                        : "opacity-100 scale-100"
-                    }`}
+                    className={`absolute -left-2 sm:left-0 top-1/2 -translate-y-1/2 z-30 transition-all duration-200 ${isMobileGalleryBeginning
+                      ? "opacity-0 pointer-events-none scale-90"
+                      : "opacity-100 scale-100"
+                      }`}
                   >
                     <button
                       type="button"
@@ -4517,9 +4491,8 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                       background:
                         "linear-gradient(to right, #FFFFFF 0%, #FFFFFF 40%, rgba(255, 255, 255, 0.85) 70%, rgba(255, 255, 255, 0) 100%)",
                     }}
-                    className={`absolute -left-4 sm:-left-6 lg:-left-8 -top-1 -bottom-1 w-24 sm:w-28 pointer-events-none z-20 transition-opacity duration-200 ${
-                      isMobileGalleryBeginning ? "opacity-0" : "opacity-100"
-                    }`}
+                    className={`absolute -left-4 sm:-left-6 lg:-left-8 -top-1 -bottom-1 w-24 sm:w-28 pointer-events-none z-20 transition-opacity duration-200 ${isMobileGalleryBeginning ? "opacity-0" : "opacity-100"
+                      }`}
                   />
 
                   <Swiper
@@ -4561,24 +4534,21 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                 handleSelectGalleryImage(idx);
                               }
                             }}
-                            className={`relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 overflow-hidden bg-[#F4F2F0] border transition-all duration-200 cursor-pointer p-1 block ${
-                              isSelected
-                                ? "border-wbk-black ring-2 ring-wbk-black/80 shadow-xs scale-[0.98]"
-                                : "border-wbk-lightgrey/80 hover:border-wbk-black/60 opacity-85 hover:opacity-100"
-                            }`}
+                            className={`relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 overflow-hidden bg-[#F4F2F0] border transition-all duration-200 cursor-pointer p-1 block ${isSelected
+                              ? "border-wbk-black ring-2 ring-wbk-black/80 shadow-xs scale-[0.98]"
+                              : "border-wbk-lightgrey/80 hover:border-wbk-black/60 opacity-85 hover:opacity-100"
+                              }`}
                           >
                             <img
                               src={img.src}
                               alt={img.alt}
-                              className={`w-full h-full ${
-                                img.type === "video"
-                                  ? "object-cover"
-                                  : "object-contain"
-                              } object-center rounded-none ${
-                                img.src?.includes("MORPHY")
+                              className={`w-full h-full ${img.type === "video"
+                                ? "object-cover"
+                                : "object-contain"
+                                } object-center rounded-none ${img.src?.includes("MORPHY")
                                   ? "scale-[1.22]"
                                   : "scale-100"
-                              }`}
+                                }`}
                             />
                             {img.type === "video" && (
                               <div className="absolute inset-0 bg-black/25 flex items-center justify-center pointer-events-none">
@@ -4602,18 +4572,16 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                       background:
                         "linear-gradient(to left, #FFFFFF 0%, #FFFFFF 40%, rgba(255, 255, 255, 0.85) 70%, rgba(255, 255, 255, 0) 100%)",
                     }}
-                    className={`absolute -right-4 sm:-right-6 lg:-right-8 -top-1 -bottom-1 w-24 sm:w-28 pointer-events-none z-20 transition-opacity duration-200 ${
-                      isMobileGalleryEnd ? "opacity-0" : "opacity-100"
-                    }`}
+                    className={`absolute -right-4 sm:-right-6 lg:-right-8 -top-1 -bottom-1 w-24 sm:w-28 pointer-events-none z-20 transition-opacity duration-200 ${isMobileGalleryEnd ? "opacity-0" : "opacity-100"
+                      }`}
                   />
 
                   {/* Right Arrow Button */}
                   <div
-                    className={`absolute -right-2 sm:right-0 top-1/2 -translate-y-1/2 z-30 transition-all duration-200 ${
-                      isMobileGalleryEnd
-                        ? "opacity-0 pointer-events-none scale-90"
-                        : "opacity-100 scale-100"
-                    }`}
+                    className={`absolute -right-2 sm:right-0 top-1/2 -translate-y-1/2 z-30 transition-all duration-200 ${isMobileGalleryEnd
+                      ? "opacity-0 pointer-events-none scale-90"
+                      : "opacity-100 scale-100"
+                      }`}
                   >
                     <button
                       type="button"
@@ -4654,11 +4622,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                 <div className="relative flex-1 flex flex-col items-center justify-between py-2 min-h-0">
                   {/* Up Arrow */}
                   <div
-                    className={`transition-all duration-200 py-1 shrink-0 flex items-center justify-center w-full ${
-                      !canScrollUp
-                        ? "opacity-0 pointer-events-none scale-90"
-                        : "opacity-100 scale-100"
-                    }`}
+                    className={`transition-all duration-200 py-1 shrink-0 flex items-center justify-center w-full ${!canScrollUp
+                      ? "opacity-0 pointer-events-none scale-90"
+                      : "opacity-100 scale-100"
+                      }`}
                   >
                     <button
                       type="button"
@@ -4679,9 +4646,8 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                         background:
                           "linear-gradient(to bottom, #FFFFFF 0%, #FFFFFF 35%, rgba(255, 255, 255, 0) 100%)",
                       }}
-                      className={`absolute left-0 right-0 top-0 h-6 pointer-events-none z-10 transition-opacity duration-200 ${
-                        canScrollUp ? "opacity-100" : "opacity-0"
-                      }`}
+                      className={`absolute left-0 right-0 top-0 h-6 pointer-events-none z-10 transition-opacity duration-200 ${canScrollUp ? "opacity-100" : "opacity-0"
+                        }`}
                     />
 
                     <div
@@ -4706,24 +4672,21 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                   handleSelectGalleryImage(idx);
                                 }
                               }}
-                              className={`relative w-full h-full aspect-square rounded-none overflow-hidden bg-[#F4F2F0] border transition-all duration-200 group cursor-pointer focus:outline-none flex items-center justify-center p-1.5 ${
-                                isSelected
-                                  ? "border-wbk-black ring-2 ring-wbk-black/80 shadow-xs opacity-100 scale-[0.98]"
-                                  : "border-wbk-lightgrey/80 hover:border-wbk-black/60 opacity-85 hover:opacity-100"
-                              }`}
+                              className={`relative w-full h-full aspect-square rounded-none overflow-hidden bg-[#F4F2F0] border transition-all duration-200 group cursor-pointer focus:outline-none flex items-center justify-center p-1.5 ${isSelected
+                                ? "border-wbk-black ring-2 ring-wbk-black/80 shadow-xs opacity-100 scale-[0.98]"
+                                : "border-wbk-lightgrey/80 hover:border-wbk-black/60 opacity-85 hover:opacity-100"
+                                }`}
                             >
                               <img
                                 src={img.src}
                                 alt={img.alt}
-                                className={`w-full h-full ${
-                                  img.type === "video"
-                                    ? "object-cover"
-                                    : "object-contain"
-                                } object-center rounded-none group-hover:scale-110 transition-transform duration-300 ${
-                                  img.src?.includes("MORPHY")
+                                className={`w-full h-full ${img.type === "video"
+                                  ? "object-cover"
+                                  : "object-contain"
+                                  } object-center rounded-none group-hover:scale-110 transition-transform duration-300 ${img.src?.includes("MORPHY")
                                     ? "scale-[1.22]"
                                     : "scale-100"
-                                }`}
+                                  }`}
                                 onLoad={updateScrollButtons}
                               />
                               {img.type === "video" && (
@@ -4751,19 +4714,17 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                         background:
                           "linear-gradient(to top, #FFFFFF 0%, #FFFFFF 35%, rgba(255, 255, 255, 0) 100%)",
                       }}
-                      className={`absolute left-0 right-0 bottom-0 h-6 pointer-events-none z-10 transition-opacity duration-200 ${
-                        canScrollDown ? "opacity-100" : "opacity-0"
-                      }`}
+                      className={`absolute left-0 right-0 bottom-0 h-6 pointer-events-none z-10 transition-opacity duration-200 ${canScrollDown ? "opacity-100" : "opacity-0"
+                        }`}
                     />
                   </div>
 
                   {/* Down Arrow */}
                   <div
-                    className={`transition-all duration-200 py-1 shrink-0 flex items-center justify-center w-full ${
-                      !canScrollDown
-                        ? "opacity-0 pointer-events-none scale-90"
-                        : "opacity-100 scale-100"
-                    }`}
+                    className={`transition-all duration-200 py-1 shrink-0 flex items-center justify-center w-full ${!canScrollDown
+                      ? "opacity-0 pointer-events-none scale-90"
+                      : "opacity-100 scale-100"
+                      }`}
                   >
                     <button
                       type="button"
@@ -4895,11 +4856,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
           <div className="relative border-b border-wbk-lightgrey/40 mb-12">
             {/* Left Arrow (visible on mobile when scrolled) */}
             <div
-              className={`md:hidden absolute -left-2 sm:left-0 top-1/2 -translate-y-1/2 z-30 transition-all duration-200 ${
-                isTabsBeginning
-                  ? "opacity-0 pointer-events-none scale-90"
-                  : "opacity-100 scale-100"
-              }`}
+              className={`md:hidden absolute -left-2 sm:left-0 top-1/2 -translate-y-1/2 z-30 transition-all duration-200 ${isTabsBeginning
+                ? "opacity-0 pointer-events-none scale-90"
+                : "opacity-100 scale-100"
+                }`}
             >
               <button
                 type="button"
@@ -4920,9 +4880,8 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                 background:
                   "linear-gradient(to right, #FFFFFF 0%, #FFFFFF 40%, rgba(255, 255, 255, 0.85) 70%, rgba(255, 255, 255, 0) 100%)",
               }}
-              className={`md:hidden absolute -left-4 sm:-left-6 top-0 bottom-0 w-12 sm:w-12 pointer-events-none z-20 transition-opacity duration-200 ${
-                isTabsBeginning ? "opacity-0" : "opacity-100"
-              }`}
+              className={`md:hidden absolute -left-4 sm:-left-6 top-0 bottom-0 w-12 sm:w-12 pointer-events-none z-20 transition-opacity duration-200 ${isTabsBeginning ? "opacity-0" : "opacity-100"
+                }`}
             />
 
             <Swiper
@@ -4966,11 +4925,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                 <SwiperSlide key={tab.id} className="!w-auto">
                   <button
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative py-4 px-4 sm:px-6 font-poppins text-xs sm:text-sm font-medium tracking-wide uppercase transition-all duration-300 cursor-pointer whitespace-nowrap ${
-                      activeTab === tab.id
-                        ? "text-wbk-gold font-semibold"
-                        : "text-wbk-brown hover:text-wbk-black"
-                    }`}
+                    className={`relative py-4 px-4 sm:px-6 font-poppins text-xs sm:text-sm font-medium tracking-wide uppercase transition-all duration-300 cursor-pointer whitespace-nowrap ${activeTab === tab.id
+                      ? "text-wbk-gold font-semibold"
+                      : "text-wbk-brown hover:text-wbk-black"
+                      }`}
                   >
                     {tab.label}
                     {activeTab === tab.id && (
@@ -4995,18 +4953,16 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                 background:
                   "linear-gradient(to left, #FFFFFF 0%, #FFFFFF 40%, rgba(255, 255, 255, 0.85) 70%, rgba(255, 255, 255, 0) 100%)",
               }}
-              className={`md:hidden absolute -right-4 sm:-right-6 top-0 bottom-0 w-12 sm:w-12 pointer-events-none z-20 transition-opacity duration-200 ${
-                isTabsEnd ? "opacity-0" : "opacity-100"
-              }`}
+              className={`md:hidden absolute -right-4 sm:-right-6 top-0 bottom-0 w-12 sm:w-12 pointer-events-none z-20 transition-opacity duration-200 ${isTabsEnd ? "opacity-0" : "opacity-100"
+                }`}
             />
 
             {/* Right Arrow (visible on mobile when not at end) */}
             <div
-              className={`md:hidden absolute -right-2 sm:right-0 top-1/2 -translate-y-1/2 z-30 w-12 sm:w-12 transition-all duration-200 ${
-                isTabsEnd
-                  ? "opacity-0 pointer-events-none scale-90"
-                  : "opacity-100 scale-100"
-              }`}
+              className={`md:hidden absolute -right-2 sm:right-0 top-1/2 -translate-y-1/2 z-30 w-12 sm:w-12 transition-all duration-200 ${isTabsEnd
+                ? "opacity-0 pointer-events-none scale-90"
+                : "opacity-100 scale-100"
+                }`}
             >
               <button
                 type="button"
@@ -5096,77 +5052,77 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                       )}
                       {(displayProduct.pack_1 ||
                         displayProduct.package_dimensions) && (
-                        <tr className="border-b border-wbk-lightgrey/40">
-                          <td className="py-2.5 font-medium align-top">
-                            {t("product.packaging", "Packaging (Boxes)")}
-                          </td>
-                          <td className="py-2.5 text-right text-wbk-brown">
-                            {displayProduct.pack_1 ? (
-                              <div className="space-y-0.5 text-xs font-mono">
-                                <div>
-                                  {t("product.box", "Box")} 1:{" "}
-                                  {formatSizeLabel(
-                                    displayProduct.pack_1,
-                                    locale,
+                          <tr className="border-b border-wbk-lightgrey/40">
+                            <td className="py-2.5 font-medium align-top">
+                              {t("product.packaging", "Packaging (Boxes)")}
+                            </td>
+                            <td className="py-2.5 text-right text-wbk-brown">
+                              {displayProduct.pack_1 ? (
+                                <div className="space-y-0.5 text-xs font-mono">
+                                  <div>
+                                    {t("product.box", "Box")} 1:{" "}
+                                    {formatSizeLabel(
+                                      displayProduct.pack_1,
+                                      locale,
+                                    )}
+                                  </div>
+                                  {displayProduct.pack_2 && (
+                                    <div>
+                                      {t("product.box", "Box")} 2:{" "}
+                                      {formatSizeLabel(
+                                        displayProduct.pack_2,
+                                        locale,
+                                      )}
+                                    </div>
+                                  )}
+                                  {displayProduct.pack_3 && (
+                                    <div>
+                                      {t("product.box", "Box")} 3:{" "}
+                                      {formatSizeLabel(
+                                        displayProduct.pack_3,
+                                        locale,
+                                      )}
+                                    </div>
+                                  )}
+                                  {displayProduct.pack_4 && (
+                                    <div>
+                                      {t("product.box", "Box")} 4:{" "}
+                                      {formatSizeLabel(
+                                        displayProduct.pack_4,
+                                        locale,
+                                      )}
+                                    </div>
                                   )}
                                 </div>
-                                {displayProduct.pack_2 && (
-                                  <div>
-                                    {t("product.box", "Box")} 2:{" "}
-                                    {formatSizeLabel(
-                                      displayProduct.pack_2,
-                                      locale,
-                                    )}
-                                  </div>
-                                )}
-                                {displayProduct.pack_3 && (
-                                  <div>
-                                    {t("product.box", "Box")} 3:{" "}
-                                    {formatSizeLabel(
-                                      displayProduct.pack_3,
-                                      locale,
-                                    )}
-                                  </div>
-                                )}
-                                {displayProduct.pack_4 && (
-                                  <div>
-                                    {t("product.box", "Box")} 4:{" "}
-                                    {formatSizeLabel(
-                                      displayProduct.pack_4,
-                                      locale,
-                                    )}
-                                  </div>
-                                )}
-                              </div>
-                            ) : (
-                              <span>
-                                {formatSizeLabel(
-                                  displayProduct.package_dimensions,
-                                  locale,
-                                )}
-                              </span>
-                            )}
-                          </td>
-                        </tr>
-                      )}
+                              ) : (
+                                <span>
+                                  {formatSizeLabel(
+                                    displayProduct.package_dimensions,
+                                    locale,
+                                  )}
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        )}
 
                       {/* Bed-Specific: Mechanism */}
                       {(displayProduct.parent_category === "beds" ||
                         displayProduct.parent_category === "morphy-beds" ||
                         displayProduct.parent_category ===
-                          "traditional-beds") && (
-                        <tr className="border-b border-wbk-lightgrey/40">
-                          <td className="py-2.5 font-medium">
-                            {t("product.mechanism", "Mechanism")}
-                          </td>
-                          <td className="py-2.5 text-right text-wbk-brown">
-                            {t(
-                              "product.gasPistonVal",
-                              "Gas Piston Cylinder System",
-                            )}
-                          </td>
-                        </tr>
-                      )}
+                        "traditional-beds") && (
+                          <tr className="border-b border-wbk-lightgrey/40">
+                            <td className="py-2.5 font-medium">
+                              {t("product.mechanism", "Mechanism")}
+                            </td>
+                            <td className="py-2.5 text-right text-wbk-brown">
+                              {t(
+                                "product.gasPistonVal",
+                                "Gas Piston Cylinder System",
+                              )}
+                            </td>
+                          </tr>
+                        )}
 
                       {/* Cabinet-Specific: Material, Door Opening, Assembly */}
                       {displayProduct.parent_category === "cabinets" && (
@@ -5181,7 +5137,7 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                   ? "Plateau de meuble en mélamine"
                                   : "Planche de meuble mélaminée"
                                 : displayProduct.material ||
-                                  "Melamine-faced furniture board"}
+                                "Melamine-faced furniture board"}
                             </td>
                           </tr>
                           <tr className="border-b border-wbk-lightgrey/40">
@@ -5195,19 +5151,19 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                   : displayProduct.sub_category === "Horizontal"
                                     ? "Ouverture à 90 degrés"
                                     : displayProduct.sub_category ===
-                                        "Side Units"
+                                      "Side Units"
                                       ? "Ouverture à 90 degrés / Étagères ouvertes"
                                       : "Dégagement supérieur"
                                 : displayProduct.door_opening ||
-                                  (displayProduct.sub_category === "Vertical"
-                                    ? "170 degrees opening"
+                                (displayProduct.sub_category === "Vertical"
+                                  ? "170 degrees opening"
+                                  : displayProduct.sub_category ===
+                                    "Horizontal"
+                                    ? "90 degrees opening"
                                     : displayProduct.sub_category ===
-                                        "Horizontal"
-                                      ? "90 degrees opening"
-                                      : displayProduct.sub_category ===
-                                          "Side Units"
-                                        ? "90 degrees opening / Open shelving"
-                                        : "Top overhead clearance")}
+                                      "Side Units"
+                                      ? "90 degrees opening / Open shelving"
+                                      : "Top overhead clearance")}
                             </td>
                           </tr>
                           <tr className="border-b border-wbk-lightgrey/40">
@@ -5218,7 +5174,7 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                               {locale === "fr"
                                 ? "Emballé à plat pour un assemblage facile"
                                 : displayProduct.assembly ||
-                                  "Flat-packed for easy assembly"}
+                                "Flat-packed for easy assembly"}
                             </td>
                           </tr>
                         </>
@@ -5338,24 +5294,24 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                         <>
                           {(displayProduct.table_size ||
                             displayProduct.dimensions) && (
-                            <tr className="border-b border-wbk-lightgrey/40">
-                              <td className="py-2.5 font-medium">
-                                {t(
-                                  "product.tableDimensions",
-                                  "Dimensions / Size",
-                                )}
-                              </td>
-                              <td className="py-2.5 text-right text-wbk-brown max-w-[280px] break-words">
-                                {displayProduct.table_size ||
-                                  displayProduct.dimensions}
-                              </td>
-                            </tr>
-                          )}
+                              <tr className="border-b border-wbk-lightgrey/40">
+                                <td className="py-2.5 font-medium">
+                                  {t(
+                                    "product.tableDimensions",
+                                    "Dimensions / Size",
+                                  )}
+                                </td>
+                                <td className="py-2.5 text-right text-wbk-brown max-w-[280px] break-words">
+                                  {displayProduct.table_size ||
+                                    displayProduct.dimensions}
+                                </td>
+                              </tr>
+                            )}
                           {displayProduct.height &&
                             displayProduct.height !==
-                              displayProduct.table_size &&
+                            displayProduct.table_size &&
                             displayProduct.height !==
-                              displayProduct.dimensions && (
+                            displayProduct.dimensions && (
                               <tr className="border-b border-wbk-lightgrey/40">
                                 <td className="py-2.5 font-medium">
                                   {t(
@@ -5447,86 +5403,86 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                       {(displayProduct.parent_category === "beds" ||
                         displayProduct.parent_category === "morphy-beds" ||
                         displayProduct.parent_category ===
-                          "traditional-beds") && (
-                        <>
-                          {displayProduct.frame_width && (
-                            <tr className="border-b border-wbk-lightgrey/40">
-                              <td className="py-2.5 font-medium">
-                                {t("product.frameWidth", "Frame width")}
-                              </td>
-                              <td className="py-2.5 text-right text-wbk-brown">
-                                {formatMm(displayProduct.frame_width)}
-                              </td>
-                            </tr>
-                          )}
-                          {displayProduct.folded_up_height && (
-                            <tr className="border-b border-wbk-lightgrey/40">
-                              <td className="py-2.5 font-medium">
-                                {t(
-                                  "product.foldedUpHeight",
-                                  "Folded up height",
-                                )}
-                              </td>
-                              <td className="py-2.5 text-right text-wbk-brown">
-                                {formatMm(displayProduct.folded_up_height)}
-                              </td>
-                            </tr>
-                          )}
-                          {displayProduct.folded_up_projection && (
-                            <tr className="border-b border-wbk-lightgrey/40">
-                              <td className="py-2.5 font-medium">
-                                {t(
-                                  "product.bedDepthFolded",
-                                  "Bed depth (Folded)",
-                                )}
-                              </td>
-                              <td className="py-2.5 text-right text-wbk-brown">
-                                {formatMm(displayProduct.folded_up_projection)}
-                              </td>
-                            </tr>
-                          )}
-                          {displayProduct.folded_down_projection && (
-                            <tr className="border-b border-wbk-lightgrey/40">
-                              <td className="py-2.5 font-medium">
-                                {t("product.bedDepthOpen", "Bed depth (Open)")}
-                              </td>
-                              <td className="py-2.5 text-right text-wbk-brown">
-                                {formatMm(
-                                  displayProduct.folded_down_projection,
-                                )}
-                              </td>
-                            </tr>
-                          )}
-                          {displayProduct.mounting_frame_height && (
-                            <tr className="border-b border-wbk-lightgrey/40">
-                              <td className="py-2.5 font-medium">
-                                {t(
-                                  "product.mountingFrameHeight",
-                                  "Mounting frame height",
-                                )}
-                              </td>
-                              <td className="py-2.5 text-right text-wbk-brown">
-                                {formatMm(displayProduct.mounting_frame_height)}
-                              </td>
-                            </tr>
-                          )}
-                          {displayProduct.maximum_mattress_depth && (
-                            <tr className="border-b border-wbk-lightgrey/40">
-                              <td className="py-2.5 font-medium">
-                                {t(
-                                  "product.maxMattressThickness",
-                                  "Max mattress thickness",
-                                )}
-                              </td>
-                              <td className="py-2.5 text-right text-wbk-brown">
-                                {isUS
-                                  ? `${t("product.upTo", "Up to")} ${(displayProduct.maximum_mattress_depth / 25.4).toFixed(1)}" (${displayProduct.maximum_mattress_depth / 10} cm)`
-                                  : `${t("product.upTo", "Up to")} ${displayProduct.maximum_mattress_depth / 10} cm`}
-                              </td>
-                            </tr>
-                          )}
-                        </>
-                      )}
+                        "traditional-beds") && (
+                          <>
+                            {displayProduct.frame_width && (
+                              <tr className="border-b border-wbk-lightgrey/40">
+                                <td className="py-2.5 font-medium">
+                                  {t("product.frameWidth", "Frame width")}
+                                </td>
+                                <td className="py-2.5 text-right text-wbk-brown">
+                                  {formatMm(displayProduct.frame_width)}
+                                </td>
+                              </tr>
+                            )}
+                            {displayProduct.folded_up_height && (
+                              <tr className="border-b border-wbk-lightgrey/40">
+                                <td className="py-2.5 font-medium">
+                                  {t(
+                                    "product.foldedUpHeight",
+                                    "Folded up height",
+                                  )}
+                                </td>
+                                <td className="py-2.5 text-right text-wbk-brown">
+                                  {formatMm(displayProduct.folded_up_height)}
+                                </td>
+                              </tr>
+                            )}
+                            {displayProduct.folded_up_projection && (
+                              <tr className="border-b border-wbk-lightgrey/40">
+                                <td className="py-2.5 font-medium">
+                                  {t(
+                                    "product.bedDepthFolded",
+                                    "Bed depth (Folded)",
+                                  )}
+                                </td>
+                                <td className="py-2.5 text-right text-wbk-brown">
+                                  {formatMm(displayProduct.folded_up_projection)}
+                                </td>
+                              </tr>
+                            )}
+                            {displayProduct.folded_down_projection && (
+                              <tr className="border-b border-wbk-lightgrey/40">
+                                <td className="py-2.5 font-medium">
+                                  {t("product.bedDepthOpen", "Bed depth (Open)")}
+                                </td>
+                                <td className="py-2.5 text-right text-wbk-brown">
+                                  {formatMm(
+                                    displayProduct.folded_down_projection,
+                                  )}
+                                </td>
+                              </tr>
+                            )}
+                            {displayProduct.mounting_frame_height && (
+                              <tr className="border-b border-wbk-lightgrey/40">
+                                <td className="py-2.5 font-medium">
+                                  {t(
+                                    "product.mountingFrameHeight",
+                                    "Mounting frame height",
+                                  )}
+                                </td>
+                                <td className="py-2.5 text-right text-wbk-brown">
+                                  {formatMm(displayProduct.mounting_frame_height)}
+                                </td>
+                              </tr>
+                            )}
+                            {displayProduct.maximum_mattress_depth && (
+                              <tr className="border-b border-wbk-lightgrey/40">
+                                <td className="py-2.5 font-medium">
+                                  {t(
+                                    "product.maxMattressThickness",
+                                    "Max mattress thickness",
+                                  )}
+                                </td>
+                                <td className="py-2.5 text-right text-wbk-brown">
+                                  {isUS
+                                    ? `${t("product.upTo", "Up to")} ${(displayProduct.maximum_mattress_depth / 25.4).toFixed(1)}" (${displayProduct.maximum_mattress_depth / 10} cm)`
+                                    : `${t("product.upTo", "Up to")} ${displayProduct.maximum_mattress_depth / 10} cm`}
+                                </td>
+                              </tr>
+                            )}
+                          </>
+                        )}
 
                       {!isTableProduct &&
                         displayProduct.parent_category !== "tables" &&
@@ -5538,14 +5494,14 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                             <td className="py-2.5 text-right text-wbk-brown">
                               {displayProduct.warranty ||
                                 (displayProduct.parent_category === "beds" ||
-                                displayProduct.parent_category ===
+                                  displayProduct.parent_category ===
                                   "morphy-beds" ||
-                                displayProduct.parent_category ===
+                                  displayProduct.parent_category ===
                                   "traditional-beds"
                                   ? t(
-                                      "product.lifetimeMechanism",
-                                      "Lifetime mechanism warranty",
-                                    )
+                                    "product.lifetimeMechanism",
+                                    "Lifetime mechanism warranty",
+                                  )
                                   : locale === "fr"
                                     ? "1 an pour les défauts de fabrication"
                                     : "1 year for manufacturing defects")}
@@ -5701,13 +5657,13 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                           <h4 className="font-new-york text-xl sm:text-2xl text-wbk-black">
                             {isTableProduct
                               ? t(
-                                  "product.watchProductVideo",
-                                  "Watch Product Showcase Video",
-                                )
+                                "product.watchProductVideo",
+                                "Watch Product Showcase Video",
+                              )
                               : t(
-                                  "product.watchSetupGuide",
-                                  "Watch Setup & Assembly Guide",
-                                )}
+                                "product.watchSetupGuide",
+                                "Watch Setup & Assembly Guide",
+                              )}
                           </h4>
                           <p className="text-xs font-poppins text-wbk-brown leading-relaxed max-w-lg mx-auto">
                             {t(
@@ -5729,21 +5685,21 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                         {(!isTableProduct ||
                           displayProduct?.installation_manual ||
                           activeProduct?.installation_manual) && (
-                          <div>
-                            <button
-                              type="button"
-                              onClick={() => setActiveTab("support")}
-                              className="inline-flex items-center gap-1.5 text-xs text-wbk-brown hover:text-wbk-black underline cursor-pointer font-medium"
-                            >
-                              <span>
-                                {t(
-                                  "product.downloadMatchingPdf",
-                                  "Download matching PDF installation manuals in Support & Guides →",
-                                )}
-                              </span>
-                            </button>
-                          </div>
-                        )}
+                            <div>
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab("support")}
+                                className="inline-flex items-center gap-1.5 text-xs text-wbk-brown hover:text-wbk-black underline cursor-pointer font-medium"
+                              >
+                                <span>
+                                  {t(
+                                    "product.downloadMatchingPdf",
+                                    "Download matching PDF installation manuals in Support & Guides →",
+                                  )}
+                                </span>
+                              </button>
+                            </div>
+                          )}
                       </div>
                     );
                   }
@@ -6479,15 +6435,15 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
 
                   {(activeLightboxList[lightboxIndex]?.alt ||
                     activeLightboxList.length > 1) && (
-                    <div className="mt-3 pt-3 border-t border-wbk-lightgrey/60 w-full flex items-center justify-between text-xs text-wbk-brown font-poppins px-1">
-                      <p className="font-medium text-wbk-black truncate pr-4 text-xs">
-                        {activeLightboxList[lightboxIndex]?.alt}
-                      </p>
-                      <span className="font-semibold text-wbk-black/70 shrink-0 text-[11px] tracking-wider">
-                        {lightboxIndex + 1} / {activeLightboxList.length}
-                      </span>
-                    </div>
-                  )}
+                      <div className="mt-3 pt-3 border-t border-wbk-lightgrey/60 w-full flex items-center justify-between text-xs text-wbk-brown font-poppins px-1">
+                        <p className="font-medium text-wbk-black truncate pr-4 text-xs">
+                          {activeLightboxList[lightboxIndex]?.alt}
+                        </p>
+                        <span className="font-semibold text-wbk-black/70 shrink-0 text-[11px] tracking-wider">
+                          {lightboxIndex + 1} / {activeLightboxList.length}
+                        </span>
+                      </div>
+                    )}
                 </motion.div>
               </motion.div>
             );
@@ -6580,141 +6536,139 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                   )}
                 </div>
               ) : (
-              <div className="flex items-center gap-2 sm:gap-6 shrink-0">
-                <div className="flex flex-col items-end font-poppins">
-                  {isComingSoon ? (
-                    <span className="font-bold text-xs sm:text-base text-wbk-black leading-none">
-                      {t("product.comingSoonPriceLabel", "Coming in January")}
-                    </span>
-                  ) : (
-                    <>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[9px] uppercase tracking-widest text-wbk-black/80 font-semibold flex items-center gap-1">
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${isOutOfStock ? "bg-red-600" : "bg-green-600"}`}
-                          />
-                          <span>{t("common.total", "Total")}</span>
-                        </span>
-                        {productPricing.isOnSale && (
-                          <span className="text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wider bg-wbk-black text-white px-1 sm:px-1.5 py-0.5 rounded-none leading-none">
-                            {productPricing.discountLabel ||
-                              t("product.sale", "Sale")}
+                <div className="flex items-center gap-2 sm:gap-6 shrink-0">
+                  <div className="flex flex-col items-end font-poppins">
+                    {isComingSoon ? (
+                      <span className="font-bold text-xs sm:text-base text-wbk-black leading-none">
+                        {t("product.comingSoonPriceLabel", "Coming in January")}
+                      </span>
+                    ) : (
+                      <>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[9px] uppercase tracking-widest text-wbk-black/80 font-semibold flex items-center gap-1">
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full ${isOutOfStock ? "bg-red-600" : "bg-green-600"}`}
+                            />
+                            <span>{t("common.total", "Total")}</span>
                           </span>
-                        )}
-                      </div>
-                      <div className="flex items-baseline gap-1.5 mt-0.5">
-                        <span
-                          className={`font-bold text-sm sm:text-xl md:text-2xl leading-none ${
-                            productPricing.isOnSale
+                          {productPricing.isOnSale && (
+                            <span className="text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wider bg-wbk-black text-white px-1 sm:px-1.5 py-0.5 rounded-none leading-none">
+                              {productPricing.discountLabel ||
+                                t("product.sale", "Sale")}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-baseline gap-1.5 mt-0.5">
+                          <span
+                            className={`font-bold text-sm sm:text-xl md:text-2xl leading-none ${productPricing.isOnSale
                               ? "text-[#2D5A27]"
                               : "text-wbk-black"
-                          }`}
-                        >
-                          {formatPrice(totalDecimal, locale)}
-                        </span>
-                        {productPricing.isOnSale && (
-                          <span className="text-[10px] sm:text-xs text-wbk-black/75 line-through font-normal leading-none">
-                            {formatPrice(
-                              productPricing.regularRaw +
+                              }`}
+                          >
+                            {formatPrice(totalDecimal, locale)}
+                          </span>
+                          {productPricing.isOnSale && (
+                            <span className="text-[10px] sm:text-xs text-wbk-black/75 line-through font-normal leading-none">
+                              {formatPrice(
+                                productPricing.regularRaw +
                                 sofaSurcharge +
                                 regularCabinetSurcharge,
-                              locale,
-                            )}
-                          </span>
-                        )}
-                      </div>
-                    </>
-                  )}
-                </div>
+                                locale,
+                              )}
+                            </span>
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </div>
 
-                {isComingSoon ? (
-                  <button
-                    type="button"
-                    onClick={() => setIsWaitlistModalOpen(true)}
-                    title={t("product.notifyLaunchBtn", "Notify Me When Available")}
-                    className="flex items-center justify-center w-10 h-10 sm:w-auto sm:h-auto sm:gap-2 sm:px-6 sm:py-3 bg-wbk-gold hover:bg-wbk-black text-wbk-black hover:text-white border border-wbk-gold hover:border-wbk-black text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest rounded-full transition-all duration-300 shadow-md hover:shadow-lg group cursor-pointer shrink-0"
-                  >
-                    <IconBell
-                      size={16}
-                      className="text-wbk-black group-hover:text-white transition-colors"
-                    />
-                    <span className="hidden sm:inline">
-                      {t("product.notifyLaunchBtn", "Notify Me When Available")}
-                    </span>
-                  </button>
-                ) : isOutOfStock ? (
-                  isTraditionalBed && morphyHref ? (
-                    <Link
-                      href={morphyHref}
-                      title={t("product.checkOutMorphy", "Check out MORPHY")}
-                      className="flex items-center justify-center gap-1.5 px-5 py-3 bg-wbk-gold hover:bg-wbk-black text-wbk-black hover:text-white border border-wbk-gold hover:border-wbk-black text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest rounded-full transition-all duration-300 shadow-md hover:shadow-lg group cursor-pointer shrink-0"
-                    >
-                      <span>
-                        {t("product.checkOutMorphy", "Check out MORPHY")}
-                      </span>
-                      <IconArrowRight
-                        size={14}
-                        className="transition-transform group-hover:translate-x-0.5"
-                      />
-                    </Link>
-                  ) : (
+                  {isComingSoon ? (
                     <button
                       type="button"
                       onClick={() => setIsWaitlistModalOpen(true)}
-                      title={t(
-                        "waitlist.joinWaitlistBtn",
-                        "Join Waitlist / Notify Me",
-                      )}
+                      title={t("product.notifyLaunchBtn", "Notify Me When Available")}
                       className="flex items-center justify-center w-10 h-10 sm:w-auto sm:h-auto sm:gap-2 sm:px-6 sm:py-3 bg-wbk-gold hover:bg-wbk-black text-wbk-black hover:text-white border border-wbk-gold hover:border-wbk-black text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest rounded-full transition-all duration-300 shadow-md hover:shadow-lg group cursor-pointer shrink-0"
                     >
                       <IconBell
                         size={16}
-                        className="animate-bounce text-wbk-black group-hover:text-white transition-colors"
+                        className="text-wbk-black group-hover:text-white transition-colors"
                       />
                       <span className="hidden sm:inline">
-                        {t(
+                        {t("product.notifyLaunchBtn", "Notify Me When Available")}
+                      </span>
+                    </button>
+                  ) : isOutOfStock ? (
+                    isTraditionalBed && morphyHref ? (
+                      <Link
+                        href={morphyHref}
+                        title={t("product.checkOutMorphy", "Check out MORPHY")}
+                        className="flex items-center justify-center gap-1.5 px-5 py-3 bg-wbk-gold hover:bg-wbk-black text-wbk-black hover:text-white border border-wbk-gold hover:border-wbk-black text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest rounded-full transition-all duration-300 shadow-md hover:shadow-lg group cursor-pointer shrink-0"
+                      >
+                        <span>
+                          {t("product.checkOutMorphy", "Check out MORPHY")}
+                        </span>
+                        <IconArrowRight
+                          size={14}
+                          className="transition-transform group-hover:translate-x-0.5"
+                        />
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setIsWaitlistModalOpen(true)}
+                        title={t(
                           "waitlist.joinWaitlistBtn",
                           "Join Waitlist / Notify Me",
                         )}
-                      </span>
-                    </button>
-                  )
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleAddToCart}
-                    title={
-                      isAdded
-                        ? t("common.addedToCart", "Added to Cart!")
-                        : t("common.addToCart", "Add to Cart")
-                    }
-                    className={`flex items-center justify-center w-10 h-10 sm:w-auto sm:h-auto sm:gap-2 sm:px-6 sm:py-3 border text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest rounded-full transition-all duration-300 shadow-md hover:shadow-lg group cursor-pointer shrink-0 ${
-                      isAdded
-                        ? "bg-emerald-600 border-emerald-600 text-white"
-                        : "bg-wbk-black hover:bg-white hover:text-wbk-black text-white border-wbk-black hover:border-white"
-                    }`}
-                  >
-                    {isAdded ? (
-                      <>
-                        <IconCheck size={16} className="text-white" />
-                        <span className="text-white hidden sm:inline">
-                          {t("common.addedToCart", "Added to Cart!")}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <IconShoppingCart
+                        className="flex items-center justify-center w-10 h-10 sm:w-auto sm:h-auto sm:gap-2 sm:px-6 sm:py-3 bg-wbk-gold hover:bg-wbk-black text-wbk-black hover:text-white border border-wbk-gold hover:border-wbk-black text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest rounded-full transition-all duration-300 shadow-md hover:shadow-lg group cursor-pointer shrink-0"
+                      >
+                        <IconBell
                           size={16}
-                          className="transition-transform duration-200 group-hover:scale-110"
+                          className="animate-bounce text-wbk-black group-hover:text-white transition-colors"
                         />
                         <span className="hidden sm:inline">
-                          {t("common.addToCart", "Add to Cart")}
+                          {t(
+                            "waitlist.joinWaitlistBtn",
+                            "Join Waitlist / Notify Me",
+                          )}
                         </span>
-                      </>
-                    )}
-                  </button>
-                )}
-              </div>
+                      </button>
+                    )
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleAddToCart}
+                      title={
+                        isAdded
+                          ? t("common.addedToCart", "Added to Cart!")
+                          : t("common.addToCart", "Add to Cart")
+                      }
+                      className={`flex items-center justify-center w-10 h-10 sm:w-auto sm:h-auto sm:gap-2 sm:px-6 sm:py-3 border text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest rounded-full transition-all duration-300 shadow-md hover:shadow-lg group cursor-pointer shrink-0 ${isAdded
+                        ? "bg-emerald-600 border-emerald-600 text-white"
+                        : "bg-wbk-black hover:bg-white hover:text-wbk-black text-white border-wbk-black hover:border-white"
+                        }`}
+                    >
+                      {isAdded ? (
+                        <>
+                          <IconCheck size={16} className="text-white" />
+                          <span className="text-white hidden sm:inline">
+                            {t("common.addedToCart", "Added to Cart!")}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <IconShoppingCart
+                            size={16}
+                            className="transition-transform duration-200 group-hover:scale-110"
+                          />
+                          <span className="hidden sm:inline">
+                            {t("common.addToCart", "Add to Cart")}
+                          </span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
               )}
             </Container>
           </motion.div>
