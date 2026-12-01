@@ -58,6 +58,13 @@ import {
 import {
   PARTNER_ROLES,
   PRODUCT_RANGE_MEDIA,
+  PROFESSION_FEATURE_IMAGES,
+  BENEFIT_CARD_IMAGES,
+  INFLUENCER_BENEFIT_IMAGES,
+  SHOWCASE_GALLERY_IMAGES,
+  USP_CARD_IMAGES,
+  LOGISTICS_CARD_IMAGES,
+  MARKET_CARD_IMAGES,
   getProDictionary,
 } from "@/data/trade-hub-content";
 
@@ -675,20 +682,41 @@ export default function TradeHubPage() {
         className="py-16 sm:py-24 bg-[#FAF8F5] scroll-mt-24"
       >
         <Container size="xl" className="space-y-14">
-          {/* Editorial Header + Narrative */}
-          <div className="max-w-3xl mx-auto text-center space-y-5">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-wbk-gold block">
-              {dict.nav?.why}
-            </span>
-            <h2 className="font-new-york text-3xl sm:text-4xl md:text-5xl text-wbk-black leading-tight">
-              {opportunity.title}
-            </h2>
+          {/* Editorial Header + Narrative alongside Profession Feature Photo */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-wbk-gold block">
+                {dict.nav?.why}
+              </span>
+              <h2 className="font-new-york text-3xl sm:text-4xl md:text-5xl text-wbk-black leading-tight">
+                {opportunity.title}
+              </h2>
 
-            <div className="space-y-4 text-sm sm:text-[15px] text-wbk-brown leading-relaxed font-poppins pt-1">
-              {opportunity.p1 && <p>{opportunity.p1}</p>}
-              {opportunity.p2 && <p>{opportunity.p2}</p>}
-              {opportunity.p3 && <p>{opportunity.p3}</p>}
-              {opportunity.p4 && !opportunity.list && <p>{opportunity.p4}</p>}
+              <div className="space-y-4 text-sm sm:text-[15px] text-wbk-brown leading-relaxed font-poppins pt-1">
+                {opportunity.p1 && <p>{opportunity.p1}</p>}
+                {opportunity.p2 && <p>{opportunity.p2}</p>}
+                {opportunity.p3 && <p>{opportunity.p3}</p>}
+                {opportunity.p4 && !opportunity.list && <p>{opportunity.p4}</p>}
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              {(() => {
+                const feat =
+                  PROFESSION_FEATURE_IMAGES[profession] ||
+                  PROFESSION_FEATURE_IMAGES.fitter_installer;
+                return (
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EFEAE1]">
+                    <Image
+                      src={feat.src}
+                      alt={feat.alt}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-cover"
+                    />
+                  </div>
+                );
+              })()}
             </div>
           </div>
 
@@ -1032,26 +1060,113 @@ export default function TradeHubPage() {
                 benefits.items?.length === 4 ? "lg:grid-cols-2" : "lg:grid-cols-3"
               } gap-6`}
             >
-              {benefits.items?.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="bg-white p-7 sm:p-8 space-y-2.5 hover:shadow-[0_12px_36px_-14px_rgba(9,10,10,0.08)] transition-shadow"
-                >
-                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#FAF8F5] text-wbk-gold font-poppins text-xs font-bold">
-                    0{idx + 1}
-                  </span>
-                  <h3 className="font-poppins font-semibold text-base text-wbk-black pt-1 leading-snug">
-                    {item.title}
-                  </h3>
-                  <p className="font-poppins text-xs sm:text-sm text-wbk-brown leading-relaxed">
-                    {item.desc}
-                  </p>
-                </div>
-              ))}
+              {benefits.items?.map((item, idx) => {
+                const benefitImg = isInfluencer
+                  ? INFLUENCER_BENEFIT_IMAGES[idx % INFLUENCER_BENEFIT_IMAGES.length]
+                  : BENEFIT_CARD_IMAGES[idx % BENEFIT_CARD_IMAGES.length];
+                return (
+                  <div
+                    key={idx}
+                    className="group bg-white flex flex-col overflow-hidden hover:shadow-[0_12px_36px_-14px_rgba(9,10,10,0.08)] transition-shadow"
+                  >
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EFEAE1]">
+                      <Image
+                        src={benefitImg}
+                        alt={item.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+                    <div className="p-7 sm:p-8 space-y-2.5 flex-1">
+                      <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#FAF8F5] text-wbk-gold font-poppins text-xs font-bold">
+                        0{idx + 1}
+                      </span>
+                      <h3 className="font-poppins font-semibold text-base text-wbk-black pt-1 leading-snug">
+                        {item.title}
+                      </h3>
+                      <p className="font-poppins text-xs sm:text-sm text-wbk-brown leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </Container>
         </section>
       )}
+
+      {/* ── EDITORIAL SHOWCASE GALLERY (1 big square + 2 stacked small squares per row: 2W+gap === W+gap+W) ── */}
+      <section className="py-12 sm:py-16 bg-white">
+        <Container size="xl" className="space-y-4">
+          {/* Row 1: Large Square Left (2 cols) + 2 Stacked Small Squares Right (1 col) */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="lg:col-span-2 relative aspect-square w-full overflow-hidden bg-[#F4F1EC] group">
+              <Image
+                src={SHOWCASE_GALLERY_IMAGES.row1Big.src}
+                alt={SHOWCASE_GALLERY_IMAGES.row1Big.alt}
+                fill
+                sizes="(max-width: 1024px) 100vw, 66vw"
+                className="object-cover group-hover:scale-105 transition-transform duration-700"
+              />
+            </div>
+            <div className="lg:col-span-1 grid grid-cols-2 lg:grid-cols-1 gap-4">
+              <div className="relative aspect-square w-full overflow-hidden bg-[#F4F1EC] group">
+                <Image
+                  src={SHOWCASE_GALLERY_IMAGES.row1Small1.src}
+                  alt={SHOWCASE_GALLERY_IMAGES.row1Small1.alt}
+                  fill
+                  sizes="(max-width: 1024px) 50vw, 33vw"
+                  className="object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+              </div>
+              <div className="relative aspect-square w-full overflow-hidden bg-[#F4F1EC] group">
+                <Image
+                  src={SHOWCASE_GALLERY_IMAGES.row1Small2.src}
+                  alt={SHOWCASE_GALLERY_IMAGES.row1Small2.alt}
+                  fill
+                  sizes="(max-width: 1024px) 50vw, 33vw"
+                  className="object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Row 2: 2 Stacked Small Squares Left (1 col) + Large Square Right (2 cols) */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="lg:col-span-1 grid grid-cols-2 lg:grid-cols-1 gap-4 order-2 lg:order-1">
+              <div className="relative aspect-square w-full overflow-hidden bg-[#F4F1EC] group">
+                <Image
+                  src={SHOWCASE_GALLERY_IMAGES.row2Small1.src}
+                  alt={SHOWCASE_GALLERY_IMAGES.row2Small1.alt}
+                  fill
+                  sizes="(max-width: 1024px) 50vw, 33vw"
+                  className="object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+              </div>
+              <div className="relative aspect-square w-full overflow-hidden bg-[#F4F1EC] group">
+                <Image
+                  src={SHOWCASE_GALLERY_IMAGES.row2Small2.src}
+                  alt={SHOWCASE_GALLERY_IMAGES.row2Small2.alt}
+                  fill
+                  sizes="(max-width: 1024px) 50vw, 33vw"
+                  className="object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+              </div>
+            </div>
+            <div className="lg:col-span-2 relative aspect-square w-full overflow-hidden bg-[#F4F1EC] group order-1 lg:order-2">
+              <Image
+                src={SHOWCASE_GALLERY_IMAGES.row2Big.src}
+                alt={SHOWCASE_GALLERY_IMAGES.row2Big.alt}
+                fill
+                sizes="(max-width: 1024px) 100vw, 66vw"
+                className="object-cover group-hover:scale-105 transition-transform duration-700"
+              />
+            </div>
+          </div>
+        </Container>
+      </section>
 
       {/* ── INTERIOR DESIGNER STOCKIST BLOCK ── */}
       {profDict.stockist && (
@@ -1113,24 +1228,33 @@ export default function TradeHubPage() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                  {dict.usps.features?.map((f, idx) => (
-                    <div
-                      key={idx}
-                      className="p-6 bg-[#FAF8F5] space-y-2.5"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-8 h-8 rounded-full bg-white text-wbk-gold flex items-center justify-center shrink-0">
-                          <IconAward size={16} />
-                        </span>
-                        <h3 className="font-poppins font-semibold text-sm text-wbk-black leading-snug">
-                          {f.title}
-                        </h3>
+                  {dict.usps.features?.map((f, idx) => {
+                    const uspImg = USP_CARD_IMAGES[idx % USP_CARD_IMAGES.length];
+                    return (
+                      <div
+                        key={idx}
+                        className="group bg-[#FAF8F5] flex flex-col overflow-hidden"
+                      >
+                        <div className="relative aspect-square w-full overflow-hidden bg-white">
+                          <Image
+                            src={uspImg}
+                            alt={f.title}
+                            fill
+                            sizes="(max-width: 1024px) 50vw, 25vw"
+                            className="object-contain group-hover:scale-105 transition-transform duration-500"
+                          />
+                        </div>
+                        <div className="p-6 space-y-2 flex-1">
+                          <h3 className="font-poppins font-semibold text-sm sm:text-base text-wbk-black leading-snug">
+                            {f.title}
+                          </h3>
+                          <p className="font-poppins text-xs text-wbk-brown leading-relaxed">
+                            {f.desc}
+                          </p>
+                        </div>
                       </div>
-                      <p className="font-poppins text-xs text-wbk-brown leading-relaxed">
-                        {f.desc}
-                      </p>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -1385,21 +1509,34 @@ export default function TradeHubPage() {
                         : idx === 1
                         ? IconTruck
                         : IconBuildingFactory2;
+                    const logImg =
+                      LOGISTICS_CARD_IMAGES[idx % LOGISTICS_CARD_IMAGES.length];
                     return (
                       <div
                         key={idx}
-                        className="p-7 bg-[#FAF8F5] flex items-start gap-4"
+                        className="group bg-[#FAF8F5] flex flex-col overflow-hidden"
                       >
-                        <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shrink-0 text-wbk-black">
-                          <Icon size={19} />
+                        <div className="relative aspect-square w-full overflow-hidden bg-[#EFEAE1]">
+                          <Image
+                            src={logImg}
+                            alt={item.title}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 33vw"
+                            className="object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
                         </div>
-                        <div>
-                          <h3 className="font-poppins font-semibold text-sm sm:text-base text-wbk-black">
-                            {item.title}
-                          </h3>
-                          <p className="font-poppins text-xs text-wbk-brown mt-1.5 leading-relaxed">
-                            {item.desc}
-                          </p>
+                        <div className="p-7 flex items-start gap-4 flex-1">
+                          <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shrink-0 text-wbk-black">
+                            <Icon size={19} />
+                          </div>
+                          <div>
+                            <h3 className="font-poppins font-semibold text-sm sm:text-base text-wbk-black">
+                              {item.title}
+                            </h3>
+                            <p className="font-poppins text-xs text-wbk-brown mt-1.5 leading-relaxed">
+                              {item.desc}
+                            </p>
+                          </div>
                         </div>
                       </div>
                     );
@@ -1494,24 +1631,39 @@ export default function TradeHubPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {market.cards?.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="bg-white p-6 sm:p-7 space-y-2"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-8 h-8 rounded-full bg-[#FAF8F5] text-wbk-gold flex items-center justify-center shrink-0">
-                      <IconHome size={16} />
-                    </span>
-                    <h3 className="font-poppins font-semibold text-sm sm:text-base text-wbk-black">
-                      {item.title}
-                    </h3>
+              {market.cards?.map((item, idx) => {
+                const marketImg =
+                  MARKET_CARD_IMAGES[idx % MARKET_CARD_IMAGES.length];
+                return (
+                  <div
+                    key={idx}
+                    className="group bg-white flex flex-col overflow-hidden"
+                  >
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EFEAE1]">
+                      <Image
+                        src={marketImg}
+                        alt={item.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+                    <div className="p-6 sm:p-7 space-y-2 flex-1">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-8 h-8 rounded-full bg-[#FAF8F5] text-wbk-gold flex items-center justify-center shrink-0">
+                          <IconHome size={16} />
+                        </span>
+                        <h3 className="font-poppins font-semibold text-sm sm:text-base text-wbk-black">
+                          {item.title}
+                        </h3>
+                      </div>
+                      <p className="font-poppins text-xs sm:text-sm text-wbk-brown leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
                   </div>
-                  <p className="font-poppins text-xs sm:text-sm text-wbk-brown leading-relaxed">
-                    {item.desc}
-                  </p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </Container>
         </section>
