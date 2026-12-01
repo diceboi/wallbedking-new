@@ -47,11 +47,8 @@ export function Header() {
   const [langOpen, setLangOpen] = useState(false);
   const { locale, market, switchLocale, localizedHref } = useLocale();
   const { totalItems, openCart } = useCart();
-  const {
-    isWholesaleRoute,
-    wholesaleTotalCount,
-    setIsWholesaleCartOpen,
-  } = useWholesale();
+  const { isWholesaleRoute, wholesaleTotalCount, setIsWholesaleCartOpen } =
+    useWholesale();
   const { user, openUserDrawer } = useAuth();
 
   // Cart mode switch info bubble ("Wholesale Cart" vs "Standard Retail Cart")
@@ -82,7 +79,8 @@ export function Header() {
       let cameFromWholesale = prevWholesaleRef.current === true;
       if (!cameFromWholesale) {
         try {
-          cameFromWholesale = sessionStorage.getItem("wbk_visited_wholesale") === "1";
+          cameFromWholesale =
+            sessionStorage.getItem("wbk_visited_wholesale") === "1";
         } catch {}
       }
       if (cameFromWholesale) {
@@ -351,7 +349,7 @@ export function Header() {
           </nav>
 
           {/* Tablet/Compact Full-Height Borderless SearchBar (md to < 1440px) */}
-          <div className="hidden md:max-[1440px]:flex flex-1 items-stretch h-full max-w-md mx-2 min-w-0">
+          <div className="hidden md:flex min-[1440px]:hidden flex-1 items-stretch h-full max-w-md mx-2 min-w-0">
             <SearchBar compact />
           </div>
 

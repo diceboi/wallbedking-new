@@ -82,7 +82,9 @@ export function MobileMenuDrawer() {
     return rawItems.filter((item) => isNavItemAvailableInLocale(item, locale));
   }, [rawItems, locale]);
 
-  const showMoreLinks = !rawItems.some((it) => it.id === "more" || it.slug === "more") || items.some((it) => it.id === "more" || it.slug === "more");
+  const showMoreLinks =
+    !rawItems.some((it) => it.id === "more" || it.slug === "more") ||
+    items.some((it) => it.id === "more" || it.slug === "more");
   const { user, openUserDrawer } = useAuth();
 
   // Navigation depth: 0 = Top menu, 1 = Category details
@@ -224,49 +226,53 @@ export function MobileMenuDrawer() {
                     className="flex flex-col divide-y divide-wbk-lightgrey/70"
                   >
                     {/* Catalog Categories */}
-                    {items.filter((item) => item.id !== "more" && item.slug !== "more").map((item) => {
-                      const submenuKey =
-                        item.slug || item.category_id || item.id;
-                      const hasSub =
-                        Boolean(item.hasSubmenu ?? item.has_submenu) &&
-                        Boolean(SUBMENU_DATA[submenuKey]);
-                      return (
-                        <div
-                          key={item.id}
-                          className="flex items-stretch justify-between bg-wbk-white hover:bg-[#FBF9F8] transition-colors"
-                        >
-                          <Link
-                            href={localizedHref(item.href)}
-                            onClick={closeMobileMenu}
-                            className="flex-1 py-3.5 px-4 text-xs font-medium uppercase tracking-[0.14em] text-wbk-black hover:text-wbk-green transition-colors flex items-center gap-2"
+                    {items
+                      .filter(
+                        (item) => item.id !== "more" && item.slug !== "more",
+                      )
+                      .map((item) => {
+                        const submenuKey =
+                          item.slug || item.category_id || item.id;
+                        const hasSub =
+                          Boolean(item.hasSubmenu ?? item.has_submenu) &&
+                          Boolean(SUBMENU_DATA[submenuKey]);
+                        return (
+                          <div
+                            key={item.id}
+                            className="flex items-stretch justify-between bg-wbk-white hover:bg-[#FBF9F8] transition-colors"
                           >
-                            <span>{t(`nav.${item.id}`, item.title)}</span>
-                            {item.badge && (
-                              <span
-                                className={`px-1.5 py-0.5 text-[9px] font-bold rounded tracking-wider uppercase bg-wbk-gold/20 ${
-                                  item.badge === "%"
-                                    ? "text-red-600 font-extrabold"
-                                    : "text-wbk-black"
-                                }`}
-                              >
-                                {item.badge}
-                              </span>
-                            )}
-                          </Link>
-
-                          {hasSub && (
-                            <button
-                              type="button"
-                              onClick={() => goToCategory(submenuKey)}
-                              className="px-4 border-l border-wbk-lightgrey/60 text-wbk-brown hover:text-wbk-green hover:bg-[#F4F2F0] flex items-center justify-center transition-colors"
-                              aria-label={`Open ${item.title} subcategories`}
+                            <Link
+                              href={localizedHref(item.href)}
+                              onClick={closeMobileMenu}
+                              className="flex-1 py-3.5 px-4 text-xs font-medium uppercase tracking-[0.14em] text-wbk-black hover:text-wbk-green transition-colors flex items-center gap-2"
                             >
-                              <IconChevronRight size={16} />
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })}
+                              <span>{t(`nav.${item.id}`, item.title)}</span>
+                              {item.badge && (
+                                <span
+                                  className={`px-1.5 py-0.5 text-[9px] font-bold rounded tracking-wider uppercase bg-wbk-gold/20 ${
+                                    item.badge === "%"
+                                      ? "text-red-600 font-extrabold"
+                                      : "text-wbk-black"
+                                  }`}
+                                >
+                                  {item.badge}
+                                </span>
+                              )}
+                            </Link>
+
+                            {hasSub && (
+                              <button
+                                type="button"
+                                onClick={() => goToCategory(submenuKey)}
+                                className="px-4 border-l border-wbk-lightgrey/60 text-wbk-brown hover:text-wbk-green hover:bg-[#F4F2F0] flex items-center justify-center transition-colors"
+                                aria-label={`Open ${item.title} subcategories`}
+                              >
+                                <IconChevronRight size={16} />
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
 
                     {/* User Account Button (Styled exactly like category rows) */}
                     <div className="flex items-stretch justify-between bg-wbk-white hover:bg-[#FBF9F8] transition-colors border-t border-wbk-lightgrey/80">
@@ -296,58 +302,60 @@ export function MobileMenuDrawer() {
                     </div>
 
                     {/* Secondary Information & Support Links (From Desktop Black Menu, category button style) */}
-                    {showMoreLinks && <div className="flex flex-col divide-y divide-wbk-lightgrey/60 bg-[#FAF9F7] border-t-2 border-wbk-lightgrey/80">
-                      {[
-                        {
-                          id: "delivery",
-                          href: "/support/delivery",
-                          label: t("topbar.delivery", "Delivery & Shipping"),
-                        },
-                        {
-                          id: "faq",
-                          href: "/support/faq",
-                          label: t("topbar.faq", "FAQ"),
-                        },
-                        {
-                          id: "trade",
-                          href: "/trade",
-                          label: t("topbar.tradeFull", "Trade Customers"),
-                        },
-                        {
-                          id: "caseStudies",
-                          href: "/case-studies",
-                          label: t("topbar.caseStudies", "Case Studies"),
-                        },
-                        {
-                          id: "reviews",
-                          href: "/reviews",
-                          label: t("topbar.reviews", "Reviews"),
-                        },
-                        {
-                          id: "about",
-                          href: "/about",
-                          label: t("topbar.about", "About Us"),
-                        },
-                        {
-                          id: "contact",
-                          href: "/contact",
-                          label: t("topbar.contact", "Contact"),
-                        },
-                      ].map((link) => (
-                        <Link
-                          key={link.id}
-                          href={localizedHref(link.href)}
-                          onClick={closeMobileMenu}
-                          className="flex items-center justify-between py-3.5 px-4 text-xs font-medium uppercase tracking-[0.13em] text-wbk-brown hover:text-wbk-black hover:bg-[#F0EDE8] transition-colors"
-                        >
-                          <span>{link.label}</span>
-                          <IconChevronRight
-                            size={14}
-                            className="text-wbk-brown/60"
-                          />
-                        </Link>
-                      ))}
-                    </div>}
+                    {showMoreLinks && (
+                      <div className="flex flex-col divide-y divide-wbk-lightgrey/60 bg-[#FAF9F7] border-t-2 border-wbk-lightgrey/80">
+                        {[
+                          {
+                            id: "delivery",
+                            href: "/support/delivery",
+                            label: t("topbar.delivery", "Delivery & Shipping"),
+                          },
+                          {
+                            id: "faq",
+                            href: "/support/faq",
+                            label: t("topbar.faq", "FAQ"),
+                          },
+                          {
+                            id: "trade",
+                            href: "/trade",
+                            label: t("topbar.tradeFull", "Trade Customers"),
+                          },
+                          {
+                            id: "caseStudies",
+                            href: "/case-studies",
+                            label: t("topbar.caseStudies", "Case Studies"),
+                          },
+                          {
+                            id: "reviews",
+                            href: "/reviews",
+                            label: t("topbar.reviews", "Reviews"),
+                          },
+                          {
+                            id: "about",
+                            href: "/about",
+                            label: t("topbar.about", "About Us"),
+                          },
+                          {
+                            id: "contact",
+                            href: "/contact",
+                            label: t("topbar.contact", "Contact"),
+                          },
+                        ].map((link) => (
+                          <Link
+                            key={link.id}
+                            href={localizedHref(link.href)}
+                            onClick={closeMobileMenu}
+                            className="flex items-center justify-between py-3.5 px-4 text-xs font-medium uppercase tracking-[0.13em] text-wbk-brown hover:text-wbk-black hover:bg-[#F0EDE8] transition-colors"
+                          >
+                            <span>{link.label}</span>
+                            <IconChevronRight
+                              size={14}
+                              className="text-wbk-brown/60"
+                            />
+                          </Link>
+                        ))}
+                      </div>
+                    )}
 
                     {/* Brand Trust Assurances */}
                     <div className="p-4 bg-[#F4F2F0] border-t border-wbk-lightgrey/70 space-y-2.5 text-[11px] text-wbk-brown">

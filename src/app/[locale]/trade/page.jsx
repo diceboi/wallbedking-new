@@ -307,14 +307,14 @@ export default function TradeHubPage() {
           <div className="flex items-center gap-2.5 shrink-0">
             <Link
               href={localizedHref("/wholesale")}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/25 hover:border-wbk-gold text-white hover:text-wbk-gold text-[10px] font-semibold uppercase tracking-wider transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-white/25 hover:border-wbk-gold text-white hover:text-wbk-gold text-[10px] font-semibold uppercase tracking-wider transition-colors whitespace-nowrap"
             >
               <IconLogin size={13} />
               <span>Wholesale Portal</span>
             </Link>
             <a
               href="#apply"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-wbk-gold text-wbk-black hover:bg-white text-[10px] font-bold uppercase tracking-wider transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-wbk-gold text-wbk-black hover:bg-white text-[10px] font-bold uppercase tracking-wider transition-colors whitespace-nowrap"
             >
               <span>{dict.nav?.apply}</span>
             </a>
@@ -362,7 +362,7 @@ export default function TradeHubPage() {
                     key={role.id}
                     type="button"
                     onClick={() => handleSelectProfession(role.id)}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium transition-all cursor-pointer border ${
+                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium transition-all cursor-pointer border ${
                       active
                         ? "bg-wbk-gold text-wbk-black border-wbk-gold font-semibold shadow-sm"
                         : "bg-white/5 text-white/80 border-white/15 hover:border-wbk-gold/60 hover:text-white"
@@ -378,7 +378,7 @@ export default function TradeHubPage() {
 
           <div className="max-w-4xl space-y-5">
             {hero.badge && (
-              <span className="inline-block px-3 py-1 bg-wbk-gold/15 border border-wbk-gold/40 text-wbk-gold text-[11px] font-semibold uppercase tracking-widest">
+              <span className="inline-block px-3.5 py-1 rounded-full bg-wbk-gold/15 border border-wbk-gold/40 text-wbk-gold text-[11px] font-semibold uppercase tracking-widest">
                 {hero.badge}
               </span>
             )}
@@ -405,7 +405,7 @@ export default function TradeHubPage() {
             <div className="pt-3 flex flex-wrap items-center gap-3">
               <a
                 href="#apply"
-                className="inline-flex items-center gap-2 px-7 py-3.5 bg-wbk-gold text-wbk-black hover:bg-white text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-wbk-gold text-wbk-black hover:bg-white text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
               >
                 <span>{hero.btnApply || dict.hero.btnApply}</span>
                 <IconArrowRight size={15} />
@@ -413,7 +413,7 @@ export default function TradeHubPage() {
               {!isInfluencer && hero.btnProfit && (
                 <a
                   href="#profit"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 border border-white/25 text-white hover:border-wbk-gold hover:text-wbk-gold text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-white/25 text-white hover:border-wbk-gold hover:text-wbk-gold text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
                 >
                   <span>{hero.btnProfit}</span>
                 </a>
@@ -719,7 +719,7 @@ export default function TradeHubPage() {
                 />
                 <a
                   href="#apply"
-                  className="inline-flex items-center gap-2 px-7 py-3 bg-wbk-gold text-wbk-black hover:bg-white text-xs font-bold uppercase tracking-wider transition-colors"
+                  className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-wbk-gold text-wbk-black hover:bg-white text-xs font-bold uppercase tracking-wider transition-colors"
                 >
                   <span>{dict.profit.note_cta}</span>
                   <IconArrowRight size={15} />
@@ -801,7 +801,7 @@ export default function TradeHubPage() {
               <div className="pt-3">
                 <a
                   href="#apply"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 bg-wbk-gold text-wbk-black hover:bg-white text-xs font-bold uppercase tracking-wider transition-colors"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-wbk-gold text-wbk-black hover:bg-white text-xs font-bold uppercase tracking-wider transition-colors"
                 >
                   <span>{profDict.stockist.btn}</span>
                   <IconArrowRight size={15} />
@@ -945,7 +945,7 @@ export default function TradeHubPage() {
                 </div>
                 <a
                   href="#apply"
-                  className="px-6 py-3 bg-wbk-black text-white hover:bg-wbk-gold hover:text-wbk-black text-xs font-bold uppercase tracking-wider transition-colors shrink-0 text-center"
+                  className="px-6 py-3 rounded-full bg-wbk-black text-white hover:bg-wbk-gold hover:text-wbk-black text-xs font-bold uppercase tracking-wider transition-colors shrink-0 text-center"
                 >
                   {dict.nav?.apply}
                 </a>
@@ -977,7 +977,7 @@ export default function TradeHubPage() {
                     key={idx}
                     type="button"
                     onClick={() => setActiveWhoTab(idx)}
-                    className={`px-5 py-2.5 text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer border ${
+                    className={`px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer border ${
                       activeWhoTab === idx
                         ? "bg-wbk-black text-white border-wbk-black"
                         : "bg-white text-wbk-brown border-wbk-lightgrey hover:border-wbk-black hover:text-wbk-black"
@@ -1027,7 +1027,7 @@ export default function TradeHubPage() {
                         isInfluencer ? "influencer" : whoRoleMap[activeWhoTab]
                       )
                     }
-                    className="inline-flex items-center gap-2 px-7 py-3.5 bg-wbk-black text-white hover:bg-wbk-gold hover:text-wbk-black text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-wbk-black text-white hover:bg-wbk-gold hover:text-wbk-black text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
                   >
                     <span>{whoCtas[activeWhoTab] || who.btn}</span>
                     <IconArrowRight size={15} />
@@ -1142,7 +1142,7 @@ export default function TradeHubPage() {
                   </div>
                   <a
                     href="#apply"
-                    className="px-7 py-4 bg-wbk-gold text-wbk-black hover:bg-white text-xs font-bold uppercase tracking-wider transition-colors shrink-0 text-center"
+                    className="px-7 py-4 rounded-full bg-wbk-gold text-wbk-black hover:bg-white text-xs font-bold uppercase tracking-wider transition-colors shrink-0 text-center"
                   >
                     {dict.nav?.apply}
                   </a>
@@ -1216,7 +1216,7 @@ export default function TradeHubPage() {
             </div>
             <Link
               href={localizedHref("/case-studies")}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-wbk-black text-white hover:bg-wbk-gold hover:text-wbk-black text-xs font-bold uppercase tracking-wider transition-colors shrink-0 self-start md:self-auto"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-wbk-black text-white hover:bg-wbk-gold hover:text-wbk-black text-xs font-bold uppercase tracking-wider transition-colors shrink-0 self-start md:self-auto"
             >
               <IconFileText size={15} />
               <span>{t("tradePage.viewCaseStudies", "View All Case Studies")}</span>
@@ -1269,7 +1269,7 @@ export default function TradeHubPage() {
               <button
                 type="button"
                 onClick={() => setShowAllSectors((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 border border-wbk-lightgrey hover:border-wbk-black text-xs font-semibold uppercase tracking-wider text-wbk-black cursor-pointer self-start"
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full border border-wbk-lightgrey hover:border-wbk-black text-xs font-semibold uppercase tracking-wider text-wbk-black cursor-pointer self-start"
               >
                 <span>
                   {showAllSectors
@@ -1409,7 +1409,7 @@ export default function TradeHubPage() {
                 </p>
                 <Link
                   href={localizedHref("/wholesale")}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-wbk-gold text-wbk-black hover:bg-white text-xs font-bold uppercase tracking-wider transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-wbk-gold text-wbk-black hover:bg-white text-xs font-bold uppercase tracking-wider transition-colors"
                 >
                   <IconLogin size={14} />
                   <span>Open Wholesale Portal</span>
@@ -1437,7 +1437,7 @@ export default function TradeHubPage() {
                         setSubmitStatus(null);
                         security.resetSecurity();
                       }}
-                      className="mt-4 px-6 py-2.5 bg-wbk-black text-white text-xs font-semibold uppercase tracking-wider hover:bg-wbk-gold hover:text-wbk-black transition-colors cursor-pointer"
+                      className="mt-4 px-6 py-2.5 rounded-full bg-wbk-black text-white text-xs font-semibold uppercase tracking-wider hover:bg-wbk-gold hover:text-wbk-black transition-colors cursor-pointer"
                     >
                       {applyDict.btn}
                     </button>
@@ -1461,7 +1461,7 @@ export default function TradeHubPage() {
                             key={role.id}
                             type="button"
                             onClick={() => handleSelectProfession(role.id)}
-                            className={`px-3 py-1.5 text-[11px] font-medium border transition-colors cursor-pointer ${
+                            className={`px-3.5 py-1.5 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${
                               profession === role.id
                                 ? "bg-wbk-gold text-wbk-black border-wbk-gold font-bold"
                                 : "bg-[#FBF9F8] text-wbk-brown border-wbk-lightgrey hover:border-wbk-black hover:text-wbk-black"
@@ -1599,7 +1599,7 @@ export default function TradeHubPage() {
                                       interest: opt,
                                     }))
                                   }
-                                  className={`px-3 py-1.5 text-xs border cursor-pointer transition-colors ${
+                                  className={`px-3.5 py-1.5 rounded-full text-xs border cursor-pointer transition-colors ${
                                     formData.interest === opt
                                       ? "bg-wbk-black text-white border-wbk-black font-semibold"
                                       : "bg-[#FBF9F8] text-wbk-black border-wbk-lightgrey hover:border-wbk-black"
@@ -1695,7 +1695,7 @@ export default function TradeHubPage() {
                                         selectedTypeLabel: typeLabel,
                                       }))
                                     }
-                                    className={`px-3.5 py-2 text-xs font-medium border transition-all cursor-pointer ${
+                                    className={`px-4 py-2 rounded-full text-xs font-medium border transition-all cursor-pointer ${
                                       formData.selectedTypeLabel === typeLabel
                                         ? "bg-wbk-black text-white border-wbk-black font-semibold"
                                         : "bg-[#FBF9F8] text-wbk-black border-wbk-lightgrey hover:border-wbk-black"
@@ -1747,7 +1747,7 @@ export default function TradeHubPage() {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="w-full py-4 bg-wbk-black text-white text-xs font-bold uppercase tracking-wider hover:bg-wbk-gold hover:text-wbk-black transition-colors cursor-pointer disabled:opacity-50"
+                      className="w-full py-4 rounded-full bg-wbk-black text-white text-xs font-bold uppercase tracking-wider hover:bg-wbk-gold hover:text-wbk-black transition-colors cursor-pointer disabled:opacity-50"
                     >
                       {submitting ? applyDict.btnSubmitting : applyDict.btn}
                     </button>

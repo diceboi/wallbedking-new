@@ -5,7 +5,8 @@ import { IconMenu2, IconX } from "@tabler/icons-react";
 import { MenuContext } from "@/context/MenuContext";
 
 export function MobileToggle() {
-  const { isMobileOpen, openMobileMenu, closeMobileMenu } = useContext(MenuContext);
+  const { isMobileOpen, openMobileMenu, closeMobileMenu } =
+    useContext(MenuContext);
 
   const handleClick = () => {
     if (isMobileOpen) {
