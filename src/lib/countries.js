@@ -15,6 +15,7 @@ export const DEFAULT_COUNTRY_BY_LOCALE = {
   pt: "Portugal",
   it: "Italy",
   ie: "Ireland",
+  hr: "Croatia",
 };
 
 export function getDefaultCountry(locale) {
@@ -146,6 +147,20 @@ export const PERMITTED_EU_COUNTRIES = [
       por: "Países Baixos",
       pt: "Países Baixos",
       it: "Paesi Bassi",
+    },
+  },
+  {
+    value: "Croatia",
+    code: "HR",
+    names: {
+      en: "Croatia",
+      fr: "Croatie (Croatia)",
+      de: "Kroatien (Croatia)",
+      es: "Croacia (Croatia)",
+      por: "Croácia (Croatia)",
+      pt: "Croácia (Croatia)",
+      it: "Croazia (Croatia)",
+      hr: "Hrvatska (Croatia)",
     },
   },
 ];
@@ -304,6 +319,7 @@ export function getPostcodePlaceholder(locale, country) {
   if (c.includes("spain") || c.includes("españa") || c.includes("spanien")) return "ej. 28001 (Código postal)";
   if (c.includes("portugal")) return "ex. 1000-001";
   if (c.includes("ireland") || c.includes("irland") || c.includes("irlande") || c.includes("irlanda")) return "e.g. D02 X285 (Eircode)";
+  if (c.includes("croat") || c.includes("kroat") || c.includes("croac") || c.includes("croaz") || c.includes("croác") || c.includes("hrvat")) return "e.g. 10000";
 
   // Fallback to storefront locale
   if (loc === "en" || loc === "uk") return "e.g. SW1A 1AA";
@@ -335,6 +351,7 @@ export function getCityPlaceholder(locale, country) {
   if (c.includes("spain") || c.includes("españa") || c.includes("spanien")) return "ej. Madrid";
   if (c.includes("portugal")) return "ex. Lisboa";
   if (c.includes("ireland") || c.includes("irland") || c.includes("irlande") || c.includes("irlanda")) return "e.g. Dublin";
+  if (c.includes("croat") || c.includes("kroat") || c.includes("croac") || c.includes("croaz") || c.includes("croác") || c.includes("hrvat")) return "e.g. Zagreb";
 
   // Fallback to storefront locale
   if (loc === "en" || loc === "uk") return "e.g. London";
@@ -430,6 +447,15 @@ export function getDeliveryBannerTitle(locale, destinationCountry, defaultText) 
     if (loc === "es") return "Envío Gratuito a Irlanda";
     if (loc === "it") return "Spedizione Gratuita in Irlanda";
     return "Free Delivery to Ireland";
+  }
+
+  if (c.includes("croat") || c.includes("kroat") || c.includes("croac") || c.includes("croaz") || c.includes("croác") || c.includes("hrvat")) {
+    if (loc === "de") return "Kostenlose Lieferung nach Kroatien";
+    if (loc === "fr") return "Livraison Gratuite en Croatie";
+    if (loc === "es") return "Envío Gratuito a Croacia";
+    if (loc === "por" || loc === "pt") return "Envio Gratuito para a Croácia";
+    if (loc === "it") return "Spedizione Gratuita in Croazia";
+    return "Free Delivery to Croatia";
   }
 
   return defaultText || "Free EU Delivery";
