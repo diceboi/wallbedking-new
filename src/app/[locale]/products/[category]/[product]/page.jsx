@@ -2526,7 +2526,7 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
           ? "90x200"
           : wCm <= 120
             ? "120x200"
-            : wCm <= 192
+            : wCm < 180
               ? "160x200"
               : "200x200";
     }
