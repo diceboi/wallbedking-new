@@ -43,6 +43,8 @@ export async function POST(request) {
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       "";
     const userAgent = request.headers.get("user-agent") || "";
+    const fbp = request.cookies.get("_fbp")?.value || body?.metaTracking?.fbp || "";
+    const fbc = request.cookies.get("_fbc")?.value || body?.metaTracking?.fbc || "";
 
     const fulfillment = await fulfillPaidStripeSession({
       sessionData,
@@ -51,6 +53,8 @@ export async function POST(request) {
       fallbackLocale: locale,
       clientIp,
       userAgent,
+      fbp,
+      fbc,
       source: "thanks-confirm",
     });
 

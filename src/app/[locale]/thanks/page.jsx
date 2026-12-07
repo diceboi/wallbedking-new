@@ -18,7 +18,11 @@ import {
 } from "@tabler/icons-react";
 import { useCart } from "@/context/CartContext";
 import { useLocale } from "@/context/LocaleContext";
-import { trackPurchase } from "@/lib/analytics";
+import {
+  trackPurchase,
+  getMetaTrackingData,
+  readAndClearLastPurchaseItems,
+} from "@/lib/analytics";
 
 function ThanksContent() {
   const searchParams = useSearchParams();
@@ -32,14 +36,20 @@ function ThanksContent() {
 
   // Extract query params
   const tx = searchParams.get("tx") || searchParams.get("session_id") || "";
-  const sessionId = searchParams.get("session_id") || (tx.startsWith("cs_") ? tx : "");
+  const sessionId =
+    searchParams.get("session_id") || (tx.startsWith("cs_") ? tx : "");
   const orderId = searchParams.get("order_id") || "";
-  const cartId = searchParams.get("cart_id") || searchParams.get("cartIdFORM") || "";
+  const cartId =
+    searchParams.get("cart_id") || searchParams.get("cartIdFORM") || "";
   const amt = searchParams.get("amtFORM") || "";
-  const rawEmail = searchParams.get("payerEmail") || searchParams.get("email") || "";
+  const currParam =
+    searchParams.get("curr") || searchParams.get("currency") || "";
+  const rawEmail =
+    searchParams.get("payerEmail") || searchParams.get("email") || "";
   const rawFirstName = searchParams.get("firstName") || "";
   const rawLastName = searchParams.get("lastName") || "";
-  const rawFullName = searchParams.get("fullName") || searchParams.get("name") || "";
+  const rawFullName =
+    searchParams.get("fullName") || searchParams.get("name") || "";
   const street = searchParams.get("street") || "";
   const city = searchParams.get("city") || "";
   const zip = searchParams.get("zip") || "";
@@ -59,7 +69,7 @@ function ThanksContent() {
           atob(val)
             .split("")
             .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-            .join("")
+            .join(""),
         );
         if (decoded && /^[\p{L}\p{N}\p{P}\p{Z}@.-]+$/u.test(decoded)) {
           return decoded;
@@ -86,6 +96,14 @@ function ThanksContent() {
     }
   }, [clearCart, cleared]);
 
+  const cachedItemsRef = useRef([]);
+  useEffect(() => {
+    const cached = readAndClearLastPurchaseItems();
+    if (cached.length > 0) {
+      cachedItemsRef.current = cached;
+    }
+  }, []);
+
   // Automated Stripe Session Confirmation & Outbound Email Trigger
   useEffect(() => {
     if (sessionId) {
@@ -98,6 +116,7 @@ function ThanksContent() {
           order_id: orderId,
           cart_id: cartId,
           locale,
+          metaTracking: getMetaTrackingData(),
         }),
       })
         .then((res) => res.json())
@@ -127,13 +146,25 @@ function ThanksContent() {
     (tx && tx.startsWith("cs_")
       ? `WBK-ST-${tx.slice(-8).toUpperCase()}`
       : tx
-      ? `WBK-PP-${tx.slice(-8).toUpperCase()}`
-      : "Processing...");
-  const effectiveAmount = confirmedOrder?.total_amount ? Number(confirmedOrder.total_amount) : (amt ? Number(amt) : null);
-  const effectiveCurrency = confirmedOrder?.currency || (locale === "en" ? "GBP" : "EUR");
+        ? `WBK-PP-${tx.slice(-8).toUpperCase()}`
+        : "Processing...");
+  const effectiveAmount = confirmedOrder?.total_amount
+    ? Number(confirmedOrder.total_amount)
+    : amt
+      ? Number(amt)
+      : null;
+  const effectiveCurrency = (
+    confirmedOrder?.currency ||
+    currParam ||
+    (locale === "en" ? "GBP" : locale === "us" ? "USD" : "EUR")
+  ).toUpperCase();
 
   const effectiveAddress = useMemo(() => {
-    if (confirmedOrder?.shipping_address && confirmedOrder.shipping_address.line1 && confirmedOrder.shipping_address.line1 !== "N/A") {
+    if (
+      confirmedOrder?.shipping_address &&
+      confirmedOrder.shipping_address.line1 &&
+      confirmedOrder.shipping_address.line1 !== "N/A"
+    ) {
       const a = confirmedOrder.shipping_address;
       return {
         line1: a.line1,
@@ -153,23 +184,35 @@ function ThanksContent() {
   const hasTrackedPurchaseRef = useRef(false);
   useEffect(() => {
     if (hasTrackedPurchaseRef.current) return;
-    if (effectiveOrderId && effectiveAmount !== null && effectiveAmount > 0) {
+    // Wait for Stripe confirmation to finish so we fire with the canonical order ID, amount, currency & items
+    if (sessionId && !confirmedOrder) return;
+    if (
+      effectiveOrderId &&
+      effectiveOrderId !== "Processing..." &&
+      effectiveAmount !== null &&
+      effectiveAmount > 0
+    ) {
       hasTrackedPurchaseRef.current = true;
+      const purchaseItems =
+        Array.isArray(confirmedOrder?.items) && confirmedOrder.items.length > 0
+          ? confirmedOrder.items
+          : cachedItemsRef.current;
       trackPurchase({
         orderId: effectiveOrderId,
         total: effectiveAmount,
         currency: effectiveCurrency,
-        items: confirmedOrder?.items || [],
+        items: purchaseItems,
         email: effectiveEmail,
         locale,
       });
     }
   }, [
+    sessionId,
+    confirmedOrder,
     effectiveOrderId,
     effectiveAmount,
     effectiveCurrency,
     effectiveEmail,
-    confirmedOrder?.items,
     locale,
   ]);
 
@@ -187,11 +230,14 @@ function ThanksContent() {
           </span>
 
           <h1 className="font-new-york text-3xl sm:text-4xl text-wbk-black">
-            {effectiveName ? `Thank you for your order, ${effectiveName}!` : "Thank you for your order!"}
+            {effectiveName
+              ? `Thank you for your order, ${effectiveName}!`
+              : "Thank you for your order!"}
           </h1>
 
           <p className="text-sm text-wbk-brown max-w-lg mx-auto leading-relaxed">
-            Your payment has been successfully processed. We have prepared your order confirmation and dispatch schedule.
+            Your payment has been successfully processed. We have prepared your
+            order confirmation and dispatch schedule.
           </p>
 
           {/* Email Confirmation Notification Badge */}
@@ -205,14 +251,19 @@ function ThanksContent() {
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
                 <IconMail size={16} className="text-emerald-600" />
                 <span>
-                  Confirmation email & invoice sent to: <strong className="font-semibold text-emerald-900">{effectiveEmail}</strong>
+                  Confirmation email & invoice sent to:{" "}
+                  <strong className="font-semibold text-emerald-900">
+                    {effectiveEmail}
+                  </strong>
                 </span>
               </div>
             ) : null}
           </div>
 
           <div className="inline-flex items-center gap-3 px-4 py-2 bg-[#FBF9F8] border border-wbk-lightgrey text-xs font-mono text-wbk-black mt-2">
-            <span className="text-wbk-brown uppercase font-sans font-medium text-[11px]">Order Reference:</span>
+            <span className="text-wbk-brown uppercase font-sans font-medium text-[11px]">
+              Order Reference:
+            </span>
             <strong>{effectiveOrderId}</strong>
           </div>
         </div>
@@ -231,7 +282,9 @@ function ThanksContent() {
                 <span>Order Date &amp; Time:</span>
                 <span className="font-mono text-wbk-black">
                   {(() => {
-                    const od = confirmedOrder?.created_at ? new Date(confirmedOrder.created_at) : new Date();
+                    const od = confirmedOrder?.created_at
+                      ? new Date(confirmedOrder.created_at)
+                      : new Date();
                     const safeD = Number.isNaN(od.getTime()) ? new Date() : od;
                     return `${safeD.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}, ${safeD.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false })}`;
                   })()}
@@ -239,20 +292,31 @@ function ThanksContent() {
               </div>
               <div className="flex justify-between">
                 <span>Transaction ID:</span>
-                <span className="font-mono text-wbk-black truncate max-w-[160px]">{confirmedOrder?.payment_id || tx || "Verified"}</span>
+                <span className="font-mono text-wbk-black truncate max-w-[160px]">
+                  {confirmedOrder?.payment_id || tx || "Verified"}
+                </span>
               </div>
               {effectiveAmount !== null && (
                 <div className="flex justify-between font-semibold text-wbk-black text-sm pt-2 border-t border-wbk-lightgrey/60">
                   <span>Amount Paid:</span>
                   <span>
-                    {effectiveCurrency === "GBP" ? "£" : effectiveCurrency === "USD" ? "$" : "€"}
-                    {effectiveAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    {effectiveCurrency === "GBP"
+                      ? "£"
+                      : effectiveCurrency === "USD"
+                        ? "$"
+                        : "€"}
+                    {effectiveAmount.toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
                   </span>
                 </div>
               )}
               <div className="flex justify-between pt-1">
                 <span>Payment Status:</span>
-                <span className="text-wbk-green font-semibold uppercase text-[11px]">Completed & Verified</span>
+                <span className="text-wbk-green font-semibold uppercase text-[11px]">
+                  Completed & Verified
+                </span>
               </div>
             </div>
           </div>
@@ -265,7 +329,11 @@ function ThanksContent() {
             </div>
 
             <div className="text-xs text-wbk-brown leading-relaxed">
-              {effectiveName && <div className="font-semibold text-wbk-black mb-1">{effectiveName}</div>}
+              {effectiveName && (
+                <div className="font-semibold text-wbk-black mb-1">
+                  {effectiveName}
+                </div>
+              )}
               {effectiveAddress ? (
                 <div className="space-y-0.5">
                   <p>{effectiveAddress.line1}</p>
@@ -277,7 +345,8 @@ function ThanksContent() {
                 </div>
               ) : (
                 <p className="italic text-gray-500">
-                  Delivery instructions and tracking will be provided via email according to your selected shipping option.
+                  Delivery instructions and tracking will be provided via email
+                  according to your selected shipping option.
                 </p>
               )}
             </div>
@@ -294,36 +363,62 @@ function ThanksContent() {
 
             <div className="divide-y divide-wbk-lightgrey/50">
               {confirmedOrder.items.map((item, idx) => (
-                <div key={idx} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                <div
+                  key={idx}
+                  className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                >
                   <div className="flex items-center gap-3 min-w-0">
                     {item.image && (
                       <div className="relative w-12 h-12 bg-[#F4F2F0] border border-wbk-lightgrey shrink-0 overflow-hidden">
-                        <Image src={item.image} alt={item.title || "Item"} fill className="object-cover" />
+                        <Image
+                          src={item.image}
+                          alt={item.title || "Item"}
+                          fill
+                          className="object-cover"
+                        />
                       </div>
                     )}
                     <div className="min-w-0">
-                      <h4 className="text-xs font-semibold text-wbk-black truncate">{item.title}</h4>
+                      <h4 className="text-xs font-semibold text-wbk-black truncate">
+                        {item.title}
+                      </h4>
                       <p className="text-[11px] text-wbk-brown mt-0.5">
-                        {item.options?.size} {item.options?.orientation && `• ${item.options.orientation}`}
+                        {item.options?.size}{" "}
+                        {item.options?.orientation &&
+                          `• ${item.options.orientation}`}
                       </p>
                       {item.options?.sofaIncluded && (
                         <span className="inline-flex items-center gap-1 text-[10px] bg-[#FAF5EA] text-wbk-gold font-semibold px-2 py-0.5 border border-wbk-gold/40 rounded mt-1">
-                          🛋️ + Front Sofa Module {item.options.sofaPrice ? `(+${effectiveCurrency === "GBP" ? "£" : effectiveCurrency === "USD" ? "$" : "€"}${Number(item.options.sofaPrice).toFixed(2)})` : ""}
+                          🛋️ + Front Sofa Module{" "}
+                          {item.options.sofaPrice
+                            ? `(+${effectiveCurrency === "GBP" ? "£" : effectiveCurrency === "USD" ? "$" : "€"}${Number(item.options.sofaPrice).toFixed(2)})`
+                            : ""}
                         </span>
                       )}
                       {item.options?.cabinetIncluded && (
                         <span className="inline-flex items-center gap-1 text-[10px] bg-[#FAF5EA] text-wbk-gold font-semibold px-2 py-0.5 border border-wbk-gold/40 rounded mt-1 ml-1">
-                          🗄️ + Cabinet Enclosure {item.options.cabinetPrice ? `(+${effectiveCurrency === "GBP" ? "£" : effectiveCurrency === "USD" ? "$" : "€"}${Number(item.options.cabinetPrice).toFixed(2)})` : ""}
+                          🗄️ + Cabinet Enclosure{" "}
+                          {item.options.cabinetPrice
+                            ? `(+${effectiveCurrency === "GBP" ? "£" : effectiveCurrency === "USD" ? "$" : "€"}${Number(item.options.cabinetPrice).toFixed(2)})`
+                            : ""}
                         </span>
                       )}
                     </div>
                   </div>
                   <div className="text-right shrink-0">
                     <span className="text-xs font-bold text-wbk-black">
-                      {effectiveCurrency === "GBP" ? "£" : effectiveCurrency === "USD" ? "$" : "€"}
-                      {(Number(item.price || 0) * Number(item.quantity || 1)).toFixed(2)}
+                      {effectiveCurrency === "GBP"
+                        ? "£"
+                        : effectiveCurrency === "USD"
+                          ? "$"
+                          : "€"}
+                      {(
+                        Number(item.price || 0) * Number(item.quantity || 1)
+                      ).toFixed(2)}
                     </span>
-                    <span className="text-[10px] text-wbk-brown block">Qty: {item.quantity || 1}</span>
+                    <span className="text-[10px] text-wbk-brown block">
+                      Qty: {item.quantity || 1}
+                    </span>
                   </div>
                 </div>
               ))}
@@ -334,13 +429,27 @@ function ThanksContent() {
         {/* Guarantees & Next Steps */}
         <div className="bg-[#FAF8F5] border border-wbk-lightgrey/60 p-6 sm:p-8 space-y-4">
           <div className="flex items-start gap-3">
-            <IconShieldCheck size={24} className="text-wbk-gold shrink-0 mt-0.5" />
+            <IconShieldCheck
+              size={24}
+              className="text-wbk-gold shrink-0 mt-0.5"
+            />
             <div>
-              <h3 className="font-new-york text-lg text-wbk-black">What happens next?</h3>
+              <h3 className="font-new-york text-lg text-wbk-black">
+                What happens next?
+              </h3>
               <ul className="text-xs text-wbk-brown leading-relaxed mt-2 space-y-1.5 list-disc list-inside">
-                <li>Our dispatch team will prepare your mechanism and framework for transit.</li>
-                <li>You will receive a carrier tracking link and delivery window notification before dispatch.</li>
-                <li>All mechanisms are backed by our Wall Bed King Lifetime Mechanism Warranty.</li>
+                <li>
+                  Our dispatch team will prepare your mechanism and framework
+                  for transit.
+                </li>
+                <li>
+                  You will receive a carrier tracking link and delivery window
+                  notification before dispatch.
+                </li>
+                <li>
+                  All mechanisms are backed by our Wall Bed King Lifetime
+                  Mechanism Warranty.
+                </li>
               </ul>
             </div>
           </div>
@@ -375,7 +484,9 @@ export default function ThanksPage() {
     <Suspense
       fallback={
         <div className="min-h-[60vh] flex items-center justify-center">
-          <div className="animate-pulse text-wbk-brown text-sm">Loading order confirmation...</div>
+          <div className="animate-pulse text-wbk-brown text-sm">
+            Loading order confirmation...
+          </div>
         </div>
       }
     >

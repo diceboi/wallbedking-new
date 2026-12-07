@@ -27,15 +27,24 @@ import {
   IconHome,
   IconBuildingBank,
   IconCopy,
+  IconGift,
 } from "@tabler/icons-react";
 import { useCart } from "@/context/CartContext";
 import { useLocale } from "@/context/LocaleContext";
 import { useAuth } from "@/context/AuthContext";
-import { TurnstileWidget, useFormSecurity } from "@/components/ui/FormSecurityFields";
+import {
+  TurnstileWidget,
+  useFormSecurity,
+} from "@/components/ui/FormSecurityFields";
 import { StripeCheckoutButton } from "@/components/checkout/StripeCheckoutButton";
 import { PayPalCheckoutButton } from "@/components/checkout/PayPalCheckoutButton";
 import { formatSizeLabel } from "@/lib/i18n";
 import { getBankDetails, getBankI18n } from "@/lib/bank-details";
+import {
+  getMetaTrackingData,
+  trackInitiateCheckout,
+  trackPurchase,
+} from "@/lib/analytics";
 import {
   getDefaultCountry,
   getDeliveryCountries,
@@ -66,6 +75,15 @@ export default function CheckoutPage() {
     activePromoDetails,
     applyPromoCode,
     removePromoCode,
+    giftCardCode,
+    appliedGiftCard,
+    giftCardDiscount,
+    giftCardLoading,
+    giftCardError,
+    applyGiftCard,
+    removeGiftCard,
+    canViewGiftCards,
+    isDigitalOnlyCart,
     clearCart,
     isMounted,
     isStripeEnabled,
@@ -76,7 +94,10 @@ export default function CheckoutPage() {
   } = useCart();
 
   const [checkoutPromoInput, setCheckoutPromoInput] = useState("");
+  const [checkoutGiftCardInput, setCheckoutGiftCardInput] = useState("");
   const finalTotal = total;
+  const isCoveredByGiftCard =
+    Boolean(giftCardCode) && giftCardDiscount > 0 && finalTotal === 0;
   const isStripeAvailable = isStripeEnabled;
   const isPayPalAvailable = isPayPalEnabled;
   const isBankTransferAvailable = isBankTransferEnabled;
@@ -86,13 +107,30 @@ export default function CheckoutPage() {
     refreshCheckoutSettings?.();
   }, [refreshCheckoutSettings]);
 
+  // Fire Meta `InitiateCheckout` + GA4 `begin_checkout` once when checkout loads with items
+  const hasTrackedCheckoutRef = useRef(false);
+  useEffect(() => {
+    if (!isMounted || hasTrackedCheckoutRef.current || !items || items.length === 0) return;
+    hasTrackedCheckoutRef.current = true;
+    const checkoutCurrency = (
+      checkoutSettings?.currency ||
+      (locale === "en" ? "GBP" : locale === "us" ? "USD" : "EUR")
+    ).toUpperCase();
+    trackInitiateCheckout({
+      total: finalTotal,
+      currency: checkoutCurrency,
+      items,
+      locale,
+    });
+  }, [isMounted, items, finalTotal, checkoutSettings?.currency, locale]);
+
   const initialMethod = isStripeAvailable
     ? "card"
     : isPayPalAvailable
-    ? "paypal"
-    : isBankTransferAvailable
-    ? "bank"
-    : "card";
+      ? "paypal"
+      : isBankTransferAvailable
+        ? "bank"
+        : "card";
 
   // Form states
   const [copiedBankKey, setCopiedBankKey] = useState("");
@@ -122,7 +160,10 @@ export default function CheckoutPage() {
     agreeTerms: true,
   });
 
-  const deliveryCountries = useMemo(() => getDeliveryCountries(locale), [locale]);
+  const deliveryCountries = useMemo(
+    () => getDeliveryCountries(locale),
+    [locale],
+  );
 
   // Synchronize country when storefront locale changes (if customer has not set a custom country)
   const previousLocaleRef = useRef(locale);
@@ -168,20 +209,37 @@ export default function CheckoutPage() {
     if (!isStripeAvailable && formData.paymentMethod === "card") {
       setFormData((prev) => ({
         ...prev,
-        paymentMethod: isPayPalAvailable ? "paypal" : isBankTransferAvailable ? "bank" : "paypal",
+        paymentMethod: isPayPalAvailable
+          ? "paypal"
+          : isBankTransferAvailable
+            ? "bank"
+            : "paypal",
       }));
     } else if (!isPayPalAvailable && formData.paymentMethod === "paypal") {
       setFormData((prev) => ({
         ...prev,
-        paymentMethod: isStripeAvailable ? "card" : isBankTransferAvailable ? "bank" : "card",
+        paymentMethod: isStripeAvailable
+          ? "card"
+          : isBankTransferAvailable
+            ? "bank"
+            : "card",
       }));
     } else if (!isBankTransferAvailable && formData.paymentMethod === "bank") {
       setFormData((prev) => ({
         ...prev,
-        paymentMethod: isStripeAvailable ? "card" : isPayPalAvailable ? "paypal" : "card",
+        paymentMethod: isStripeAvailable
+          ? "card"
+          : isPayPalAvailable
+            ? "paypal"
+            : "card",
       }));
     }
-  }, [isStripeAvailable, isPayPalAvailable, isBankTransferAvailable, formData.paymentMethod]);
+  }, [
+    isStripeAvailable,
+    isPayPalAvailable,
+    isBankTransferAvailable,
+    formData.paymentMethod,
+  ]);
 
   // Non-blocking Inline Auth States
   const [isAuthExpanded, setIsAuthExpanded] = useState(false);
@@ -258,7 +316,7 @@ export default function CheckoutPage() {
     }
     const defaultCountry = getDefaultCountry(locale);
     const isAllowedCountry = deliveryCountries.some(
-      (c) => c.value.toLowerCase() === (addr.country || "").toLowerCase()
+      (c) => c.value.toLowerCase() === (addr.country || "").toLowerCase(),
     );
     const countryToUse = isAllowedCountry ? addr.country : defaultCountry;
 
@@ -339,13 +397,20 @@ export default function CheckoutPage() {
     }
     if (!authSecurity.isTurnstileReady) {
       setAuthError(
-        t("security.completeCaptcha", "Please complete the security check below.")
+        t(
+          "security.completeCaptcha",
+          "Please complete the security check below.",
+        ),
       );
       return;
     }
     setAuthLoading(true);
     try {
-      await signInWithPassword(targetEmail, authPassword, authSecurity.turnstileToken);
+      await signInWithPassword(
+        targetEmail,
+        authPassword,
+        authSecurity.turnstileToken,
+      );
       setAuthSuccess(t("auth.loginSuccess", "Logged in successfully!"));
       setFormData((prev) => ({
         ...prev,
@@ -387,7 +452,10 @@ export default function CheckoutPage() {
     }
     if (!authSecurity.isTurnstileReady) {
       setAuthError(
-        t("security.completeCaptcha", "Please complete the security check below.")
+        t(
+          "security.completeCaptcha",
+          "Please complete the security check below.",
+        ),
       );
       return;
     }
@@ -452,42 +520,53 @@ export default function CheckoutPage() {
     }
   };
 
-  const handleSubmitOrder = async (e) => {
+  const handleSubmitOrder = async (e, explicitMethod = null) => {
     if (e && e.preventDefault) e.preventDefault();
     setErrorMessage("");
 
     const hasOutOfStock = items.some(
       (i) =>
         i.isOutOfStock ||
-        (i.stock !== undefined && i.stock !== null && Number(i.stock) <= 0)
+        (i.stock !== undefined && i.stock !== null && Number(i.stock) <= 0),
     );
     if (hasOutOfStock) {
       setErrorMessage(
         t(
           "cart.hasOutOfStockNotice",
-          "One or more items in your cart are currently out of stock. Please return to the cart and remove them before placing your order."
-        )
+          "One or more items in your cart are currently out of stock. Please return to the cart and remove them before placing your order.",
+        ),
       );
       return;
     }
 
-    // Basic validation
-    if (
-      !formData.email ||
-      !formData.firstName ||
-      !formData.lastName ||
-      !formData.address1 ||
-      !formData.city ||
-      !formData.postcode
-    ) {
-      const msg = t(
-        "checkout.requiredFieldsError",
-        "Please complete all required shipping address fields.",
-      );
+    // Basic validation (digital-only gift card carts only require email + name)
+    const missingBasic =
+      !formData.email || !formData.firstName || !formData.lastName;
+    const missingPhysicalAddr =
+      !isDigitalOnlyCart &&
+      (!formData.address1 || !formData.city || !formData.postcode);
+
+    if (missingBasic || missingPhysicalAddr) {
+      const msg = isDigitalOnlyCart
+        ? "Please enter your email address and full name to receive your digital gift card receipt."
+        : t(
+            "checkout.requiredFieldsError",
+            "Please complete all required shipping address fields.",
+          );
       setErrorMessage(msg);
 
       // Scroll smoothly to the first empty required field or shipping section
-      const requiredFieldIds = ["email", "phone", "firstName", "lastName", "address1", "city", "postcode"];
+      const requiredFieldIds = isDigitalOnlyCart
+        ? ["email", "firstName", "lastName"]
+        : [
+            "email",
+            "phone",
+            "firstName",
+            "lastName",
+            "address1",
+            "city",
+            "postcode",
+          ];
       const missingId = requiredFieldIds.find((id) => !formData[id]);
       if (missingId) {
         const elem = document.getElementById(missingId);
@@ -496,9 +575,14 @@ export default function CheckoutPage() {
           elem.focus();
         }
       } else {
-        const shippingSection = document.getElementById("shipping-address-section");
+        const shippingSection = document.getElementById(
+          "shipping-address-section",
+        );
         if (shippingSection) {
-          shippingSection.scrollIntoView({ behavior: "smooth", block: "start" });
+          shippingSection.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
         }
       }
       return;
@@ -509,6 +593,10 @@ export default function CheckoutPage() {
     try {
       // If requested, persist new address to account
       await persistAddressToAccountIfNeeded();
+
+      const resolvedPaymentMethod =
+        explicitMethod ||
+        (isCoveredByGiftCard ? "gift_card" : formData.paymentMethod || "bank");
 
       const res = await fetch("/api/checkout/create-order", {
         method: "POST",
@@ -523,17 +611,38 @@ export default function CheckoutPage() {
           shippingAddress: formData,
           deliveryOption,
           promoCode,
+          giftCardCode: giftCardCode || "",
           affiliateCode,
-          paymentMethod: formData.paymentMethod || "bank",
+          paymentMethod: resolvedPaymentMethod,
           userId: user?.id || null,
           locale: locale || "en",
           currency: checkoutSettings?.currency || null,
+          metaTracking: getMetaTrackingData(),
         }),
       });
 
       const data = await res.json();
       if (data.success && data.orderId) {
-        const orderPayableTotal = Number(data.total ?? data.order?.total_amount ?? finalTotal);
+        if (resolvedPaymentMethod === "gift_card") {
+          setFormData((prev) => ({ ...prev, paymentMethod: "gift_card" }));
+        }
+        const orderPayableTotal = Number(
+          data.total ?? data.order?.total_amount ?? finalTotal,
+        );
+        const trackedCurrency = (
+          data.order?.currency ||
+          checkoutSettings?.currency ||
+          (locale === "en" ? "GBP" : locale === "us" ? "USD" : "EUR")
+        ).toUpperCase();
+        // Track Bank Transfer & 100% Gift Card orders in Meta Pixel, GA4 & Google Ads
+        trackPurchase({
+          orderId: data.orderId,
+          total: Number(data.order?.subtotal ?? orderPayableTotal),
+          currency: trackedCurrency,
+          items: data.order?.items?.length ? data.order.items : items,
+          email: formData.email,
+          locale: locale || "en",
+        });
         setCompletedOrderTotal(orderPayableTotal);
         setCompletedDeliveryLabel(selectedDeliveryDetails?.label || "");
         setOrderNumber(data.orderId);
@@ -564,11 +673,14 @@ export default function CheckoutPage() {
 
   // If order is completed, show Thank You / Confirmation Screen
   if (orderComplete) {
-    const isBank = (formData.paymentMethod || "").toLowerCase().includes("bank");
+    const isBank = (formData.paymentMethod || "")
+      .toLowerCase()
+      .includes("bank");
     const bankI18n = getBankI18n(locale);
     const bankDetails = getBankDetails(locale);
     const isUk = bankDetails.isUkAccount;
-    const payableTotal = completedOrderTotal !== null ? completedOrderTotal : finalTotal;
+    const payableTotal =
+      completedOrderTotal !== null ? completedOrderTotal : finalTotal;
 
     return (
       <div className="bg-wbk-white min-h-screen font-poppins py-16">
@@ -584,8 +696,7 @@ export default function CheckoutPage() {
                   {bankI18n.statusBadge}
                 </span>
                 <h1 className="font-new-york text-3xl sm:text-4xl text-wbk-black">
-                  {bankI18n.thankYouTitle},{" "}
-                  {formData.firstName}!
+                  {bankI18n.thankYouTitle}, {formData.firstName}!
                 </h1>
                 <p className="text-sm text-wbk-brown max-w-lg mx-auto leading-relaxed">
                   {bankI18n.instructionIntro}
@@ -615,66 +726,106 @@ export default function CheckoutPage() {
                       onClick={() => handleCopyBank(orderNumber, "ref")}
                       className="px-2.5 py-1 bg-wbk-black text-white hover:bg-wbk-gold hover:text-wbk-black text-[10px] font-semibold uppercase tracking-wider transition-colors flex items-center gap-1 cursor-pointer"
                     >
-                      {copiedBankKey === "ref" ? <IconCheck size={12} /> : <IconCopy size={12} />}
-                      <span>{copiedBankKey === "ref" ? bankI18n.copiedToast : bankI18n.copyButton}</span>
+                      {copiedBankKey === "ref" ? (
+                        <IconCheck size={12} />
+                      ) : (
+                        <IconCopy size={12} />
+                      )}
+                      <span>
+                        {copiedBankKey === "ref"
+                          ? bankI18n.copiedToast
+                          : bankI18n.copyButton}
+                      </span>
                     </button>
                   </div>
                   <div className="font-mono text-base font-bold text-wbk-black bg-amber-50 px-3 py-1.5 border border-amber-200 inline-block">
                     #{orderNumber}
                   </div>
                   <p className="text-[11px] text-amber-950 leading-relaxed">
-                    {bankI18n.referenceNotice.replace("{orderId}", orderNumber).replace("{email}", formData.email)}
+                    {bankI18n.referenceNotice
+                      .replace("{orderId}", orderNumber)
+                      .replace("{email}", formData.email)}
                   </p>
                 </div>
 
                 {/* Banking Coordinates Table */}
                 <div className="space-y-3 text-xs">
                   <div className="flex items-center justify-between py-2 border-b border-wbk-lightgrey/60">
-                    <span className="text-wbk-brown font-medium">{bankI18n.accountHolderLabel}:</span>
+                    <span className="text-wbk-brown font-medium">
+                      {bankI18n.accountHolderLabel}:
+                    </span>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-wbk-black">{bankDetails.accountName}</span>
+                      <span className="font-bold text-wbk-black">
+                        {bankDetails.accountName}
+                      </span>
                       <button
                         type="button"
-                        onClick={() => handleCopyBank(bankDetails.accountName, "name")}
+                        onClick={() =>
+                          handleCopyBank(bankDetails.accountName, "name")
+                        }
                         className="text-wbk-brown hover:text-wbk-black p-1"
                         title="Copy"
                       >
-                        {copiedBankKey === "name" ? <IconCheck size={14} className="text-emerald-600" /> : <IconCopy size={14} />}
+                        {copiedBankKey === "name" ? (
+                          <IconCheck size={14} className="text-emerald-600" />
+                        ) : (
+                          <IconCopy size={14} />
+                        )}
                       </button>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between py-2 border-b border-wbk-lightgrey/60">
-                    <span className="text-wbk-brown font-medium">{bankI18n.bankNameLabel}:</span>
-                    <span className="font-bold text-wbk-black">{bankDetails.bankName}</span>
+                    <span className="text-wbk-brown font-medium">
+                      {bankI18n.bankNameLabel}:
+                    </span>
+                    <span className="font-bold text-wbk-black">
+                      {bankDetails.bankName}
+                    </span>
                   </div>
 
                   <div className="flex items-center justify-between py-2 border-b border-wbk-lightgrey/60">
-                    <span className="text-wbk-brown font-medium">{bankI18n.ibanLabel}:</span>
+                    <span className="text-wbk-brown font-medium">
+                      {bankI18n.ibanLabel}:
+                    </span>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-wbk-black text-sm tracking-wider">{bankDetails.ibanFormatted}</span>
+                      <span className="font-mono font-bold text-wbk-black text-sm tracking-wider">
+                        {bankDetails.ibanFormatted}
+                      </span>
                       <button
                         type="button"
                         onClick={() => handleCopyBank(bankDetails.iban, "iban")}
                         className="text-wbk-brown hover:text-wbk-black p-1"
                         title="Copy IBAN"
                       >
-                        {copiedBankKey === "iban" ? <IconCheck size={14} className="text-emerald-600" /> : <IconCopy size={14} />}
+                        {copiedBankKey === "iban" ? (
+                          <IconCheck size={14} className="text-emerald-600" />
+                        ) : (
+                          <IconCopy size={14} />
+                        )}
                       </button>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between py-2 border-b border-wbk-lightgrey/60">
-                    <span className="text-wbk-brown font-medium">{bankI18n.bicLabel}:</span>
+                    <span className="text-wbk-brown font-medium">
+                      {bankI18n.bicLabel}:
+                    </span>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-wbk-black">{bankDetails.bic}</span>
+                      <span className="font-mono font-bold text-wbk-black">
+                        {bankDetails.bic}
+                      </span>
                       <button
                         type="button"
                         onClick={() => handleCopyBank(bankDetails.bic, "bic")}
                         className="text-wbk-brown hover:text-wbk-black p-1"
                         title="Copy BIC"
                       >
-                        {copiedBankKey === "bic" ? <IconCheck size={14} className="text-emerald-600" /> : <IconCopy size={14} />}
+                        {copiedBankKey === "bic" ? (
+                          <IconCheck size={14} className="text-emerald-600" />
+                        ) : (
+                          <IconCopy size={14} />
+                        )}
                       </button>
                     </div>
                   </div>
@@ -682,31 +833,57 @@ export default function CheckoutPage() {
                   {isUk ? (
                     <>
                       <div className="flex items-center justify-between py-2 border-b border-wbk-lightgrey/60">
-                        <span className="text-wbk-brown font-medium">{bankI18n.sortCodeLabel}:</span>
+                        <span className="text-wbk-brown font-medium">
+                          {bankI18n.sortCodeLabel}:
+                        </span>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-wbk-black">{bankDetails.sortCode}</span>
+                          <span className="font-mono font-bold text-wbk-black">
+                            {bankDetails.sortCode}
+                          </span>
                           <button
                             type="button"
-                            onClick={() => handleCopyBank(bankDetails.sortCode, "sort")}
+                            onClick={() =>
+                              handleCopyBank(bankDetails.sortCode, "sort")
+                            }
                             className="text-wbk-brown hover:text-wbk-black p-1"
                             title="Copy Sort Code"
                           >
-                            {copiedBankKey === "sort" ? <IconCheck size={14} className="text-emerald-600" /> : <IconCopy size={14} />}
+                            {copiedBankKey === "sort" ? (
+                              <IconCheck
+                                size={14}
+                                className="text-emerald-600"
+                              />
+                            ) : (
+                              <IconCopy size={14} />
+                            )}
                           </button>
                         </div>
                       </div>
 
                       <div className="flex items-center justify-between py-2 border-b border-wbk-lightgrey/60">
-                        <span className="text-wbk-brown font-medium">{bankI18n.accountNumberLabel}:</span>
+                        <span className="text-wbk-brown font-medium">
+                          {bankI18n.accountNumberLabel}:
+                        </span>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-wbk-black">{bankDetails.accountNumber}</span>
+                          <span className="font-mono font-bold text-wbk-black">
+                            {bankDetails.accountNumber}
+                          </span>
                           <button
                             type="button"
-                            onClick={() => handleCopyBank(bankDetails.accountNumber, "acc")}
+                            onClick={() =>
+                              handleCopyBank(bankDetails.accountNumber, "acc")
+                            }
                             className="text-wbk-brown hover:text-wbk-black p-1"
                             title="Copy Account Number"
                           >
-                            {copiedBankKey === "acc" ? <IconCheck size={14} className="text-emerald-600" /> : <IconCopy size={14} />}
+                            {copiedBankKey === "acc" ? (
+                              <IconCheck
+                                size={14}
+                                className="text-emerald-600"
+                              />
+                            ) : (
+                              <IconCopy size={14} />
+                            )}
                           </button>
                         </div>
                       </div>
@@ -714,16 +891,29 @@ export default function CheckoutPage() {
                   ) : (
                     bankDetails.bankAddress && (
                       <div className="flex items-center justify-between gap-4 py-2 border-b border-wbk-lightgrey/60">
-                        <span className="text-wbk-brown font-medium shrink-0">{bankI18n.addressLabel}:</span>
+                        <span className="text-wbk-brown font-medium shrink-0">
+                          {bankI18n.addressLabel}:
+                        </span>
                         <div className="flex items-center gap-2 text-right">
-                          <span className="font-medium text-wbk-black">{bankDetails.bankAddress}</span>
+                          <span className="font-medium text-wbk-black">
+                            {bankDetails.bankAddress}
+                          </span>
                           <button
                             type="button"
-                            onClick={() => handleCopyBank(bankDetails.bankAddress, "addr")}
+                            onClick={() =>
+                              handleCopyBank(bankDetails.bankAddress, "addr")
+                            }
                             className="text-wbk-brown hover:text-wbk-black p-1 shrink-0"
                             title="Copy Address"
                           >
-                            {copiedBankKey === "addr" ? <IconCheck size={14} className="text-emerald-600" /> : <IconCopy size={14} />}
+                            {copiedBankKey === "addr" ? (
+                              <IconCheck
+                                size={14}
+                                className="text-emerald-600"
+                              />
+                            ) : (
+                              <IconCopy size={14} />
+                            )}
                           </button>
                         </div>
                       </div>
@@ -741,7 +931,9 @@ export default function CheckoutPage() {
                 </div>
 
                 <div className="p-3 bg-white border border-wbk-lightgrey text-[11px] text-wbk-brown leading-relaxed">
-                  <strong className="text-wbk-black block mb-0.5">{bankI18n.whatHappensNext}</strong>
+                  <strong className="text-wbk-black block mb-0.5">
+                    {bankI18n.whatHappensNext}
+                  </strong>
                   {bankI18n.whatHappensNextText}
                 </div>
               </div>
@@ -749,7 +941,11 @@ export default function CheckoutPage() {
           ) : (
             <>
               <div className="w-20 h-20 mx-auto rounded-full bg-wbk-green/20 text-wbk-black flex items-center justify-center">
-                <IconCheck size={40} className="text-wbk-green" strokeWidth={2.5} />
+                <IconCheck
+                  size={40}
+                  className="text-wbk-green"
+                  strokeWidth={2.5}
+                />
               </div>
 
               <div className="space-y-2">
@@ -806,7 +1002,8 @@ export default function CheckoutPage() {
                 </p>
                 <p>{formData.country}</p>
                 <p className="pt-1">
-                  Tel: {formData.phone || t("checkout.notProvided", "Not provided")}
+                  Tel:{" "}
+                  {formData.phone || t("checkout.notProvided", "Not provided")}
                 </p>
               </div>
 
@@ -830,7 +1027,9 @@ export default function CheckoutPage() {
 
             <div className="pt-4 border-t border-wbk-lightgrey flex items-center justify-between">
               <span className="text-sm font-semibold uppercase tracking-wider text-wbk-black">
-                {isBank ? bankI18n.amountToTransferLabel : t("checkout.totalPaid", "Total Paid")}
+                {isBank
+                  ? bankI18n.amountToTransferLabel
+                  : t("checkout.totalPaid", "Total Paid")}
               </span>
               <span className="font-bold text-xl text-wbk-black font-poppins">
                 {formatPrice(payableTotal)}
@@ -1440,7 +1639,10 @@ export default function CheckoutPage() {
                       id="address1"
                       type="text"
                       required
-                      placeholder={t("checkout.addressPlaceholder", "House name / number and street")}
+                      placeholder={t(
+                        "checkout.addressPlaceholder",
+                        "House name / number and street",
+                      )}
                       value={formData.address1}
                       onChange={(e) => handleChange("address1", e.target.value)}
                       className="w-full px-3.5 py-2.5 border border-wbk-lightgrey focus:border-wbk-black focus:outline-none bg-white transition-colors"
@@ -1457,7 +1659,10 @@ export default function CheckoutPage() {
                     <input
                       id="address2"
                       type="text"
-                      placeholder={t("checkout.address2Placeholder", "Apartment, suite, unit, building floor (Optional)")}
+                      placeholder={t(
+                        "checkout.address2Placeholder",
+                        "Apartment, suite, unit, building floor (Optional)",
+                      )}
                       value={formData.address2}
                       onChange={(e) => handleChange("address2", e.target.value)}
                       className="w-full px-3.5 py-2.5 border border-wbk-lightgrey focus:border-wbk-black focus:outline-none bg-white transition-colors"
@@ -1493,7 +1698,10 @@ export default function CheckoutPage() {
                       id="postcode"
                       type="text"
                       required
-                      placeholder={getPostcodePlaceholder(locale, formData.country)}
+                      placeholder={getPostcodePlaceholder(
+                        locale,
+                        formData.country,
+                      )}
                       value={formData.postcode}
                       onChange={(e) => handleChange("postcode", e.target.value)}
                       className="w-full px-3.5 py-2.5 border border-wbk-lightgrey focus:border-wbk-black focus:outline-none bg-white uppercase transition-colors"
@@ -1559,58 +1767,83 @@ export default function CheckoutPage() {
                       3
                     </span>
                     <span>
-                      {t("checkout.shippingMethod", "Shipping Method")}
+                      {isDigitalOnlyCart
+                        ? "Digital Delivery"
+                        : t("checkout.shippingMethod", "Shipping Method")}
                     </span>
                   </h2>
                 </div>
 
-                <div className="space-y-3">
-                  {Object.values(deliveryOptions).map((opt) => {
-                    const isSelected = deliveryOption === opt.id;
-                    return (
-                      <label
-                        key={opt.id}
-                        onClick={() => setDeliveryOption(opt.id)}
-                        className={`flex items-start justify-between p-4 border cursor-pointer transition-all ${
-                          isSelected
-                            ? "border-wbk-black bg-[#FBF9F8] shadow-xs"
-                            : "border-wbk-lightgrey bg-white hover:border-wbk-brown"
-                        }`}
-                      >
-                        <div className="flex items-start gap-3">
-                          <input
-                            type="radio"
-                            name="shippingOption"
-                            checked={isSelected}
-                            onChange={() => setDeliveryOption(opt.id)}
-                            className="mt-0.5 accent-wbk-black cursor-pointer"
-                          />
-                          <div>
-                            <span className="block text-xs font-semibold text-wbk-black">
-                              {opt.label}
-                            </span>
-                            <span className="block text-[11px] text-wbk-brown mt-0.5">
-                              {opt.message}
-                            </span>
-                          </div>
-                        </div>
-                        <span
-                          className={`text-xs font-bold uppercase tracking-wider shrink-0 ml-2 ${
-                            opt.cost === 0
-                              ? "text-wbk-green"
-                              : "text-wbk-black font-poppins"
+                {isDigitalOnlyCart ? (
+                  <div className="p-4 border border-wbk-gold/50 bg-[#FAF5EA] flex items-center justify-between gap-3">
+                    <div className="flex items-start gap-3">
+                      <IconGift
+                        size={20}
+                        className="text-wbk-gold shrink-0 mt-0.5"
+                      />
+                      <div>
+                        <span className="block text-xs font-semibold text-wbk-black">
+                          Instant Digital Delivery (Email)
+                        </span>
+                        <span className="block text-[11px] text-wbk-brown mt-0.5">
+                          Your digital gift card code is generated &amp; emailed
+                          automatically right after payment confirmation.
+                        </span>
+                      </div>
+                    </div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-wbk-green shrink-0">
+                      Free
+                    </span>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {Object.values(deliveryOptions).map((opt) => {
+                      const isSelected = deliveryOption === opt.id;
+                      return (
+                        <label
+                          key={opt.id}
+                          onClick={() => setDeliveryOption(opt.id)}
+                          className={`flex items-start justify-between p-4 border cursor-pointer transition-all ${
+                            isSelected
+                              ? "border-wbk-black bg-[#FBF9F8] shadow-xs"
+                              : "border-wbk-lightgrey bg-white hover:border-wbk-brown"
                           }`}
                         >
-                          {opt.discountPercent > 0
-                            ? `-${opt.discountPercent}% · ${t("cart.shippingFree", "Free")}`
-                            : opt.cost === 0
-                            ? t("cart.shippingFree", "Free")
-                            : formatPrice(opt.cost)}
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
+                          <div className="flex items-start gap-3">
+                            <input
+                              type="radio"
+                              name="shippingOption"
+                              checked={isSelected}
+                              onChange={() => setDeliveryOption(opt.id)}
+                              className="mt-0.5 accent-wbk-black cursor-pointer"
+                            />
+                            <div>
+                              <span className="block text-xs font-semibold text-wbk-black">
+                                {opt.label}
+                              </span>
+                              <span className="block text-[11px] text-wbk-brown mt-0.5">
+                                {opt.message}
+                              </span>
+                            </div>
+                          </div>
+                          <span
+                            className={`text-xs font-bold uppercase tracking-wider shrink-0 ml-2 ${
+                              opt.cost === 0
+                                ? "text-wbk-green"
+                                : "text-wbk-black font-poppins"
+                            }`}
+                          >
+                            {opt.discountPercent > 0
+                              ? `-${opt.discountPercent}% · ${t("cart.shippingFree", "Free")}`
+                              : opt.cost === 0
+                                ? t("cart.shippingFree", "Free")
+                                : formatPrice(opt.cost)}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* Step 4: Secure Payment */}
@@ -1624,299 +1857,404 @@ export default function CheckoutPage() {
                   </h2>
                 </div>
 
-                <div className="space-y-4">
-                  {/* Dynamic Payment method selector tabs */}
-                  {(() => {
-                    const availableCount =
-                      (isStripeAvailable ? 1 : 0) +
-                      (isPayPalAvailable ? 1 : 0) +
-                      (isBankTransferAvailable ? 1 : 0);
-
-                    if (availableCount > 1) {
-                      return (
-                        <div
-                          className={`grid gap-3 ${
-                            availableCount === 3
-                              ? "grid-cols-1 sm:grid-cols-3"
-                              : "grid-cols-1 sm:grid-cols-2"
-                          }`}
-                        >
-                          {isStripeAvailable && (
-                            <button
-                              type="button"
-                              onClick={() => handleChange("paymentMethod", "card")}
-                              className={`p-3 text-center border text-xs font-medium transition-all cursor-pointer ${
-                                formData.paymentMethod === "card"
-                                  ? "border-wbk-black bg-[#FBF9F8] font-semibold text-wbk-black shadow-xs"
-                                  : "border-wbk-lightgrey bg-white text-wbk-brown hover:border-wbk-black"
-                              }`}
-                            >
-                              <IconCreditCard
-                                size={20}
-                                className="mx-auto mb-1 text-wbk-black"
-                              />
-                              <span className="block">
-                                {checkoutSettings?.payments?.stripe?.label ||
-                                  t("checkout.paymentCard", "Credit / Debit Card")}
-                              </span>
-                              <span className="text-[10px] text-wbk-brown font-normal">
-                                {checkoutSettings?.payments?.stripe?.sublabel ||
-                                  "Stripe & Apple Pay"}
-                              </span>
-                            </button>
-                          )}
-
-                          {isPayPalAvailable && (
-                            <button
-                              type="button"
-                              onClick={() => handleChange("paymentMethod", "paypal")}
-                              className={`p-3 text-center border text-xs font-medium transition-all cursor-pointer ${
-                                formData.paymentMethod === "paypal"
-                                  ? "border-wbk-black bg-[#FBF9F8] font-semibold text-wbk-black shadow-xs"
-                                  : "border-wbk-lightgrey bg-white text-wbk-brown hover:border-wbk-black"
-                              }`}
-                            >
-                              <IconBrandPaypal
-                                size={20}
-                                className="mx-auto mb-1 text-[#003087]"
-                              />
-                              <span className="block font-semibold text-[#003087]">
-                                {checkoutSettings?.payments?.paypal?.label ||
-                                  t("checkout.paymentPaypal", "PayPal")}
-                              </span>
-                              <span className="text-[10px] text-wbk-brown font-normal">
-                                {checkoutSettings?.payments?.paypal?.sublabel ||
-                                  "Express & Pay in 3"}
-                              </span>
-                            </button>
-                          )}
-
-                          {isBankTransferAvailable && (
-                            <button
-                              type="button"
-                              onClick={() => handleChange("paymentMethod", "bank")}
-                              className={`p-3 text-center border text-xs font-medium transition-all cursor-pointer ${
-                                formData.paymentMethod === "bank"
-                                  ? "border-wbk-black bg-[#FBF9F8] font-semibold text-wbk-black shadow-xs"
-                                  : "border-wbk-lightgrey bg-white text-wbk-brown hover:border-wbk-black"
-                              }`}
-                            >
-                              <IconBuildingBank
-                                size={20}
-                                className="mx-auto mb-1 text-emerald-700"
-                              />
-                              <span className="block">
-                                {checkoutSettings?.payments?.bankTransfer?.label ||
-                                  "Bank Transfer"}
-                              </span>
-                              <span className="text-[10px] text-wbk-brown font-normal">
-                                {checkoutSettings?.payments?.bankTransfer?.sublabel ||
-                                  "Direct Wire / BACS"}
-                              </span>
-                            </button>
-                          )}
-                        </div>
-                      );
-                    }
-
-                    if (availableCount === 1) {
-                      return (
-                        <div className="w-full">
-                          {isPayPalAvailable && (
-                            <div className="w-full p-3.5 border border-wbk-black bg-[#FBF9F8] text-wbk-black shadow-xs flex items-center justify-between gap-3">
-                              <div className="flex items-center gap-3">
-                                <IconBrandPaypal size={24} className="text-[#003087] shrink-0" />
-                                <div>
-                                  <span className="block font-semibold text-sm text-[#003087]">
-                                    {checkoutSettings?.payments?.paypal?.label || "PayPal Checkout"}
-                                  </span>
-                                  <span className="text-[11px] text-wbk-brown font-normal">
-                                    {t("checkout.paypalAvailable", "Pay safely with PayPal balance, Card or Bank Account")}
-                                  </span>
-                                </div>
-                              </div>
-                              <span className="text-[10px] uppercase font-mono px-2 py-0.5 bg-white border border-wbk-lightgrey text-wbk-black shrink-0 font-semibold">
-                                Active
-                              </span>
-                            </div>
-                          )}
-
-                          {isStripeAvailable && (
-                            <div className="w-full p-3.5 border border-wbk-black bg-[#FBF9F8] text-wbk-black shadow-xs flex items-center justify-between gap-3">
-                              <div className="flex items-center gap-3">
-                                <IconCreditCard size={24} className="text-[#635BFF] shrink-0" />
-                                <div>
-                                  <span className="block font-semibold text-sm text-wbk-black">
-                                    {checkoutSettings?.payments?.stripe?.label || "Credit / Debit Card"}
-                                  </span>
-                                  <span className="text-[11px] text-wbk-brown font-normal">
-                                    {t("checkout.stripeSublabel", "Secure Stripe card payment (Visa, Mastercard, AMEX, Apple Pay)")}
-                                  </span>
-                                </div>
-                              </div>
-                              <span className="text-[10px] uppercase font-mono px-2 py-0.5 bg-white border border-wbk-lightgrey text-wbk-black shrink-0 font-semibold">
-                                Active
-                              </span>
-                            </div>
-                          )}
-
-                          {isBankTransferAvailable && (
-                            <div className="w-full p-3.5 border border-wbk-black bg-[#FBF9F8] text-wbk-black shadow-xs flex items-center justify-between gap-3">
-                              <div className="flex items-center gap-3">
-                                <IconBuildingBank size={24} className="text-emerald-700 shrink-0" />
-                                <div>
-                                  <span className="block font-semibold text-sm text-wbk-black">
-                                    {checkoutSettings?.payments?.bankTransfer?.label || "Bank Wire Transfer"}
-                                  </span>
-                                  <span className="text-[11px] text-wbk-brown font-normal">
-                                    {t("checkout.payDirectlyBank", "Pay directly into our bank account")}
-                                  </span>
-                                </div>
-                              </div>
-                              <span className="text-[10px] uppercase font-mono px-2 py-0.5 bg-white border border-wbk-lightgrey text-wbk-black shrink-0 font-semibold">
-                                Active
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    }
-
-                    return (
-                      <div className="p-4 bg-amber-50 text-amber-800 text-xs border border-amber-200">
-                        {t("checkout.noGateways", "No payment gateways are currently enabled for this country. Please contact support.")}
+                {isCoveredByGiftCard ? (
+                  <div className="p-6 bg-[#FAF5EA] border border-wbk-gold/60 space-y-4">
+                    <div className="flex items-center justify-between text-xs text-wbk-black border-b border-wbk-gold/30 pb-3">
+                      <div className="flex items-center gap-2 font-semibold">
+                        <IconGift size={18} className="text-wbk-gold" />
+                        <span>
+                          Covered in Full by Gift Card ({giftCardCode})
+                        </span>
                       </div>
-                    );
-                  })()}
+                      <span className="font-mono font-bold text-wbk-green">
+                        {formatPrice(0)} Due
+                      </span>
+                    </div>
+                    <p className="text-xs text-wbk-brown leading-relaxed">
+                      Your gift card balance covers 100% of this order. Any
+                      remaining balance on your gift card will stay on your code
+                      for future purchases and never expires.
+                    </p>
+                    {errorMessage && (
+                      <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+                        <IconAlertCircle size={16} className="shrink-0" />
+                        <span>{errorMessage}</span>
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={(e) => handleSubmitOrder(e, "gift_card")}
+                      className="w-full py-4 px-6 bg-wbk-black text-white hover:bg-wbk-green hover:text-wbk-black text-xs font-semibold uppercase tracking-[0.16em] transition-colors rounded-full flex items-center justify-center gap-2 cursor-pointer shadow-md disabled:opacity-50"
+                    >
+                      {isSubmitting ? (
+                        <IconLoader2 size={16} className="animate-spin" />
+                      ) : (
+                        <IconCheck size={16} />
+                      )}
+                      <span>
+                        {isSubmitting
+                          ? t("checkout.processingOrder", "Processing Order...")
+                          : `Complete Order with Gift Card (${formatPrice(0)})`}
+                      </span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {/* Dynamic Payment method selector tabs */}
+                    {(() => {
+                      const availableCount =
+                        (isStripeAvailable ? 1 : 0) +
+                        (isPayPalAvailable ? 1 : 0) +
+                        (isBankTransferAvailable ? 1 : 0);
 
-                  {/* Stripe Payment Box */}
-                  {isStripeAvailable && formData.paymentMethod === "card" && (
-                    <div className="p-6 bg-[#FBF9F8] border border-wbk-lightgrey space-y-4">
-                      <div className="flex items-center justify-between text-xs text-wbk-black border-b border-wbk-lightgrey pb-3">
-                        <div className="flex items-center gap-2 font-semibold">
-                          <IconLock size={16} className="text-wbk-green" />
-                          <span>
-                            {t(
-                              "checkout.directStripe",
-                              "Direct Stripe Checkout",
+                      if (availableCount > 1) {
+                        return (
+                          <div
+                            className={`grid gap-3 ${
+                              availableCount === 3
+                                ? "grid-cols-1 sm:grid-cols-3"
+                                : "grid-cols-1 sm:grid-cols-2"
+                            }`}
+                          >
+                            {isStripeAvailable && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleChange("paymentMethod", "card")
+                                }
+                                className={`p-3 text-center border text-xs font-medium transition-all cursor-pointer ${
+                                  formData.paymentMethod === "card"
+                                    ? "border-wbk-black bg-[#FBF9F8] font-semibold text-wbk-black shadow-xs"
+                                    : "border-wbk-lightgrey bg-white text-wbk-brown hover:border-wbk-black"
+                                }`}
+                              >
+                                <IconCreditCard
+                                  size={20}
+                                  className="mx-auto mb-1 text-wbk-black"
+                                />
+                                <span className="block">
+                                  {checkoutSettings?.payments?.stripe?.label ||
+                                    t(
+                                      "checkout.paymentCard",
+                                      "Credit / Debit Card",
+                                    )}
+                                </span>
+                                <span className="text-[10px] text-wbk-brown font-normal">
+                                  {checkoutSettings?.payments?.stripe
+                                    ?.sublabel || "Stripe & Apple Pay"}
+                                </span>
+                              </button>
                             )}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1.5 text-[10px] text-wbk-brown font-mono">
-                          <span className="px-1.5 py-0.5 bg-white border border-wbk-lightgrey">
-                            VISA
-                          </span>
-                          <span className="px-1.5 py-0.5 bg-white border border-wbk-lightgrey">
-                            Mastercard
-                          </span>
-                          <span className="px-1.5 py-0.5 bg-white border border-wbk-lightgrey">
-                            AMEX
-                          </span>
-                        </div>
-                      </div>
 
-                      <p className="text-xs text-wbk-brown leading-relaxed">
-                        {t(
-                          "checkout.stripeDesc",
-                          "You will be redirected to Stripe’s secure 256-bit encrypted checkout to complete your transaction with card or Apple Pay.",
-                        )}
-                      </p>
+                            {isPayPalAvailable && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleChange("paymentMethod", "paypal")
+                                }
+                                className={`p-3 text-center border text-xs font-medium transition-all cursor-pointer ${
+                                  formData.paymentMethod === "paypal"
+                                    ? "border-wbk-black bg-[#FBF9F8] font-semibold text-wbk-black shadow-xs"
+                                    : "border-wbk-lightgrey bg-white text-wbk-brown hover:border-wbk-black"
+                                }`}
+                              >
+                                <IconBrandPaypal
+                                  size={20}
+                                  className="mx-auto mb-1 text-[#003087]"
+                                />
+                                <span className="block font-semibold text-[#003087]">
+                                  {checkoutSettings?.payments?.paypal?.label ||
+                                    t("checkout.paymentPaypal", "PayPal")}
+                                </span>
+                                <span className="text-[10px] text-wbk-brown font-normal">
+                                  {checkoutSettings?.payments?.paypal
+                                    ?.sublabel || "Express & Pay in 3"}
+                                </span>
+                              </button>
+                            )}
 
-                      <div className="pt-2">
-                        <StripeCheckoutButton
-                          label={`Pay ${formatPrice(finalTotal)} with Stripe`}
-                          customerDetails={{
-                            ...formData,
-                            userId: user?.id || null,
-                          }}
-                          onBeforeCheckout={persistAddressToAccountIfNeeded}
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  {/* PayPal Payment Box */}
-                  {isPayPalAvailable && formData.paymentMethod === "paypal" && (
-                    <div className="p-6 bg-[#FBF9F8] border border-wbk-lightgrey space-y-4">
-                      <div className="flex items-center justify-between text-xs text-wbk-black border-b border-wbk-lightgrey pb-3">
-                        <span className="font-semibold text-wbk-black">
-                          PayPal Checkout
-                        </span>
-                        <span className="text-[10px] text-wbk-brown">
-                          {t("checkout.paypalPayIn3", "Pay with balance, card, or Pay in 3")}
-                        </span>
-                      </div>
-
-                      <p className="text-xs text-wbk-brown leading-relaxed">
-                        {t(
-                          "checkout.paypalDesc",
-                          "Click the PayPal button below to log into your PayPal account and confirm your payment safely.",
-                        )}
-                      </p>
-
-                      <div className="pt-2">
-                        <PayPalCheckoutButton
-                          customerDetails={{
-                            ...formData,
-                            userId: user?.id || null,
-                          }}
-                          onBeforeCheckout={persistAddressToAccountIfNeeded}
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Bank Transfer Payment Box */}
-                  {isBankTransferAvailable && formData.paymentMethod === "bank" && (
-                    <div className="p-6 bg-[#FBF9F8] border border-wbk-lightgrey space-y-4">
-                      <div className="flex items-center justify-between text-xs text-wbk-black border-b border-wbk-lightgrey pb-3">
-                        <div className="flex items-center gap-2 font-semibold">
-                          <IconBuildingBank size={18} className="text-emerald-700" />
-                          <span>
-                            {checkoutSettings?.payments?.bankTransfer?.label || t("checkout.bankWireTransfer", "Bank Wire Transfer")}
-                          </span>
-                        </div>
-                        <span className="text-[10px] text-emerald-800 bg-emerald-50 px-2 py-0.5 border border-emerald-200 font-semibold">
-                          {t("checkout.manualWirePayment", "Manual Wire Payment")}
-                        </span>
-                      </div>
-
-                      <p className="text-xs text-wbk-brown leading-relaxed">
-                        {checkoutSettings?.payments?.bankTransfer?.instructions ||
-                          t(
-                            "checkout.bankTransferInstructions",
-                            "Click the button below to complete your order reservation. You will immediately receive our official bank transfer details and your unique order reference code by email.",
-                          )}
-                      </p>
-
-                      <div className="pt-2 space-y-3">
-                        {errorMessage && (
-                          <div className="p-3.5 bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2.5 rounded-2xs animate-shake">
-                            <IconAlertCircle size={18} className="shrink-0 text-red-600" />
-                            <span className="font-medium leading-relaxed">{errorMessage}</span>
+                            {isBankTransferAvailable && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleChange("paymentMethod", "bank")
+                                }
+                                className={`p-3 text-center border text-xs font-medium transition-all cursor-pointer ${
+                                  formData.paymentMethod === "bank"
+                                    ? "border-wbk-black bg-[#FBF9F8] font-semibold text-wbk-black shadow-xs"
+                                    : "border-wbk-lightgrey bg-white text-wbk-brown hover:border-wbk-black"
+                                }`}
+                              >
+                                <IconBuildingBank
+                                  size={20}
+                                  className="mx-auto mb-1 text-emerald-700"
+                                />
+                                <span className="block">
+                                  {checkoutSettings?.payments?.bankTransfer
+                                    ?.label || "Bank Transfer"}
+                                </span>
+                                <span className="text-[10px] text-wbk-brown font-normal">
+                                  {checkoutSettings?.payments?.bankTransfer
+                                    ?.sublabel || "Direct Wire / BACS"}
+                                </span>
+                              </button>
+                            )}
                           </div>
-                        )}
-                        <button
-                          type="button"
-                          onClick={handleSubmitOrder}
-                          disabled={isSubmitting}
-                          className="w-full py-3.5 px-4 bg-wbk-black text-white hover:bg-wbk-green hover:text-wbk-black text-xs font-semibold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-md disabled:opacity-50"
-                        >
-                          {isSubmitting ? (
-                            <IconLoader2 size={16} className="animate-spin" />
-                          ) : (
-                            <IconCheck size={16} />
+                        );
+                      }
+
+                      if (availableCount === 1) {
+                        return (
+                          <div className="w-full">
+                            {isPayPalAvailable && (
+                              <div className="w-full p-3.5 border border-wbk-black bg-[#FBF9F8] text-wbk-black shadow-xs flex items-center justify-between gap-3">
+                                <div className="flex items-center gap-3">
+                                  <IconBrandPaypal
+                                    size={24}
+                                    className="text-[#003087] shrink-0"
+                                  />
+                                  <div>
+                                    <span className="block font-semibold text-sm text-[#003087]">
+                                      {checkoutSettings?.payments?.paypal
+                                        ?.label || "PayPal Checkout"}
+                                    </span>
+                                    <span className="text-[11px] text-wbk-brown font-normal">
+                                      {t(
+                                        "checkout.paypalAvailable",
+                                        "Pay safely with PayPal balance, Card or Bank Account",
+                                      )}
+                                    </span>
+                                  </div>
+                                </div>
+                                <span className="text-[10px] uppercase font-mono px-2 py-0.5 bg-white border border-wbk-lightgrey text-wbk-black shrink-0 font-semibold">
+                                  Active
+                                </span>
+                              </div>
+                            )}
+
+                            {isStripeAvailable && (
+                              <div className="w-full p-3.5 border border-wbk-black bg-[#FBF9F8] text-wbk-black shadow-xs flex items-center justify-between gap-3">
+                                <div className="flex items-center gap-3">
+                                  <IconCreditCard
+                                    size={24}
+                                    className="text-[#635BFF] shrink-0"
+                                  />
+                                  <div>
+                                    <span className="block font-semibold text-sm text-wbk-black">
+                                      {checkoutSettings?.payments?.stripe
+                                        ?.label || "Credit / Debit Card"}
+                                    </span>
+                                    <span className="text-[11px] text-wbk-brown font-normal">
+                                      {t(
+                                        "checkout.stripeSublabel",
+                                        "Secure Stripe card payment (Visa, Mastercard, AMEX, Apple Pay)",
+                                      )}
+                                    </span>
+                                  </div>
+                                </div>
+                                <span className="text-[10px] uppercase font-mono px-2 py-0.5 bg-white border border-wbk-lightgrey text-wbk-black shrink-0 font-semibold">
+                                  Active
+                                </span>
+                              </div>
+                            )}
+
+                            {isBankTransferAvailable && (
+                              <div className="w-full p-3.5 border border-wbk-black bg-[#FBF9F8] text-wbk-black shadow-xs flex items-center justify-between gap-3">
+                                <div className="flex items-center gap-3">
+                                  <IconBuildingBank
+                                    size={24}
+                                    className="text-emerald-700 shrink-0"
+                                  />
+                                  <div>
+                                    <span className="block font-semibold text-sm text-wbk-black">
+                                      {checkoutSettings?.payments?.bankTransfer
+                                        ?.label || "Bank Wire Transfer"}
+                                    </span>
+                                    <span className="text-[11px] text-wbk-brown font-normal">
+                                      {t(
+                                        "checkout.payDirectlyBank",
+                                        "Pay directly into our bank account",
+                                      )}
+                                    </span>
+                                  </div>
+                                </div>
+                                <span className="text-[10px] uppercase font-mono px-2 py-0.5 bg-white border border-wbk-lightgrey text-wbk-black shrink-0 font-semibold">
+                                  Active
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <div className="p-4 bg-amber-50 text-amber-800 text-xs border border-amber-200">
+                          {t(
+                            "checkout.noGateways",
+                            "No payment gateways are currently enabled for this country. Please contact support.",
                           )}
-                          <span>
-                            {isSubmitting
-                              ? t("checkout.processingOrder", "Processing Order...")
-                              : `${t("checkout.placeOrderViaBank", "Place Order via Bank Transfer")} (${formatPrice(finalTotal)})`}
-                          </span>
-                        </button>
+                        </div>
+                      );
+                    })()}
+
+                    {/* Stripe Payment Box */}
+                    {isStripeAvailable && formData.paymentMethod === "card" && (
+                      <div className="p-6 bg-[#FBF9F8] border border-wbk-lightgrey space-y-4">
+                        <div className="flex items-center justify-between text-xs text-wbk-black border-b border-wbk-lightgrey pb-3">
+                          <div className="flex items-center gap-2 font-semibold">
+                            <IconLock size={16} className="text-wbk-green" />
+                            <span>
+                              {t(
+                                "checkout.directStripe",
+                                "Direct Stripe Checkout",
+                              )}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1.5 text-[10px] text-wbk-brown font-mono">
+                            <span className="px-1.5 py-0.5 bg-white border border-wbk-lightgrey">
+                              VISA
+                            </span>
+                            <span className="px-1.5 py-0.5 bg-white border border-wbk-lightgrey">
+                              Mastercard
+                            </span>
+                            <span className="px-1.5 py-0.5 bg-white border border-wbk-lightgrey">
+                              AMEX
+                            </span>
+                          </div>
+                        </div>
+
+                        <p className="text-xs text-wbk-brown leading-relaxed">
+                          {t(
+                            "checkout.stripeDesc",
+                            "You will be redirected to Stripe’s secure 256-bit encrypted checkout to complete your transaction with card or Apple Pay.",
+                          )}
+                        </p>
+
+                        <div className="pt-2">
+                          <StripeCheckoutButton
+                            label={`Pay ${formatPrice(finalTotal)} with Stripe`}
+                            customerDetails={{
+                              ...formData,
+                              userId: user?.id || null,
+                            }}
+                            onBeforeCheckout={persistAddressToAccountIfNeeded}
+                          />
+                        </div>
                       </div>
-                    </div>
-                  )}
-                </div>
+                    )}
+
+                    {/* PayPal Payment Box */}
+                    {isPayPalAvailable &&
+                      formData.paymentMethod === "paypal" && (
+                        <div className="p-6 bg-[#FBF9F8] border border-wbk-lightgrey space-y-4">
+                          <div className="flex items-center justify-between text-xs text-wbk-black border-b border-wbk-lightgrey pb-3">
+                            <span className="font-semibold text-wbk-black">
+                              PayPal Checkout
+                            </span>
+                            <span className="text-[10px] text-wbk-brown">
+                              {t(
+                                "checkout.paypalPayIn3",
+                                "Pay with balance, card, or Pay in 3",
+                              )}
+                            </span>
+                          </div>
+
+                          <p className="text-xs text-wbk-brown leading-relaxed">
+                            {t(
+                              "checkout.paypalDesc",
+                              "Click the PayPal button below to log into your PayPal account and confirm your payment safely.",
+                            )}
+                          </p>
+
+                          <div className="pt-2">
+                            <PayPalCheckoutButton
+                              customerDetails={{
+                                ...formData,
+                                userId: user?.id || null,
+                              }}
+                              onBeforeCheckout={persistAddressToAccountIfNeeded}
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                    {/* Bank Transfer Payment Box */}
+                    {isBankTransferAvailable &&
+                      formData.paymentMethod === "bank" && (
+                        <div className="p-6 bg-[#FBF9F8] border border-wbk-lightgrey space-y-4">
+                          <div className="flex items-center justify-between text-xs text-wbk-black border-b border-wbk-lightgrey pb-3">
+                            <div className="flex items-center gap-2 font-semibold">
+                              <IconBuildingBank
+                                size={18}
+                                className="text-emerald-700"
+                              />
+                              <span>
+                                {checkoutSettings?.payments?.bankTransfer
+                                  ?.label ||
+                                  t(
+                                    "checkout.bankWireTransfer",
+                                    "Bank Wire Transfer",
+                                  )}
+                              </span>
+                            </div>
+                            <span className="text-[10px] text-emerald-800 bg-emerald-50 px-2 py-0.5 border border-emerald-200 font-semibold">
+                              {t(
+                                "checkout.manualWirePayment",
+                                "Manual Wire Payment",
+                              )}
+                            </span>
+                          </div>
+
+                          <p className="text-xs text-wbk-brown leading-relaxed">
+                            {checkoutSettings?.payments?.bankTransfer
+                              ?.instructions ||
+                              t(
+                                "checkout.bankTransferInstructions",
+                                "Click the button below to complete your order reservation. You will immediately receive our official bank transfer details and your unique order reference code by email.",
+                              )}
+                          </p>
+
+                          <div className="pt-2 space-y-3">
+                            {errorMessage && (
+                              <div className="p-3.5 bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2.5 rounded-2xs animate-shake">
+                                <IconAlertCircle
+                                  size={18}
+                                  className="shrink-0 text-red-600"
+                                />
+                                <span className="font-medium leading-relaxed">
+                                  {errorMessage}
+                                </span>
+                              </div>
+                            )}
+                            <button
+                              type="button"
+                              onClick={handleSubmitOrder}
+                              disabled={isSubmitting}
+                              className="w-full py-3.5 px-4 bg-wbk-black text-white hover:bg-wbk-green hover:text-wbk-black text-xs font-semibold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-md disabled:opacity-50"
+                            >
+                              {isSubmitting ? (
+                                <IconLoader2
+                                  size={16}
+                                  className="animate-spin"
+                                />
+                              ) : (
+                                <IconCheck size={16} />
+                              )}
+                              <span>
+                                {isSubmitting
+                                  ? t(
+                                      "checkout.processingOrder",
+                                      "Processing Order...",
+                                    )
+                                  : `${t("checkout.placeOrderViaBank", "Place Order via Bank Transfer")} (${formatPrice(finalTotal)})`}
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                  </div>
+                )}
 
                 {/* Terms agreement */}
                 <div className="pt-3 text-[11px] text-wbk-brown leading-relaxed">
@@ -1978,13 +2316,19 @@ export default function CheckoutPage() {
                           {item.title}
                         </h4>
                         <span className="text-[11px] text-wbk-brown block truncate">
-                          {item.options?.size
-                            ? formatSizeLabel(item.options.size, locale)
-                            : ""}{" "}
-                          {item.options?.orientation &&
-                            `(${item.options.orientation})`}
+                          {item.options?.is_gift_card
+                            ? item.options.delivery_mode === "recipient" &&
+                              item.options.recipient_email
+                              ? `Digital • To: ${item.options.recipient_email}`
+                              : "Digital Delivery (Email)"
+                            : `${item.options?.size ? formatSizeLabel(item.options.size, locale) : ""} ${
+                                item.options?.orientation
+                                  ? `(${item.options.orientation})`
+                                  : ""
+                              }`}
                         </span>
-                        {(item.options?.sofaIncluded || item.options?.cabinetIncluded) && (
+                        {(item.options?.sofaIncluded ||
+                          item.options?.cabinetIncluded) && (
                           <div className="flex flex-wrap gap-1 mt-0.5">
                             {item.options?.sofaIncluded && (
                               <span className="text-[10px] bg-[#FAF5EA] text-wbk-gold font-semibold px-1.5 py-0.5 border border-wbk-gold/40 rounded">
@@ -2049,12 +2393,17 @@ export default function CheckoutPage() {
                         <input
                           type="text"
                           value={checkoutPromoInput}
-                          onChange={(e) => setCheckoutPromoInput(e.target.value)}
+                          onChange={(e) =>
+                            setCheckoutPromoInput(e.target.value)
+                          }
                           onKeyDown={async (e) => {
                             if (e.key === "Enter") {
                               e.preventDefault();
                               if (!checkoutPromoInput.trim()) return;
-                              const ok = await applyPromoCode(checkoutPromoInput, formData.email);
+                              const ok = await applyPromoCode(
+                                checkoutPromoInput,
+                                formData.email,
+                              );
                               if (ok) setCheckoutPromoInput("");
                             }
                           }}
@@ -2066,7 +2415,10 @@ export default function CheckoutPage() {
                           disabled={promoLoading}
                           onClick={async () => {
                             if (!checkoutPromoInput.trim()) return;
-                            const ok = await applyPromoCode(checkoutPromoInput, formData.email);
+                            const ok = await applyPromoCode(
+                              checkoutPromoInput,
+                              formData.email,
+                            );
                             if (ok) setCheckoutPromoInput("");
                           }}
                           className="px-4 py-2 bg-wbk-black text-white text-xs font-semibold uppercase tracking-wider hover:bg-wbk-green hover:text-wbk-black transition-colors rounded-full cursor-pointer disabled:opacity-60"
@@ -2081,6 +2433,102 @@ export default function CheckoutPage() {
                   )}
                 </div>
 
+                {/* Gift Card Redemption Control right inside Checkout (Admin Preview / Live only) */}
+                {canViewGiftCards && !isDigitalOnlyCart && (
+                  <div className="pt-3 border-t border-wbk-lightgrey space-y-2 font-poppins">
+                    {giftCardCode ? (
+                      <div className="flex items-center justify-between gap-2 p-2.5 bg-[#FAF5EA] border border-wbk-gold/50 text-xs">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <IconGift
+                            size={16}
+                            className="text-wbk-gold shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <div className="font-semibold text-wbk-black font-mono truncate">
+                              {giftCardCode}
+                            </div>
+                            <div className="text-[11px] text-[#9A7428] font-medium">
+                              {giftCardDiscount > 0
+                                ? `-${formatPrice(giftCardDiscount)} credit`
+                                : "Active"}
+                              {appliedGiftCard &&
+                              Number(appliedGiftCard.remaining_balance) >
+                                giftCardDiscount
+                                ? ` • ${formatPrice(
+                                    Math.max(
+                                      0,
+                                      Math.round(
+                                        (Number(
+                                          appliedGiftCard.remaining_balance,
+                                        ) -
+                                          giftCardDiscount) *
+                                          100,
+                                      ) / 100,
+                                    ),
+                                  )} stays on card`
+                                : ""}
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={removeGiftCard}
+                          className="text-xs text-red-600 hover:underline shrink-0 cursor-pointer"
+                        >
+                          {t("cart.removeItem", "Remove")}
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="space-y-1.5">
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            value={checkoutGiftCardInput}
+                            onChange={(e) =>
+                              setCheckoutGiftCardInput(e.target.value)
+                            }
+                            onKeyDown={async (e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                if (!checkoutGiftCardInput.trim()) return;
+                                const ok = await applyGiftCard(
+                                  checkoutGiftCardInput,
+                                );
+                                if (ok) setCheckoutGiftCardInput("");
+                              }
+                            }}
+                            placeholder="Gift Card Code (WBK-...)"
+                            className="flex-1 px-3 py-2 text-xs border border-wbk-lightgrey bg-white focus:outline-none focus:border-wbk-black uppercase font-mono"
+                          />
+                          <button
+                            type="button"
+                            disabled={giftCardLoading}
+                            onClick={async () => {
+                              if (!checkoutGiftCardInput.trim()) return;
+                              const ok = await applyGiftCard(
+                                checkoutGiftCardInput,
+                              );
+                              if (ok) setCheckoutGiftCardInput("");
+                            }}
+                            className="px-4 py-2 bg-wbk-black text-white text-xs font-semibold uppercase tracking-wider hover:bg-wbk-green hover:text-wbk-black transition-colors rounded-full cursor-pointer disabled:opacity-60"
+                          >
+                            {giftCardLoading ? "..." : t("cart.apply", "Apply")}
+                          </button>
+                        </div>
+                        <p className="text-[10px] text-wbk-brown/80">
+                          Stacks with coupons &amp; promotions • Partial balance
+                          preserved
+                        </p>
+                        {giftCardError && (
+                          <p className="text-[11px] text-red-600">
+                            {giftCardError}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {/* Breakdown */}
                 <div className="space-y-2.5 pt-4 border-t border-wbk-lightgrey text-xs text-wbk-brown font-poppins">
                   <div className="flex items-center justify-between">
@@ -2094,9 +2542,19 @@ export default function CheckoutPage() {
                     <div className="flex items-center justify-between text-wbk-green font-medium">
                       <span>
                         {t("checkout.discount", "Discount")} (
-                        {activePromoDetails?.label || activePromoDetails?.code || "-5%"})
+                        {activePromoDetails?.label ||
+                          activePromoDetails?.code ||
+                          "-5%"}
+                        )
                       </span>
                       <span>-{formatPrice(discount)}</span>
+                    </div>
+                  )}
+
+                  {giftCardDiscount > 0 && (
+                    <div className="flex items-center justify-between text-[#9A7428] font-semibold">
+                      <span>Gift Card ({giftCardCode})</span>
+                      <span>-{formatPrice(giftCardDiscount)}</span>
                     </div>
                   )}
 

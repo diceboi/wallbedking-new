@@ -2,13 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import Script from "next/script";
 import { useLocale } from "@/context/LocaleContext";
 import {
   META_PIXEL_ID,
   getGtmContainerId,
   trackPageView,
   updateConsent,
+  captureMetaClickIds,
 } from "@/lib/analytics";
 
 export function AnalyticsScripts() {
@@ -17,20 +17,67 @@ export function AnalyticsScripts() {
   const hasTrackedInitialRef = useRef(false);
   const gtmId = getGtmContainerId(locale);
 
-  // Ensure the active market's GTM container is always loaded (including after SPA locale transitions)
+  // Ensure the active market's GTM container & Meta Pixel are loaded (including after SPA locale transitions)
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (/^\/admin(\/|$)/i.test(pathname || "")) return;
+
+    captureMetaClickIds();
 
     window.__wbkGtmLoaded = window.__wbkGtmLoaded || {};
     if (!window.__wbkGtmLoaded[gtmId]) {
       window.__wbkGtmLoaded[gtmId] = true;
       window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+      window.dataLayer.push({
+        "gtm.start": new Date().getTime(),
+        event: "gtm.js",
+      });
       const scriptEl = document.createElement("script");
       scriptEl.async = true;
       scriptEl.src = `https://www.googletagmanager.com/gtm.js?id=${gtmId}`;
       (document.head || document.body).appendChild(scriptEl);
+    }
+
+    // Fallback: if Meta Pixel wasn't bootstrapped (e.g. navigated from /admin to storefront)
+    if (!window.__wbkMetaPixelLoaded && typeof window.fbq !== "function") {
+      window.__wbkMetaPixelLoaded = true;
+      (function (f, b, e, v, n, t, s) {
+        if (f.fbq) return;
+        n = f.fbq = function () {
+          n.callMethod
+            ? n.callMethod.apply(n, arguments)
+            : n.queue.push(arguments);
+        };
+        if (!f._fbq) f._fbq = n;
+        n.push = n;
+        n.loaded = true;
+        n.version = "2.0";
+        n.queue = [];
+        t = b.createElement(e);
+        t.async = true;
+        t.src = v;
+        s = b.getElementsByTagName(e)[0];
+        (s && s.parentNode ? s.parentNode : b.head).insertBefore(t, s || null);
+      })(
+        window,
+        document,
+        "script",
+        "https://connect.facebook.net/en_US/fbevents.js",
+      );
+
+      let isMarketing = locale === "us";
+      try {
+        const raw = localStorage.getItem("wbk_cookie_consent_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          isMarketing = parsed.marketing === true;
+        }
+      } catch {
+        // ignore
+      }
+      window.fbq("consent", isMarketing ? "grant" : "revoke");
+      window.fbq("init", META_PIXEL_ID);
+      window.fbq("track", "PageView");
     }
 
     // If navigating client-side onto /us without an explicit stored opt-out, grant US default consent
@@ -46,46 +93,20 @@ export function AnalyticsScripts() {
     }
   }, [gtmId, locale, pathname]);
 
-  // Track client-side SPA route changes (initial PageView is fired by the inline Pixel script & GTM)
+  // Track client-side SPA route changes (initial PageView is fired by layout.jsx beforeInteractive Pixel script & GTM)
   useEffect(() => {
     if (!hasTrackedInitialRef.current) {
       hasTrackedInitialRef.current = true;
       return;
     }
-    if (pathname) {
+    if (pathname && !/^\/admin(\/|$)/i.test(pathname)) {
       trackPageView(pathname);
     }
   }, [pathname]);
 
   return (
     <>
-      {/* 1. Meta (Facebook) Pixel */}
-      <Script id="wbk-meta-pixel" strategy="afterInteractive">
-        {`
-          !function(f,b,e,v,n,t,s)
-          {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-          n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-          if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-          n.queue=[];t=b.createElement(e);t.async=!0;
-          t.src=v;s=b.getElementsByTagName(e)[0];
-          s.parentNode.insertBefore(t,s)}(window, document,'script',
-          'https://connect.facebook.net/en_US/fbevents.js');
-
-          var isUsPath = /^\\/us(\\/|$)/i.test((window.location && window.location.pathname) || '');
-          var storedConsent = null;
-          try {
-            var raw = localStorage.getItem('wbk_cookie_consent_v1');
-            if (raw) storedConsent = JSON.parse(raw);
-          } catch(e) {}
-          var isMarketing = storedConsent ? storedConsent.marketing === true : isUsPath;
-
-          fbq('consent', isMarketing ? 'grant' : 'revoke');
-          fbq('init', '${META_PIXEL_ID}');
-          fbq('track', 'PageView');
-        `}
-      </Script>
-
-      {/* 2. Noscript Fallbacks */}
+      {/* Noscript Fallbacks */}
       <noscript>
         <iframe
           src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}

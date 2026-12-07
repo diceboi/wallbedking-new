@@ -3547,3 +3547,385 @@ export async function sendOrderRefundedEmail(order, locale = null, isUpdate = fa
     return { success: false, error: error.message };
   }
 }
+
+// ==========================================
+// DIGITAL GIFT CARD DELIVERY EMAIL (7 LOCALES)
+// ==========================================
+export const GIFT_CARD_EMAIL_I18N = {
+  en: {
+    subject: (amountStr, sender) =>
+      sender
+        ? `${sender} sent you a ${amountStr} Wall Bed King Gift Card`
+        : `Your ${amountStr} Wall Bed King Digital Gift Card`,
+    badge: "Digital Gift Card",
+    heading: "You've received a Wall Bed King Gift Card",
+    greeting: (name) => (name ? `Dear ${name},` : "Hello,"),
+    fromLabel: "From",
+    valueLabel: "Gift Card Value",
+    codeLabel: "Your Redemption Code",
+    neverExpires: "No expiration date • Valid on all products & sales",
+    partialNote: "Any unused balance remains on your code for future orders.",
+    ctaLabel: "Redeem & Start Shopping",
+    howToTitle: "How to redeem your gift card",
+    howToSteps: [
+      "Click the button above or visit wallbedking.co.uk and add your favourite items to the cart.",
+      "Enter your gift card code in the Gift Card box at cart or checkout.",
+      "Can be combined with promo codes, seasonal sales, and offers. Remaining balance never expires.",
+    ],
+    footerHelp: "Questions? Contact our team at",
+    currencyLockNote: "Valid for UK store orders in GBP (£).",
+  },
+  us: {
+    subject: (amountStr, sender) =>
+      sender
+        ? `${sender} sent you a ${amountStr} Wall Bed King Gift Card`
+        : `Your ${amountStr} Wall Bed King Digital Gift Card`,
+    badge: "Digital Gift Card",
+    heading: "You've received a Wall Bed King Gift Card",
+    greeting: (name) => (name ? `Hi ${name},` : "Hello,"),
+    fromLabel: "From",
+    valueLabel: "Gift Card Value",
+    codeLabel: "Your Redemption Code",
+    neverExpires: "Never expires • Stackable with coupons & sales",
+    partialNote: "Any unused balance stays on your gift card code for future orders.",
+    ctaLabel: "Redeem & Start Shopping",
+    howToTitle: "How to redeem your gift card",
+    howToSteps: [
+      "Click the button above or visit wallbedking.com/us and add items to your cart.",
+      "Enter your gift card code in the Gift Card field at cart or checkout.",
+      "Can be combined with promo codes and active sales. Remaining balance never expires.",
+    ],
+    footerHelp: "Need help? Contact us at",
+    currencyLockNote: "Valid for US store orders in USD ($).",
+  },
+  de: {
+    subject: (amountStr, sender) =>
+      sender
+        ? `${sender} hat Ihnen einen Wall Bed King Geschenkgutschein über ${amountStr} gesendet`
+        : `Ihr Wall Bed King Digitaler Geschenkgutschein über ${amountStr}`,
+    badge: "Digitaler Geschenkgutschein",
+    heading: "Sie haben einen Wall Bed King Geschenkgutschein erhalten",
+    greeting: (name) => (name ? `Hallo ${name},` : "Hallo,"),
+    fromLabel: "Von",
+    valueLabel: "Gutscheinwert",
+    codeLabel: "Ihr Einlösecode",
+    neverExpires: "Kein Ablaufdatum • Kombinierbar mit Aktionen & Gutscheinen",
+    partialNote: "Ein eventuelles Restguthaben bleibt für zukünftige Bestellungen erhalten.",
+    ctaLabel: "Jetzt einlösen & einkaufen",
+    howToTitle: "So lösen Sie Ihren Geschenkgutschein ein",
+    howToSteps: [
+      "Klicken Sie oben auf den Button oder besuchen Sie wallbedking.com/de und legen Sie Ihre Wunschprodukte in den Warenkorb.",
+      "Geben Sie Ihren Geschenkgutschein-Code im Warenkorb oder an der Kasse ein.",
+      "Kombinierbar mit Rabattcodes und Angeboten. Restguthaben verfällt nie.",
+    ],
+    footerHelp: "Fragen? Kontaktieren Sie uns unter",
+    currencyLockNote: "Gültig für EU-Shop-Bestellungen in EUR (€).",
+  },
+  fr: {
+    subject: (amountStr, sender) =>
+      sender
+        ? `${sender} vous a envoyé une Carte Cadeau Wall Bed King de ${amountStr}`
+        : `Votre Carte Cadeau Digitale Wall Bed King de ${amountStr}`,
+    badge: "Carte Cadeau Digitale",
+    heading: "Vous avez reçu une Carte Cadeau Wall Bed King",
+    greeting: (name) => (name ? `Bonjour ${name},` : "Bonjour,"),
+    fromLabel: "De la part de",
+    valueLabel: "Valeur de la carte",
+    codeLabel: "Votre code cadeau",
+    neverExpires: "Sans date d'expiration • Cumulable avec les promotions",
+    partialNote: "Tout solde inutilisé reste disponible sur votre code pour vos prochaines commandes.",
+    ctaLabel: "Utiliser ma carte cadeau",
+    howToTitle: "Comment utiliser votre carte cadeau",
+    howToSteps: [
+      "Cliquez sur le bouton ci-dessus ou rendez-vous sur wallbedking.com/fr et ajoutez vos articles au panier.",
+      "Saisissez votre code dans le champ Carte Cadeau au panier ou lors du paiement.",
+      "Cumulable avec les codes promo et offres en cours. Le solde restant n'expire jamais.",
+    ],
+    footerHelp: "Une question ? Écrivez-nous à",
+    currencyLockNote: "Valable sur la boutique UE en EUR (€).",
+  },
+  es: {
+    subject: (amountStr, sender) =>
+      sender
+        ? `${sender} te ha enviado una Tarjeta Regalo Wall Bed King de ${amountStr}`
+        : `Tu Tarjeta Regalo Digital Wall Bed King de ${amountStr}`,
+    badge: "Tarjeta Regalo Digital",
+    heading: "Has recibido una Tarjeta Regalo de Wall Bed King",
+    greeting: (name) => (name ? `Hola ${name},` : "Hola,"),
+    fromLabel: "De",
+    valueLabel: "Valor de la tarjeta",
+    codeLabel: "Tu código de canje",
+    neverExpires: "Sin fecha de caducidad • Acumulable con ofertas y cupones",
+    partialNote: "El saldo no utilizado permanece disponible en tu código para futuros pedidos.",
+    ctaLabel: "Canjear y comprar ahora",
+    howToTitle: "Cómo canjear tu tarjeta regalo",
+    howToSteps: [
+      "Haz clic en el botón de arriba o visita wallbedking.com/es y añade tus productos al carrito.",
+      "Introduce tu código en el campo Tarjeta Regalo en el carrito o al finalizar la compra.",
+      "Compatible con cupones de descuento y promociones. El saldo restante nunca caduca.",
+    ],
+    footerHelp: "¿Necesitas ayuda? Escríbenos a",
+    currencyLockNote: "Válida para pedidos en la tienda UE en EUR (€).",
+  },
+  it: {
+    subject: (amountStr, sender) =>
+      sender
+        ? `${sender} ti ha inviato una Gift Card Wall Bed King da ${amountStr}`
+        : `La tua Gift Card Digitale Wall Bed King da ${amountStr}`,
+    badge: "Gift Card Digitale",
+    heading: "Hai ricevuto una Gift Card Wall Bed King",
+    greeting: (name) => (name ? `Ciao ${name},` : "Ciao,"),
+    fromLabel: "Da",
+    valueLabel: "Valore Gift Card",
+    codeLabel: "Il tuo codice",
+    neverExpires: "Senza scadenza • Cumulabile con offerte e coupon",
+    partialNote: "L'eventuale saldo residuo rimane disponibile sul codice per ordini futuri.",
+    ctaLabel: "Usa la Gift Card ora",
+    howToTitle: "Come utilizzare la tua Gift Card",
+    howToSteps: [
+      "Clicca il pulsante qui sopra o visita wallbedking.com/it e aggiungi i prodotti al carrello.",
+      "Inserisci il codice nel campo Gift Card nel carrello o al checkout.",
+      "Cumulabile con codici sconto e promozioni attive. Il saldo residuo non scade mai.",
+    ],
+    footerHelp: "Domande? Scrivici a",
+    currencyLockNote: "Valida per ordini sullo store UE in EUR (€).",
+  },
+  por: {
+    subject: (amountStr, sender) =>
+      sender
+        ? `${sender} enviou-lhe um Cartão Presente Wall Bed King de ${amountStr}`
+        : `O seu Cartão Presente Digital Wall Bed King de ${amountStr}`,
+    badge: "Cartão Presente Digital",
+    heading: "Recebeu um Cartão Presente Wall Bed King",
+    greeting: (name) => (name ? `Olá ${name},` : "Olá,"),
+    fromLabel: "De",
+    valueLabel: "Valor do Cartão",
+    codeLabel: "O seu código",
+    neverExpires: "Sem validade • Acumulável com cupões e promoções",
+    partialNote: "Qualquer saldo não utilizado permanece no código para encomendas futuras.",
+    ctaLabel: "Resgatar e Comprar Agora",
+    howToTitle: "Como utilizar o seu cartão presente",
+    howToSteps: [
+      "Clique no botão acima ou visite wallbedking.com/por e adicione os artigos ao carrinho.",
+      "Introduza o código no campo Cartão Presente no carrinho ou no checkout.",
+      "Pode ser combinado com cupões e campanhas ativas. O saldo restante nunca expira.",
+    ],
+    footerHelp: "Precisa de ajuda? Contacte-nos em",
+    currencyLockNote: "Válido para encomendas na loja UE em EUR (€).",
+  },
+};
+
+function escapeGiftHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export function getGiftCardEmailHtml(card, locale = "en") {
+  const normLocale = String(locale || card?.locale || "en").toLowerCase();
+  const i18n = GIFT_CARD_EMAIL_I18N[normLocale] || GIFT_CARD_EMAIL_I18N.en;
+  const currency = String(card?.currency || "GBP").toUpperCase();
+  const symbol = currency === "USD" ? "$" : currency === "EUR" ? "€" : "£";
+  const amountNum = Number(card?.initial_balance ?? card?.remaining_balance ?? 0);
+  const amountStr = `${symbol}${Number.isInteger(amountNum) ? amountNum.toLocaleString("en-GB") : amountNum.toFixed(2)}`;
+
+  const baseUrl =
+    currency === "GBP"
+      ? "https://www.wallbedking.co.uk"
+      : "https://www.wallbedking.com";
+  const targetLocale =
+    currency === "GBP" ? "en" : currency === "USD" ? "us" : normLocale === "en" || normLocale === "us" ? "de" : normLocale;
+  const redeemUrl = `${baseUrl}/${targetLocale}/products?giftcard=${encodeURIComponent(card?.code || "")}`;
+  const logoUrl = `${baseUrl}/logos/WBK-Logo-New-Gold-Black.webp`;
+
+  const recipientName = escapeGiftHtml(card?.recipient_name || "");
+  const senderName = escapeGiftHtml(card?.sender_name || "");
+  const personalMessage = escapeGiftHtml(card?.message || "").replace(/\n/g, "<br/>");
+  const codeEscaped = escapeGiftHtml(card?.code || "");
+
+  return `<!DOCTYPE html>
+<html lang="${targetLocale}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeGiftHtml(i18n.heading)}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F6F5F2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111111;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F6F5F2;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background-color:#FFFFFF;border:1px solid #EAE6DF;">
+          <!-- Header -->
+          <tr>
+            <td align="center" style="padding:32px 32px 20px 32px;border-bottom:1px solid #F0ECE4;">
+              <img src="${logoUrl}" alt="Wall Bed King" style="height:44px;width:auto;display:block;margin:0 auto 14px auto;" />
+              <div style="display:inline-block;padding:4px 14px;background-color:#111111;color:#C5A059;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;">
+                ${i18n.badge}
+              </div>
+              <h1 style="margin:18px 0 6px 0;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:400;line-height:1.25;color:#111111;">
+                ${i18n.heading}
+              </h1>
+              <p style="margin:0;font-size:14px;color:#666666;">
+                ${i18n.greeting(recipientName)}
+              </p>
+            </td>
+          </tr>
+
+          <!-- Luxury Black & Gold Card Visual -->
+          <tr>
+            <td style="padding:28px 32px 16px 32px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:linear-gradient(135deg,#111111 0%,#23201B 60%,#111111 100%);background-color:#111111;border:1px solid #C5A059;color:#FFFFFF;">
+                <tr>
+                  <td style="padding:28px 28px 24px 28px;">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                      <tr>
+                        <td style="font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#C5A059;font-weight:700;">
+                          WALL BED KING
+                        </td>
+                        <td align="right" style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#C5A059;">
+                          ${currency}
+                        </td>
+                      </tr>
+                    </table>
+
+                    <div style="margin:26px 0 8px 0;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#B9B2A6;">
+                      ${i18n.valueLabel}
+                    </div>
+                    <div style="font-family:Georgia,'Times New Roman',serif;font-size:44px;line-height:1.1;color:#FFFFFF;font-weight:400;margin-bottom:24px;">
+                      ${amountStr}
+                    </div>
+
+                    <div style="background-color:#1D1B18;border:1px dashed #C5A059;padding:14px 16px;text-align:center;">
+                      <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#C5A059;margin-bottom:6px;">
+                        ${i18n.codeLabel}
+                      </div>
+                      <div style="font-family:'Courier New',Courier,monospace;font-size:20px;font-weight:700;letter-spacing:2.5px;color:#FFFFFF;">
+                        ${codeEscaped}
+                      </div>
+                    </div>
+
+                    <div style="margin-top:16px;font-size:11px;color:#B9B2A6;text-align:center;">
+                      ${i18n.neverExpires}
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          ${
+            personalMessage || senderName
+              ? `
+          <!-- Personal Message -->
+          <tr>
+            <td style="padding:8px 32px 16px 32px;">
+              <div style="background-color:#FAF9F6;border-left:3px solid #C5A059;padding:16px 20px;">
+                ${
+                  personalMessage
+                    ? `<p style="margin:0 0 10px 0;font-size:14px;line-height:1.6;color:#222222;font-style:italic;">"${personalMessage}"</p>`
+                    : ""
+                }
+                ${
+                  senderName
+                    ? `<div style="font-size:12px;font-weight:700;color:#111111;letter-spacing:0.5px;">— ${i18n.fromLabel}: ${senderName}</div>`
+                    : ""
+                }
+              </div>
+            </td>
+          </tr>`
+              : ""
+          }
+
+          <!-- Primary CTA -->
+          <tr>
+            <td align="center" style="padding:14px 32px 24px 32px;">
+              <a href="${redeemUrl}" style="display:inline-block;background-color:#111111;color:#FFFFFF;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;padding:15px 34px;border-radius:999px;">
+                ${i18n.ctaLabel}
+              </a>
+              <p style="margin:12px 0 0 0;font-size:12px;color:#666666;">
+                ${i18n.partialNote}
+              </p>
+            </td>
+          </tr>
+
+          <!-- How to redeem -->
+          <tr>
+            <td style="padding:20px 32px 28px 32px;background-color:#FAF9F6;border-top:1px solid #F0ECE4;">
+              <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#111111;margin-bottom:10px;">
+                ${i18n.howToTitle}
+              </div>
+              <ol style="margin:0;padding-left:18px;font-size:13px;line-height:1.65;color:#444444;">
+                ${i18n.howToSteps.map((s) => `<li style="margin-bottom:4px;">${s}</li>`).join("")}
+              </ol>
+              <p style="margin:12px 0 0 0;font-size:11px;color:#777777;">
+                ${i18n.currencyLockNote}
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td align="center" style="padding:20px 32px;border-top:1px solid #EAE6DF;font-size:12px;color:#777777;">
+              ${i18n.footerHelp} <a href="mailto:${SUPPORT_EMAIL}" style="color:#111111;font-weight:600;text-decoration:none;">${SUPPORT_EMAIL}</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+export async function sendGiftCardDeliveryEmail(card, locale = "en") {
+  if (!card || !card.recipient_email) {
+    return { success: false, error: "Missing recipient email" };
+  }
+
+  const effectiveLocale = String(locale || card.locale || "en").toLowerCase();
+  const i18n = GIFT_CARD_EMAIL_I18N[effectiveLocale] || GIFT_CARD_EMAIL_I18N.en;
+  const currency = String(card.currency || "GBP").toUpperCase();
+  const symbol = currency === "USD" ? "$" : currency === "EUR" ? "€" : "£";
+  const amountNum = Number(card.initial_balance ?? card.remaining_balance ?? 0);
+  const amountStr = `${symbol}${Number.isInteger(amountNum) ? amountNum.toLocaleString("en-GB") : amountNum.toFixed(2)}`;
+
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    console.log(
+      `[Email Service: Mock] Digital Gift Card ${card.code} (${amountStr}) sent to ${card.recipient_email} (${effectiveLocale})`
+    );
+    return { success: true, mode: "mock" };
+  }
+
+  try {
+    const { Resend } = await import("resend");
+    const resend = new Resend(apiKey);
+    const htmlContent = getGiftCardEmailHtml(card, effectiveLocale);
+    const senderForSubject =
+      card.delivery_mode === "recipient" && card.sender_name ? card.sender_name : "";
+
+    const res = await resend.emails.send({
+      from: DEFAULT_FROM,
+      to: [card.recipient_email],
+      replyTo: SUPPORT_EMAIL,
+      subject: i18n.subject(amountStr, senderForSubject),
+      html: htmlContent,
+    });
+
+    if (res?.error) {
+      console.error("[Resend API Error - Gift Card]", res.error);
+      return {
+        success: false,
+        error: res.error.message || "Email delivery rejected by Resend.",
+      };
+    }
+
+    return { success: true, data: res?.data || res };
+  } catch (error) {
+    console.error("[Gift Card Email Error]", error);
+    return { success: false, error: error.message };
+  }
+}

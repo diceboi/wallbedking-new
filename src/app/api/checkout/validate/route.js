@@ -11,6 +11,7 @@ export async function POST(request) {
       items = [],
       deliveryOption = "delivery_option_economy",
       promoCode = "",
+      giftCardCode = "",
       currency = null,
       locale = "en",
       customerEmail = "",
@@ -19,7 +20,7 @@ export async function POST(request) {
     if (!items || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json(
         { success: false, error: "Cart is empty." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -33,7 +34,8 @@ export async function POST(request) {
       promoCode,
       targetCurrency,
       locale,
-      customerEmail
+      customerEmail,
+      giftCardCode,
     );
 
     return NextResponse.json({
@@ -44,8 +46,11 @@ export async function POST(request) {
   } catch (err) {
     console.error("[Validate Cart API] Error:", err);
     return NextResponse.json(
-      { success: false, error: err.message || "Failed to validate cart totals" },
-      { status: 500 }
+      {
+        success: false,
+        error: err.message || "Failed to validate cart totals",
+      },
+      { status: 500 },
     );
   }
 }

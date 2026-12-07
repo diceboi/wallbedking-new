@@ -2,7 +2,7 @@ import Stripe from "stripe";
 import { supabaseAdmin } from "@/lib/supabase";
 import { sendOrderConfirmationEmail } from "@/lib/email";
 import { getPaymentConfig } from "@/lib/payments";
-import { sendMetaCapiPurchase } from "@/lib/meta-capi";
+import { sendMetaCapiPurchaseForOrder } from "@/lib/meta-capi";
 import { generateOrderNumber } from "@/lib/orders";
 import catalogProducts from "@/data/products-catalog.json";
 
@@ -22,7 +22,10 @@ export function buildStripeSuccessUrl(baseUrl, { orderId, cartId } = {}) {
   return u
     .toString()
     .replace(/%7BCHECKOUT_SESSION_ID%7D/gi, "{CHECKOUT_SESSION_ID}")
-    .replace("__STRIPE_CHECKOUT_SESSION_PLACEHOLDER__", "{CHECKOUT_SESSION_ID}");
+    .replace(
+      "__STRIPE_CHECKOUT_SESSION_PLACEHOLDER__",
+      "{CHECKOUT_SESSION_ID}",
+    );
 }
 
 /**
@@ -78,7 +81,8 @@ export function normalizeStripeSession(s, matchedEntity = null) {
       ? s.payment_intent
       : s.payment_intent?.id || null;
 
-  const addr = s.customer_details?.address || s.shipping_details?.address || null;
+  const addr =
+    s.customer_details?.address || s.shipping_details?.address || null;
 
   return {
     session_id: s.id,
@@ -87,23 +91,31 @@ export function normalizeStripeSession(s, matchedEntity = null) {
     payment_status: s.payment_status || "unpaid",
     amount_total: typeof s.amount_total === "number" ? s.amount_total / 100 : 0,
     currency: s.currency ? s.currency.toUpperCase() : "GBP",
-    customer_email: (s.customer_details?.email || s.customer_email || "").trim().toLowerCase(),
+    customer_email: (s.customer_details?.email || s.customer_email || "")
+      .trim()
+      .toLowerCase(),
     customer_name: s.shipping_details?.name || s.customer_details?.name || "",
     customer_phone: s.customer_details?.phone || "",
     customer_address: addr
       ? {
-        line1: addr.line1 || "",
-        line2: addr.line2 || "",
-        city: addr.city || "",
-        postal_code: addr.postal_code || "",
-        country: addr.country || "",
-      }
+          line1: addr.line1 || "",
+          line2: addr.line2 || "",
+          city: addr.city || "",
+          postal_code: addr.postal_code || "",
+          country: addr.country || "",
+        }
       : null,
     cart_id: s.metadata?.cart_id || s.metadata?.cartId || "",
     order_id: s.metadata?.order_id || "",
     client_reference_id: s.client_reference_id || "",
     company_entity: s.metadata?.company_entity || matchedEntity || null,
     locale: s.metadata?.locale || null,
+    meta_tracking: {
+      fbp: s.metadata?.meta_fbp || "",
+      fbc: s.metadata?.meta_fbc || "",
+      client_ip: s.metadata?.meta_ip || "",
+      user_agent: s.metadata?.meta_ua || "",
+    },
   };
 }
 
@@ -119,9 +131,9 @@ export async function retrieveStripeCheckoutSession({
 } = {}) {
   const cleanSessionId =
     sessionId &&
-      typeof sessionId === "string" &&
-      !sessionId.includes("CHECKOUT_SESSION_ID") &&
-      sessionId.startsWith("cs_")
+    typeof sessionId === "string" &&
+    !sessionId.includes("CHECKOUT_SESSION_ID") &&
+    sessionId.startsWith("cs_")
       ? sessionId.trim()
       : "";
 
@@ -162,9 +174,12 @@ export async function retrieveStripeCheckoutSession({
         if (ord?.payment_id && String(ord.payment_id).startsWith("cs_")) {
           for (const { entity, stripe } of clients) {
             try {
-              const s = await stripe.checkout.sessions.retrieve(ord.payment_id, {
-                expand: ["line_items", "customer_details"],
-              });
+              const s = await stripe.checkout.sessions.retrieve(
+                ord.payment_id,
+                {
+                  expand: ["line_items", "customer_details"],
+                },
+              );
               if (s && s.id) {
                 return normalizeStripeSession(s, entity);
               }
@@ -185,7 +200,7 @@ export async function retrieveStripeCheckoutSession({
         const matches = (list?.data || []).filter(
           (s) =>
             s.client_reference_id === cleanOrderId ||
-            s.metadata?.order_id === cleanOrderId
+            s.metadata?.order_id === cleanOrderId,
         );
         if (matches.length > 0) {
           const paidMatch =
@@ -193,7 +208,10 @@ export async function retrieveStripeCheckoutSession({
           return normalizeStripeSession(paidMatch, entity);
         }
       } catch (err) {
-        console.warn(`[Stripe Lookup] Session list check notice (${entity}):`, err.message);
+        console.warn(
+          `[Stripe Lookup] Session list check notice (${entity}):`,
+          err.message,
+        );
       }
     }
   }
@@ -210,7 +228,9 @@ export async function retrieveStripeCheckoutSession({
 
     for (const ep of endpoints) {
       try {
-        const res = await fetch(`${ep}?session_id=${encodeURIComponent(cleanSessionId)}`);
+        const res = await fetch(
+          `${ep}?session_id=${encodeURIComponent(cleanSessionId)}`,
+        );
         if (res.ok) {
           const data = await res.json();
           if (data && !data.error) {
@@ -220,7 +240,11 @@ export async function retrieveStripeCheckoutSession({
               status: "complete",
               payment_status: "paid",
               amount_total: Number(data.amount_total || 0),
-              currency: (data.currency || paymentConfig.currency || "GBP").toUpperCase(),
+              currency: (
+                data.currency ||
+                paymentConfig.currency ||
+                "GBP"
+              ).toUpperCase(),
               customer_email: (data.customer_email || "").trim().toLowerCase(),
               customer_name: data.customer_name || "",
               customer_phone: data.customer_phone || "",
@@ -263,7 +287,9 @@ function parseItemsFromCartId(cartId) {
           rawId: p.id,
           name: p.name,
           title: p.name,
-          variant: p.type ? `${p.type} ${p.orientation || ""}`.trim() : "Standard",
+          variant: p.type
+            ? `${p.type} ${p.orientation || ""}`.trim()
+            : "Standard",
           quantity: qty,
           price: Number(p.price_gbp || p.price_euro || 0),
           slug: p.slug,
@@ -277,7 +303,7 @@ function parseItemsFromCartId(cartId) {
     for (const p of catalogProducts) {
       if (p.slug && rawItemsPart.includes(p.slug)) {
         const regex = new RegExp(
-          `${p.slug.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&")}-(\\d+)`
+          `${p.slug.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&")}-(\\d+)`,
         );
         const match = rawItemsPart.match(regex);
         const qty = match ? parseInt(match[1], 10) : 1;
@@ -287,7 +313,9 @@ function parseItemsFromCartId(cartId) {
           rawId: p.id,
           name: p.name,
           title: p.name,
-          variant: p.type ? `${p.type} ${p.orientation || ""}`.trim() : "Standard",
+          variant: p.type
+            ? `${p.type} ${p.orientation || ""}`.trim()
+            : "Standard",
           quantity: qty,
           price: Number(p.price_gbp || p.price_euro || 0),
           slug: p.slug,
@@ -340,7 +368,10 @@ async function decrementOrderStockOnce(items) {
             .eq("id", p.id);
         }
       } catch (stockErr) {
-        console.warn("[Stripe Fulfillment] Stock decrement notice:", stockErr.message);
+        console.warn(
+          "[Stripe Fulfillment] Stock decrement notice:",
+          stockErr.message,
+        );
       }
     }
   }
@@ -358,6 +389,8 @@ export async function fulfillPaidStripeSession({
   fallbackLocale = "en",
   clientIp = "",
   userAgent = "",
+  fbp = "",
+  fbc = "",
   source = "stripe",
 }) {
   if (!sessionData) {
@@ -372,7 +405,8 @@ export async function fulfillPaidStripeSession({
 
   const paymentConfig = getPaymentConfig(effectiveLocale, sessionData.currency);
   const entityLabel = sessionData.company_entity || paymentConfig.entity;
-  const canonicalPaymentId = sessionData.payment_intent || sessionData.session_id;
+  const canonicalPaymentId =
+    sessionData.payment_intent || sessionData.session_id;
 
   // Resolve genuine WBK-XXXX order reference
   const candidateIds = [
@@ -418,7 +452,10 @@ export async function fulfillPaidStripeSession({
         }
       }
     } catch (lookupErr) {
-      console.warn("[Stripe Fulfillment] Order lookup notice:", lookupErr.message);
+      console.warn(
+        "[Stripe Fulfillment] Order lookup notice:",
+        lookupErr.message,
+      );
     }
   }
 
@@ -428,7 +465,12 @@ export async function fulfillPaidStripeSession({
 
   // Strictly verify that Stripe reports `payment_status === "paid"` before confirming!
   if (sessionData.payment_status !== "paid") {
-    if (supabaseAdmin && existingOrder && !existingOrder.payment_id && sessionData.session_id) {
+    if (
+      supabaseAdmin &&
+      existingOrder &&
+      !existingOrder.payment_id &&
+      sessionData.session_id
+    ) {
       try {
         await supabaseAdmin
           .from("orders")
@@ -488,18 +530,30 @@ export async function fulfillPaidStripeSession({
 
   // Preserve rich checkout shipping_address fields (`address1`, `postcode`, `locale`, etc.)
   const existingShipping =
-    existingOrder?.shipping_address && typeof existingOrder.shipping_address === "object"
+    existingOrder?.shipping_address &&
+    typeof existingOrder.shipping_address === "object"
       ? { ...existingOrder.shipping_address }
       : {};
 
   const stripeAddr = sessionData.customer_address || {};
   const mergedShippingAddress = {
     ...existingShipping,
-    line1: existingShipping.line1 || existingShipping.address1 || stripeAddr.line1 || "",
-    line2: existingShipping.line2 || existingShipping.address2 || stripeAddr.line2 || "",
+    line1:
+      existingShipping.line1 ||
+      existingShipping.address1 ||
+      stripeAddr.line1 ||
+      "",
+    line2:
+      existingShipping.line2 ||
+      existingShipping.address2 ||
+      stripeAddr.line2 ||
+      "",
     city: existingShipping.city || stripeAddr.city || "",
     postal_code:
-      existingShipping.postal_code || existingShipping.postcode || stripeAddr.postal_code || "",
+      existingShipping.postal_code ||
+      existingShipping.postcode ||
+      stripeAddr.postal_code ||
+      "",
     country: existingShipping.country || stripeAddr.country || "",
     locale: existingShipping.locale || effectiveLocale,
     company_entity: existingShipping.company_entity || entityLabel,
@@ -511,23 +565,26 @@ export async function fulfillPaidStripeSession({
   };
 
   const resolvedCustomerName =
-    existingOrder?.customer_name && existingOrder.customer_name !== "Valued Customer"
+    existingOrder?.customer_name &&
+    existingOrder.customer_name !== "Valued Customer"
       ? existingOrder.customer_name
-      : sessionData.customer_name || existingOrder?.customer_name || "Valued Customer";
+      : sessionData.customer_name ||
+        existingOrder?.customer_name ||
+        "Valued Customer";
 
-  const resolvedCustomerEmail =
-    (sessionData.customer_email && sessionData.customer_email !== "n/a"
+  const resolvedCustomerEmail = (
+    sessionData.customer_email && sessionData.customer_email !== "n/a"
       ? sessionData.customer_email
       : existingOrder?.customer_email || ""
-    )
-      .trim()
-      .toLowerCase();
+  )
+    .trim()
+    .toLowerCase();
 
   const resolvedCustomerPhone =
     existingOrder?.customer_phone || sessionData.customer_phone || "";
 
   const resolvedTotalAmount = Number(
-    sessionData.amount_total || existingOrder?.total_amount || 0
+    sessionData.amount_total || existingOrder?.total_amount || 0,
   );
 
   const effectiveCartId = fallbackCartId || sessionData.cart_id || "";
@@ -573,12 +630,15 @@ export async function fulfillPaidStripeSession({
           .select("*");
 
         if (updateErr) {
-          console.error("[Stripe Fulfillment] Order update error:", updateErr.message);
+          console.error(
+            "[Stripe Fulfillment] Order update error:",
+            updateErr.message,
+          );
         } else if (Array.isArray(updatedRows) && updatedRows.length > 0) {
           finalOrder = updatedRows[0];
           newlyPaid = true;
           console.log(
-            `[Stripe Fulfillment] Order ${finalOrder.id} marked PAID via ${source} (${canonicalPaymentId})`
+            `[Stripe Fulfillment] Order ${finalOrder.id} marked PAID via ${source} (${canonicalPaymentId})`,
           );
         } else {
           // Concurrent call won the race milliseconds earlier — fetch latest paid row
@@ -602,7 +662,9 @@ export async function fulfillPaidStripeSession({
           customer_email: resolvedCustomerEmail,
           customer_phone: resolvedCustomerPhone,
           shipping_address: mergedShippingAddress,
-          billing_address: stripeAddr.line1 ? stripeAddr : mergedShippingAddress,
+          billing_address: stripeAddr.line1
+            ? stripeAddr
+            : mergedShippingAddress,
           items: resolvedItems,
           currency: targetCurrency,
           total_amount: resolvedTotalAmount,
@@ -616,11 +678,15 @@ export async function fulfillPaidStripeSession({
           .insert([insertPayload])
           .select("*");
 
-        if (!insertErr && Array.isArray(insertedRows) && insertedRows.length > 0) {
+        if (
+          !insertErr &&
+          Array.isArray(insertedRows) &&
+          insertedRows.length > 0
+        ) {
           finalOrder = insertedRows[0];
           newlyPaid = true;
           console.log(
-            `[Stripe Fulfillment] Created & marked PAID Order ${finalOrder.id} via ${source}`
+            `[Stripe Fulfillment] Created & marked PAID Order ${finalOrder.id} via ${source}`,
           );
         } else {
           // Handle race condition if webhook + confirm inserted simultaneously
@@ -663,30 +729,35 @@ export async function fulfillPaidStripeSession({
     // 1. Decrement product stock
     await decrementOrderStockOnce(finalOrder.items);
 
-    // 2. Meta Conversions API (CAPI) server-side purchase event
+    // 1b. Redeem any applied Gift Card & issue any purchased Digital Gift Cards (idempotent)
     try {
-      const nameParts = (finalOrder.customer_name || "").trim().split(" ");
-      const firstName = nameParts[0] || "";
-      const lastName = nameParts.slice(1).join(" ") || "";
-      const sourceDomain =
-        entityLabel === "UK"
-          ? "https://www.wallbedking.co.uk"
-          : "https://www.wallbedking.com";
+      const { redeemGiftCardForPaidOrder, issueGiftCardsForPaidOrder } =
+        await import("@/lib/gift-cards-server");
+      await redeemGiftCardForPaidOrder(finalOrder);
+      await issueGiftCardsForPaidOrder({
+        ...finalOrder,
+        locale: effectiveLocale,
+      });
+    } catch (gcErr) {
+      console.error("[Stripe Fulfillment] Gift card processing error:", gcErr);
+    }
 
-      await sendMetaCapiPurchase({
-        orderId: finalOrder.id,
-        amount: finalOrder.total_amount,
-        currency: finalOrder.currency || targetCurrency,
-        email: finalOrder.customer_email || "",
-        phone: finalOrder.customer_phone || "",
-        firstName,
-        lastName,
-        clientIp,
-        userAgent,
-        sourceUrl: `${sourceDomain}/${effectiveLocale}/thanks`,
+    // 2. Meta Conversions API (CAPI) server-side purchase event (enriched with fbp, fbc, IP, UA, items & address)
+    try {
+      const sessionMeta = sessionData.meta_tracking || {};
+      await sendMetaCapiPurchaseForOrder(finalOrder, {
+        clientIp: clientIp || sessionMeta.client_ip || "",
+        userAgent: userAgent || sessionMeta.user_agent || "",
+        fbp: fbp || sessionMeta.fbp || "",
+        fbc: fbc || sessionMeta.fbc || "",
+        locale: effectiveLocale,
+        entity: entityLabel,
       });
     } catch (capiErr) {
-      console.warn("[Stripe Fulfillment] Meta CAPI notice:", capiErr?.message || capiErr);
+      console.warn(
+        "[Stripe Fulfillment] Meta CAPI notice:",
+        capiErr?.message || capiErr,
+      );
     }
 
     // 3. Send Customer Order Confirmation + Admin Order Alert (handled inside sendOrderConfirmationEmail)
@@ -695,14 +766,20 @@ export async function fulfillPaidStripeSession({
         const sendResult = await sendOrderConfirmationEmail(
           { ...finalOrder, payment_status: "paid" },
           effectiveLocale,
-          false
+          false,
         );
         emailSent = Boolean(sendResult?.success);
         if (!sendResult?.success) {
-          console.warn("[Stripe Fulfillment] Confirmation email warning:", sendResult?.error);
+          console.warn(
+            "[Stripe Fulfillment] Confirmation email warning:",
+            sendResult?.error,
+          );
         }
       } catch (emailErr) {
-        console.error("[Stripe Fulfillment] Confirmation email exception:", emailErr);
+        console.error(
+          "[Stripe Fulfillment] Confirmation email exception:",
+          emailErr,
+        );
       }
     }
   }
@@ -715,4 +792,3 @@ export async function fulfillPaidStripeSession({
     order: finalOrder,
   };
 }
-

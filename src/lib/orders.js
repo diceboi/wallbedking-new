@@ -159,6 +159,13 @@ export function resolveProductIdentifiers(item) {
   return { numericId, slug };
 }
 
+import {
+  GIFT_CARD_DENOMINATIONS,
+  GIFT_CARD_SLUG,
+  getCurrencySymbol,
+  isGiftCardItem,
+} from "@/lib/gift-cards";
+
 /**
  * Recalculate and validate prices against database or catalog strictly matching the requested currency
  */
@@ -169,6 +176,7 @@ export async function validateOrderTotals(
   targetCurrency = "GBP",
   targetLocale = "en",
   customerEmail = "",
+  giftCardCode = "",
 ) {
   let subtotal = 0;
   const validatedItems = [];
@@ -198,6 +206,57 @@ export async function validateOrderTotals(
 
   for (const item of items) {
     const qty = Math.max(1, parseInt(item.quantity || 1, 10));
+
+    // 0. Digital Gift Card item — strictly locked to allowed denominations & currency, never discounted
+    if (isGiftCardItem(item)) {
+      const opts =
+        item.options && typeof item.options === "object"
+          ? { ...item.options }
+          : {};
+      const requestedDenom = Number(opts.denomination ?? item.price ?? 0);
+      const validDenom = GIFT_CARD_DENOMINATIONS.includes(requestedDenom)
+        ? requestedDenom
+        : GIFT_CARD_DENOMINATIONS[0];
+      const symbol = getCurrencySymbol(curr);
+      const itemTotal = validDenom * qty;
+      subtotal += itemTotal;
+
+      validatedItems.push({
+        id: item.id || `wbk-gc-${curr.toLowerCase()}-${validDenom}`,
+        rawId: `gift-card-${curr}-${validDenom}`,
+        sku: `WBK-GC-${curr}-${validDenom}`,
+        slug: GIFT_CARD_SLUG,
+        parent_category: "gift-cards",
+        category: "gift-cards",
+        hasActiveSale: false,
+        is_gift_card: true,
+        title: `Wall Bed King Digital Gift Card — ${symbol}${validDenom}`,
+        image: item.image || "/logos/WBK-Logo-New-Gold-Black.webp",
+        price: validDenom,
+        quantity: qty,
+        options: {
+          ...opts,
+          is_gift_card: true,
+          denomination: validDenom,
+          currency: curr,
+          locale: String(opts.locale || targetLocale || "en").toLowerCase(),
+          delivery_mode: opts.delivery_mode === "self" ? "self" : "recipient",
+          recipient_name: String(opts.recipient_name || "").trim(),
+          recipient_email: String(opts.recipient_email || "")
+            .trim()
+            .toLowerCase(),
+          sender_name: String(opts.sender_name || "").trim(),
+          message: String(opts.message || "")
+            .trim()
+            .slice(0, 400),
+        },
+        itemTotal,
+        isOutOfStock: false,
+        stock: 999,
+      });
+      continue;
+    }
+
     const { numericId, slug } = resolveProductIdentifiers(item);
     let dbProd = null;
 
@@ -357,7 +416,11 @@ export async function validateOrderTotals(
       // Integrated Morphy cabinet surcharge if included (only UK `en` & >= 90cm, doubles active bed price)
       const isCabinetIncluded =
         Boolean(item.options?.cabinetIncluded) &&
-        isCabinetEligibleSize(prodSource || item, item.options?.size, targetLocale);
+        isCabinetEligibleSize(
+          prodSource || item,
+          item.options?.size,
+          targetLocale,
+        );
       let cabinetSurcharge = 0;
       if (isCabinetIncluded) {
         cabinetSurcharge = calculateCabinetPrice(
@@ -520,7 +583,8 @@ export async function validateOrderTotals(
       rawId: numericId || item.rawId || item.id,
       sku: resolvedSku,
       slug: slug || item.slug || "",
-      parent_category: prodSource?.parent_category || item.parent_category || "",
+      parent_category:
+        prodSource?.parent_category || item.parent_category || "",
       category: prodSource?.category || item.category || "",
       hasActiveSale: itemHasActiveSale,
       title: item.title || prodSource?.name || "Wall Bed King Item",
@@ -534,79 +598,131 @@ export async function validateOrderTotals(
     });
   }
 
-  // Calculate delivery (merge with market-specific checkout settings if configured)
-  const baseDelivery =
-    DELIVERY_OPTIONS[deliveryOptionId] ||
-    DELIVERY_OPTIONS.delivery_option_economy;
-  let selectedDelivery = { ...baseDelivery };
-  try {
-    const { getCheckoutSettingsForLocale } =
-      await import("@/lib/checkout-settings");
-    const { config: localeCheckoutConfig } =
-      await getCheckoutSettingsForLocale(targetLocale);
-    const configuredOpt = localeCheckoutConfig?.shipping?.[selectedDelivery.id];
-    if (configuredOpt) {
-      selectedDelivery = {
-        ...selectedDelivery,
-        label: configuredOpt.label || selectedDelivery.label,
-        message: configuredOpt.message || selectedDelivery.message,
-        cost:
-          configuredOpt.cost !== undefined
-            ? Number(configuredOpt.cost) || 0
-            : selectedDelivery.cost,
-        discountPercent:
-          configuredOpt.discountPercent !== undefined
-            ? Number(configuredOpt.discountPercent) || 0
-            : selectedDelivery.discountPercent,
-      };
+  const nonGiftItems = validatedItems.filter((it) => !isGiftCardItem(it));
+  const giftCardPurchaseItems = validatedItems.filter((it) =>
+    isGiftCardItem(it),
+  );
+  const hasGiftCardItems = giftCardPurchaseItems.length > 0;
+  const isDigitalOnlyCart =
+    validatedItems.length > 0 && nonGiftItems.length === 0;
+  const physicalSubtotal =
+    Math.round(
+      nonGiftItems.reduce((sum, it) => sum + (Number(it.itemTotal) || 0), 0) *
+        100,
+    ) / 100;
+  const giftCardPurchaseSubtotal =
+    Math.round(
+      giftCardPurchaseItems.reduce(
+        (sum, it) => sum + (Number(it.itemTotal) || 0),
+        0,
+      ) * 100,
+    ) / 100;
+
+  // Calculate delivery (digital-only gift card carts always have free instant email delivery)
+  let selectedDelivery;
+  if (isDigitalOnlyCart) {
+    selectedDelivery = {
+      id: "digital_email",
+      label: "Instant Digital Delivery (Email)",
+      cost: 0,
+      discountPercent: 0,
+      message: "Delivered via email immediately after payment confirmation",
+    };
+  } else {
+    const baseDelivery =
+      DELIVERY_OPTIONS[deliveryOptionId] ||
+      DELIVERY_OPTIONS.delivery_option_economy;
+    selectedDelivery = { ...baseDelivery };
+    try {
+      const { getCheckoutSettingsForLocale } =
+        await import("@/lib/checkout-settings");
+      const { config: localeCheckoutConfig } =
+        await getCheckoutSettingsForLocale(targetLocale);
+      const configuredOpt =
+        localeCheckoutConfig?.shipping?.[selectedDelivery.id];
+      if (configuredOpt) {
+        selectedDelivery = {
+          ...selectedDelivery,
+          label: configuredOpt.label || selectedDelivery.label,
+          message: configuredOpt.message || selectedDelivery.message,
+          cost:
+            configuredOpt.cost !== undefined
+              ? Number(configuredOpt.cost) || 0
+              : selectedDelivery.cost,
+          discountPercent:
+            configuredOpt.discountPercent !== undefined
+              ? Number(configuredOpt.discountPercent) || 0
+              : selectedDelivery.discountPercent,
+        };
+      }
+    } catch (e) {
+      // Fallback to baseDelivery
     }
-  } catch (e) {
-    // Fallback to baseDelivery
   }
 
-  const shippingAmount = Number(selectedDelivery.cost) || 0;
+  const shippingAmount = isDigitalOnlyCart
+    ? 0
+    : Number(selectedDelivery.cost) || 0;
 
-  // Calculate discount (dynamic server-side coupon + optional delivery discount with per-coupon stacking control)
+  // Calculate discount (coupons & slow-delivery discount apply ONLY to physical products, never to gift card purchases)
   let couponDiscountAmount = 0;
   let deliveryDiscountAmount = 0;
-  let couponResult = { valid: false, coupon: null, discountAmount: 0, error: null, publicInfo: null };
+  let couponResult = {
+    valid: false,
+    coupon: null,
+    discountAmount: 0,
+    error: null,
+    publicInfo: null,
+  };
   const normalizedPromo = (promoCode || "").toUpperCase().trim();
 
-  if (normalizedPromo) {
+  if (normalizedPromo && nonGiftItems.length > 0 && physicalSubtotal > 0) {
     try {
       const { evaluateCouponServer } = await import("@/lib/coupons-server");
       couponResult = await evaluateCouponServer({
         rawCode: normalizedPromo,
-        items: validatedItems,
-        subtotal,
+        items: nonGiftItems,
+        subtotal: physicalSubtotal,
         currency: curr,
         locale: targetLocale,
         customerEmail,
       });
       if (couponResult.valid) {
-        couponDiscountAmount = Number(couponResult.discountAmount) || 0;
+        couponDiscountAmount = Math.min(
+          physicalSubtotal,
+          Number(couponResult.discountAmount) || 0,
+        );
       }
     } catch (cpnErr) {
-      console.warn("[validateOrderTotals] Coupon evaluation notice:", cpnErr?.message);
+      console.warn(
+        "[validateOrderTotals] Coupon evaluation notice:",
+        cpnErr?.message,
+      );
     }
   }
 
-  const deliveryDiscountPct =
-    Number(
-      selectedDelivery.discountPercent ??
-        (selectedDelivery.id === "delivery_option_discount" ? 5 : 0),
-    ) || 0;
+  const deliveryDiscountPct = isDigitalOnlyCart
+    ? 0
+    : Number(
+        selectedDelivery.discountPercent ??
+          (selectedDelivery.id === "delivery_option_discount" ? 5 : 0),
+      ) || 0;
 
   const canStackDeliveryDiscount =
-    !couponResult.valid || Boolean(couponResult.coupon?.allow_stack_with_delivery_discount);
+    !couponResult.valid ||
+    Boolean(couponResult.coupon?.allow_stack_with_delivery_discount);
 
-  if (deliveryDiscountPct > 0 && subtotal > 0 && canStackDeliveryDiscount) {
+  if (
+    deliveryDiscountPct > 0 &&
+    physicalSubtotal > 0 &&
+    canStackDeliveryDiscount
+  ) {
     deliveryDiscountAmount =
-      Math.round(subtotal * (deliveryDiscountPct / 100) * 100) / 100;
+      Math.round(physicalSubtotal * (deliveryDiscountPct / 100) * 100) / 100;
   }
 
   const discountAmount = Math.min(
-    subtotal,
+    physicalSubtotal,
     Math.round((couponDiscountAmount + deliveryDiscountAmount) * 100) / 100,
   );
 
@@ -616,9 +732,52 @@ export async function validateOrderTotals(
       ? `DELIVERY-${deliveryDiscountPct}%`
       : null;
 
-  const totalAmount = Math.max(
+  // Gift card stored-value redemption (stackable with coupons, sales, and promos; cannot buy another gift card)
+  let giftCardDiscountAmount = 0;
+  let appliedGiftCardCode = null;
+  let giftCardResult = {
+    valid: false,
+    error: null,
+    appliedAmount: 0,
+    remainingAfterOrder: 0,
+    publicInfo: null,
+  };
+  const trimmedGiftCode = String(giftCardCode || "").trim();
+  if (trimmedGiftCode) {
+    try {
+      const { evaluateGiftCardServer } =
+        await import("@/lib/gift-cards-server");
+      const redeemableBase = Math.max(
+        0,
+        Math.round((physicalSubtotal - discountAmount + shippingAmount) * 100) /
+          100,
+      );
+      giftCardResult = await evaluateGiftCardServer({
+        rawCode: trimmedGiftCode,
+        redeemableAmount: redeemableBase,
+        currency: curr,
+        locale: targetLocale,
+      });
+      if (giftCardResult.valid && giftCardResult.appliedAmount > 0) {
+        giftCardDiscountAmount = giftCardResult.appliedAmount;
+        appliedGiftCardCode =
+          giftCardResult.publicInfo?.code || trimmedGiftCode.toUpperCase();
+      }
+    } catch (gcErr) {
+      console.warn(
+        "[validateOrderTotals] Gift card evaluation notice:",
+        gcErr?.message,
+      );
+    }
+  }
+
+  const totalBeforeGiftCard = Math.max(
     0,
     Math.round((subtotal - discountAmount + shippingAmount) * 100) / 100,
+  );
+  const totalAmount = Math.max(
+    0,
+    Math.round((totalBeforeGiftCard - giftCardDiscountAmount) * 100) / 100,
   );
   const vatAmount = Math.round((totalAmount / 6) * 100) / 100; // 20% included UK VAT is 1/6th of gross
 
@@ -630,14 +789,28 @@ export async function validateOrderTotals(
     hasOutOfStockItems,
     outOfStockItems,
     subtotal,
+    physicalSubtotal,
+    giftCardPurchaseSubtotal,
+    hasGiftCardItems,
+    isDigitalOnlyCart,
     couponDiscountAmount,
     deliveryDiscountAmount,
     discountAmount,
     promoCode: effectivePromoLabel,
     couponResult,
+    giftCardCode: appliedGiftCardCode,
+    giftCardDiscountAmount,
+    giftCardResult: {
+      valid: giftCardResult.valid,
+      error: giftCardResult.error,
+      appliedAmount: giftCardResult.appliedAmount,
+      remainingAfterOrder: giftCardResult.remainingAfterOrder,
+      publicInfo: giftCardResult.publicInfo,
+    },
     delivery: selectedDelivery,
     shippingAmount,
     vatAmount,
+    totalBeforeGiftCard,
     totalAmount,
     currency: curr,
   };

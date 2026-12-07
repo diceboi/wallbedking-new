@@ -280,6 +280,40 @@ export async function POST(request) {
         }
       }
 
+      // 3b. Redeem any applied Gift Card & issue any purchased Digital Gift Cards (idempotent)
+      if (hasConfirmedCapture && finalOrder) {
+        try {
+          const {
+            redeemGiftCardForPaidOrder,
+            issueGiftCardsForPaidOrder,
+          } = await import("@/lib/gift-cards-server");
+          await redeemGiftCardForPaidOrder(finalOrder);
+          await issueGiftCardsForPaidOrder({ ...finalOrder, locale: effectiveLocale });
+        } catch (gcErr) {
+          console.error("[PayPal Capture] Gift card processing error:", gcErr);
+        }
+
+        // 3c. Server-side Meta Conversions API (CAPI) Purchase event for PayPal orders
+        try {
+          const {
+            extractMetaTrackingFromRequest,
+            sendMetaCapiPurchaseForOrder,
+          } = await import("@/lib/meta-capi");
+          const liveMeta = extractMetaTrackingFromRequest(request, body?.metaTracking);
+          await sendMetaCapiPurchaseForOrder(finalOrder, {
+            fbp: liveMeta.fbp,
+            fbc: liveMeta.fbc,
+            clientIp: liveMeta.client_ip,
+            userAgent: liveMeta.user_agent,
+            sourceUrl: liveMeta.source_url,
+            locale: effectiveLocale,
+            entity: effectiveEntity,
+          });
+        } catch (capiErr) {
+          console.warn("[PayPal Capture] Meta CAPI notice:", capiErr?.message || capiErr);
+        }
+      }
+
       // 4. Send email confirmation to customer & admin when COMPLETED; alert admin only if PENDING/unverified
       if (finalOrder) {
         if (hasConfirmedCapture && finalOrder.customer_email) {

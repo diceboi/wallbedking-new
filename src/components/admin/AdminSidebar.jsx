@@ -24,6 +24,7 @@ import {
   IconLayersLinked,
   IconBell,
   IconTicket,
+  IconGift,
 } from "@tabler/icons-react";
 
 export const ADMIN_NAV_ITEMS = [
@@ -78,6 +79,13 @@ export const ADMIN_NAV_ITEMS = [
     href: "/admin/coupons",
     icon: IconTicket,
     badge: "New",
+  },
+  {
+    id: "gift-cards",
+    label: "Gift Cards",
+    href: "/admin/gift-cards",
+    icon: IconGift,
+    badge: "Preview",
   },
   {
     id: "wholesale",

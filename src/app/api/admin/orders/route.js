@@ -320,6 +320,26 @@ export async function PATCH(request) {
     let wasUpdatedFlag = false;
 
     if (isNowPaidFirstTime) {
+      // Redeem applied gift card & issue purchased digital gift cards on manual payment confirmation (e.g. Bank Transfer)
+      try {
+        const {
+          redeemGiftCardForPaidOrder,
+          issueGiftCardsForPaidOrder,
+        } = await import("@/lib/gift-cards-server");
+        await redeemGiftCardForPaidOrder(updatedOrder);
+        await issueGiftCardsForPaidOrder(updatedOrder);
+      } catch (gcErr) {
+        console.error("[Admin Orders Paid] Gift card processing error:", gcErr);
+      }
+
+      // Send server-side Meta Conversions API (CAPI) Purchase event for confirmed Bank Transfer / manual orders
+      try {
+        const { sendMetaCapiPurchaseForOrder } = await import("@/lib/meta-capi");
+        await sendMetaCapiPurchaseForOrder(updatedOrder);
+      } catch (capiErr) {
+        console.warn("[Admin Orders Paid] Meta CAPI notice:", capiErr?.message || capiErr);
+      }
+
       try {
         emailResult = await sendOrderConfirmationEmail(
           { ...updatedOrder, payment_status: "paid" },

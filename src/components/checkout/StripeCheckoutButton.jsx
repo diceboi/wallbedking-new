@@ -5,6 +5,7 @@ import { IconLock, IconAlertCircle, IconLoader2 } from "@tabler/icons-react";
 import { useCart } from "@/context/CartContext";
 import { useLocale } from "@/context/LocaleContext";
 import { getPaymentConfig } from "@/lib/payments";
+import { getMetaTrackingData, saveLastPurchaseItems } from "@/lib/analytics";
 
 export function StripeCheckoutButton({
   className = "",
@@ -23,6 +24,8 @@ export function StripeCheckoutButton({
     customCartId,
     deliveryOption,
     promoCode,
+    giftCardCode,
+    isDigitalOnlyCart,
     selectedDeliveryDetails,
   } = useCart();
 
@@ -38,11 +41,11 @@ export function StripeCheckoutButton({
     const hasOutOfStock = items.some(
       (i) =>
         i.isOutOfStock ||
-        (i.stock !== undefined && i.stock !== null && Number(i.stock) <= 0)
+        (i.stock !== undefined && i.stock !== null && Number(i.stock) <= 0),
     );
     if (hasOutOfStock) {
       setErrorMessage(
-        "One or more items in your cart are currently out of stock. Please remove them from your cart to proceed."
+        "One or more items in your cart are currently out of stock. Please remove them from your cart to proceed.",
       );
       return;
     }
@@ -66,8 +69,13 @@ export function StripeCheckoutButton({
       const currentCurrencyLower = paymentConfig.currencyLower;
       const companyEntity = paymentConfig.entity;
 
+      const metaTracking = getMetaTrackingData();
+
       // 1. If customer details are provided, pre-create the order in database
-      if (customerDetails?.email && customerDetails?.address1) {
+      if (
+        customerDetails?.email &&
+        (isDigitalOnlyCart || customerDetails?.address1)
+      ) {
         try {
           const orderRes = await fetch("/api/checkout/create-order", {
             method: "POST",
@@ -82,11 +90,13 @@ export function StripeCheckoutButton({
               shippingAddress: customerDetails,
               deliveryOption,
               promoCode,
+              giftCardCode: giftCardCode || "",
               paymentMethod: "stripe",
               userId: customerDetails?.userId || null,
               locale,
               currency: currentCurrency,
               companyEntity,
+              metaTracking,
             }),
           });
           const orderData = await orderRes.json();
@@ -99,16 +109,20 @@ export function StripeCheckoutButton({
       }
 
       // Calculate discount multiplier if promo applied
-      const discountMultiplier = subtotal > 0 ? Math.max(0, (subtotal - discount) / subtotal) : 1;
+      const discountMultiplier =
+        subtotal > 0 ? Math.max(0, (subtotal - discount) / subtotal) : 1;
 
       // Build line_items matching Wall Bed King standard
       const lineItems = items.map((item) => {
         const itemPrice = Number(item.price) || 0;
-        const discountedPrice = Math.round(itemPrice * discountMultiplier * 100) / 100;
+        const discountedPrice =
+          Math.round(itemPrice * discountMultiplier * 100) / 100;
         const unitAmountPence = Math.round(discountedPrice * 100);
 
         const optionsDesc = [
-          item.sku && !/^\d+$/.test(String(item.sku).trim()) ? `SKU: ${item.sku}` : null,
+          item.sku && !/^\d+$/.test(String(item.sku).trim())
+            ? `SKU: ${item.sku}`
+            : null,
           item.options?.size,
           item.options?.orientation,
           item.options?.type,
@@ -142,7 +156,11 @@ export function StripeCheckoutButton({
             currency: currentCurrencyLower,
             product_data: {
               name: selectedDeliveryDetails?.label || "Delivery",
-              description: selectedDeliveryDetails?.message || (locale === "en" ? "Standard UK Mainland Delivery" : "Standard Delivery"),
+              description:
+                selectedDeliveryDetails?.message ||
+                (locale === "en"
+                  ? "Standard UK Mainland Delivery"
+                  : "Standard Delivery"),
             },
             unit_amount: Math.round(shipping * 100),
           },
@@ -150,8 +168,13 @@ export function StripeCheckoutButton({
         });
       }
 
-      const validOrderId = activeOrderId && String(activeOrderId).startsWith("WBK-") ? activeOrderId : null;
-      const orderParam = validOrderId ? `&order_id=${encodeURIComponent(validOrderId)}` : "";
+      const validOrderId =
+        activeOrderId && String(activeOrderId).startsWith("WBK-")
+          ? activeOrderId
+          : null;
+      const orderParam = validOrderId
+        ? `&order_id=${encodeURIComponent(validOrderId)}`
+        : "";
       const successUrl = `${window.location.origin}/${locale}/thanks?session_id={CHECKOUT_SESSION_ID}${orderParam}&cart_id=${encodeURIComponent(customCartId)}`;
       const cancelUrl = `${window.location.origin}/${locale}/cart`;
 
@@ -163,32 +186,40 @@ export function StripeCheckoutButton({
           items,
           deliveryOption,
           promoCode,
+          giftCardCode: giftCardCode || "",
           success_url: successUrl,
           cancel_url: cancelUrl,
           cartId: customCartId,
           orderId: validOrderId,
           locale,
           currency: currentCurrency,
-          collect_phone: true,
+          collect_phone: !isDigitalOnlyCart,
           customerEmail: customerDetails?.email || undefined,
+          metaTracking,
         }),
       });
 
       const data = await response.json();
 
       if (!response.ok || data.error) {
-        throw new Error(data.error || `Payment server error (Status: ${response.status})`);
+        throw new Error(
+          data.error || `Payment server error (Status: ${response.status})`,
+        );
       }
 
       if (data && data.url) {
+        saveLastPurchaseItems(items);
         window.location.href = data.url;
       } else {
-        throw new Error("Unable to create Stripe checkout session. Please try again.");
+        throw new Error(
+          "Unable to create Stripe checkout session. Please try again.",
+        );
       }
     } catch (err) {
       console.error("Stripe checkout error:", err);
       setErrorMessage(
-        err.message || "There was a problem initiating card payment. Please check your connection and try again."
+        err.message ||
+          "There was a problem initiating card payment. Please check your connection and try again.",
       );
       setIsLoading(false);
     }
@@ -205,7 +236,14 @@ export function StripeCheckoutButton({
         {isLoading ? (
           <>
             <IconLoader2 size={18} className="animate-spin" />
-            <span>{t ? t("checkout.connectingStripe", "Connecting to Secure Stripe Checkout...") : "Connecting to Secure Stripe Checkout..."}</span>
+            <span>
+              {t
+                ? t(
+                    "checkout.connectingStripe",
+                    "Connecting to Secure Stripe Checkout...",
+                  )
+                : "Connecting to Secure Stripe Checkout..."}
+            </span>
           </>
         ) : (
           <>

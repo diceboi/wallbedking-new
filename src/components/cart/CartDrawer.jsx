@@ -29,6 +29,10 @@ export function CartDrawer() {
     totalItems,
     subtotal,
     discount,
+    giftCardCode,
+    giftCardDiscount,
+    removeGiftCard,
+    isDigitalOnlyCart,
     total,
     promoCode,
     appliedCoupon,
@@ -40,7 +44,7 @@ export function CartDrawer() {
   const hasOutOfStockItems = items.some(
     (i) =>
       i.isOutOfStock ||
-      (i.stock !== undefined && i.stock !== null && Number(i.stock) <= 0)
+      (i.stock !== undefined && i.stock !== null && Number(i.stock) <= 0),
   );
 
   // Prevent background scrolling when cart drawer is open WITHOUT breaking sticky headers
@@ -54,8 +58,12 @@ export function CartDrawer() {
       e.preventDefault();
     };
 
-    window.addEventListener("wheel", preventBackgroundScroll, { passive: false });
-    window.addEventListener("touchmove", preventBackgroundScroll, { passive: false });
+    window.addEventListener("wheel", preventBackgroundScroll, {
+      passive: false,
+    });
+    window.addEventListener("touchmove", preventBackgroundScroll, {
+      passive: false,
+    });
 
     return () => {
       window.removeEventListener("wheel", preventBackgroundScroll);
@@ -96,7 +104,11 @@ export function CartDrawer() {
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ type: "tween", duration: 0.3, ease: [0.25, 1, 0.5, 1] }}
+            transition={{
+              type: "tween",
+              duration: 0.3,
+              ease: [0.25, 1, 0.5, 1],
+            }}
             className="relative ml-auto w-full max-w-[340px] sm:max-w-[380px] md:max-w-md h-full bg-wbk-white shadow-2xl flex flex-col z-10 font-poppins border-l border-wbk-lightgrey overflow-hidden"
           >
             {/* Drawer Header */}
@@ -151,7 +163,9 @@ export function CartDrawer() {
                     onClick={closeCart}
                     className="inline-flex items-center gap-2 px-6 py-3 bg-wbk-black text-white text-xs font-medium uppercase tracking-[0.14em] hover:bg-wbk-green hover:text-wbk-black transition-colors rounded-full shadow-sm"
                   >
-                    <span>{t("cart.discoverBeds", "Discover Murphy Beds")}</span>
+                    <span>
+                      {t("cart.discoverBeds", "Discover Murphy Beds")}
+                    </span>
                     <IconArrowRight size={14} />
                   </Link>
                 </div>
@@ -161,7 +175,10 @@ export function CartDrawer() {
                     {/* Thumbnail */}
                     <div className="relative w-20 h-20 shrink-0 bg-[#FBF9F8] border border-wbk-lightgrey/50 overflow-hidden flex items-center justify-center p-1.5">
                       <Image
-                        src={item.image || "/product-images/MORPHY-Bed-Vertical-Classic-200x200-6.webp"}
+                        src={
+                          item.image ||
+                          "/product-images/MORPHY-Bed-Vertical-Classic-200x200-6.webp"
+                        }
                         alt={item.title}
                         fill
                         sizes="80px"
@@ -213,6 +230,14 @@ export function CartDrawer() {
                                 + {t("cart.cabinetEnclosure", "Cabinet")}
                               </span>
                             )}
+                            {item.options.is_gift_card && (
+                              <span className="text-[10px] bg-[#111111] text-[#C5A059] font-semibold px-1.5 py-0.5 border border-[#C5A059]/60">
+                                {item.options.delivery_mode === "recipient" &&
+                                item.options.recipient_email
+                                  ? `Digital • To: ${item.options.recipient_email}`
+                                  : "Digital Delivery (Email)"}
+                              </span>
+                            )}
                             {(item.isOutOfStock ||
                               (item.stock !== undefined &&
                                 item.stock !== null &&
@@ -231,7 +256,9 @@ export function CartDrawer() {
                         <div className="inline-flex items-center border border-wbk-lightgrey bg-white">
                           <button
                             type="button"
-                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                            onClick={() =>
+                              updateQuantity(item.id, item.quantity - 1)
+                            }
                             className="w-7 h-7 flex items-center justify-center text-wbk-brown hover:text-wbk-black hover:bg-wbk-lightgrey/30 transition-colors cursor-pointer"
                             aria-label="Decrease quantity"
                           >
@@ -242,7 +269,9 @@ export function CartDrawer() {
                           </span>
                           <button
                             type="button"
-                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                            onClick={() =>
+                              updateQuantity(item.id, item.quantity + 1)
+                            }
                             className="w-7 h-7 flex items-center justify-center text-wbk-brown hover:text-wbk-black hover:bg-wbk-lightgrey/30 transition-colors cursor-pointer"
                             aria-label="Increase quantity"
                           >
@@ -253,7 +282,10 @@ export function CartDrawer() {
                         {/* Line Total */}
                         <div className="text-right">
                           <span className="text-xs font-bold text-wbk-black font-poppins">
-                            {formatPrice((Number(item.price) || 0) * (Number(item.quantity) || 1))}
+                            {formatPrice(
+                              (Number(item.price) || 0) *
+                                (Number(item.quantity) || 1),
+                            )}
                           </span>
                         </div>
                       </div>
@@ -300,26 +332,53 @@ export function CartDrawer() {
                   </div>
                 )}
 
+                {/* Active Gift Card Credit inside Drawer */}
+                {giftCardCode && giftCardDiscount > 0 && (
+                  <div className="flex items-center justify-between gap-2 p-2.5 bg-[#FAF5EA] border border-wbk-gold/50 text-xs">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-wbk-black truncate font-mono">
+                        Gift Card: {giftCardCode}
+                      </div>
+                      <div className="text-[11px] text-wbk-gold font-semibold">
+                        -{formatPrice(giftCardDiscount)} credit applied
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={removeGiftCard}
+                      className="text-[11px] text-red-600 hover:underline shrink-0 cursor-pointer"
+                    >
+                      {t("cart.removeItem", "Remove")}
+                    </button>
+                  </div>
+                )}
+
                 {/* Subtotal summary */}
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-wbk-brown font-medium">
-                    {discount > 0 ? t("cart.total", "Total") : t("cart.subtotal", "Subtotal")}
+                    {discount > 0 || giftCardDiscount > 0
+                      ? t("cart.total", "Total")
+                      : t("cart.subtotal", "Subtotal")}
                   </span>
                   <div className="text-right">
-                    {discount > 0 && (
+                    {(discount > 0 || giftCardDiscount > 0) && (
                       <span className="text-xs text-wbk-brown line-through mr-2">
                         {formatPrice(subtotal)}
                       </span>
                     )}
                     <span className="text-lg font-bold text-wbk-black font-poppins">
-                      {formatPrice(discount > 0 ? total : subtotal)}
+                      {formatPrice(
+                        discount > 0 || giftCardDiscount > 0 ? total : subtotal,
+                      )}
                     </span>
                   </div>
                 </div>
                 <div className="flex items-center justify-between text-xs text-wbk-brown pb-1">
                   <span>{t("cart.shipping", "Shipping")}</span>
                   <span className="text-wbk-green font-semibold">
-                    {t("common.freeDelivery", "Free Mainland Delivery")}
+                    {isDigitalOnlyCart
+                      ? "Instant Digital Delivery (Free)"
+                      : t("common.freeDelivery", "Free Mainland Delivery")}
                   </span>
                 </div>
 
@@ -329,7 +388,7 @@ export function CartDrawer() {
                     <div className="p-2.5 bg-red-50 border border-red-200 text-red-700 text-xs rounded-none">
                       {t(
                         "cart.hasOutOfStockNotice",
-                        "Please remove out-of-stock item(s) from your cart to proceed to checkout."
+                        "Please remove out-of-stock item(s) from your cart to proceed to checkout.",
                       )}
                     </div>
                   )}
@@ -341,7 +400,9 @@ export function CartDrawer() {
                       className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-neutral-300 text-neutral-500 text-xs font-semibold uppercase tracking-[0.16em] rounded-full shadow-none cursor-not-allowed select-none"
                     >
                       <IconLock size={15} />
-                      <span>{t("cart.proceedToCheckout", "Proceed to Checkout")}</span>
+                      <span>
+                        {t("cart.proceedToCheckout", "Proceed to Checkout")}
+                      </span>
                     </button>
                   ) : (
                     <Link
@@ -350,8 +411,13 @@ export function CartDrawer() {
                       className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-wbk-black text-white hover:bg-wbk-green hover:text-wbk-black text-xs font-semibold uppercase tracking-[0.16em] transition-colors duration-200 rounded-full shadow-md group cursor-pointer"
                     >
                       <IconLock size={15} />
-                      <span>{t("cart.proceedToCheckout", "Proceed to Checkout")}</span>
-                      <IconArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                      <span>
+                        {t("cart.proceedToCheckout", "Proceed to Checkout")}
+                      </span>
+                      <IconArrowRight
+                        size={14}
+                        className="group-hover:translate-x-1 transition-transform"
+                      />
                     </Link>
                   )}
 

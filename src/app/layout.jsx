@@ -41,7 +41,13 @@ export const metadata = {
   },
   description:
     "Discover WallBedKing's premium modular murphy beds, sofas, mattresses and furniture. Space-saving solutions crafted for modern living.",
-  keywords: ["murphy bed", "wall bed", "modular bed", "space saving furniture", "WallBedKing"],
+  keywords: [
+    "murphy bed",
+    "wall bed",
+    "modular bed",
+    "space saving furniture",
+    "WallBedKing",
+  ],
   openGraph: {
     type: "website",
     locale: "en_GB",
@@ -53,18 +59,22 @@ export const metadata = {
 };
 
 export default async function RootLayout({ children }) {
-  const [initialProducts, initialCategories, initialBundles, allCampaigns] = await Promise.all([
-    getStorefrontProducts(),
-    getStorefrontCategories(),
-    getStorefrontBundles(),
-    getCampaigns().catch(() => []),
-  ]);
+  const [initialProducts, initialCategories, initialBundles, allCampaigns] =
+    await Promise.all([
+      getStorefrontProducts(),
+      getStorefrontCategories(),
+      getStorefrontBundles(),
+      getCampaigns().catch(() => []),
+    ]);
 
   const now = new Date();
   let isAdmin = false;
   try {
     const cookieStore = await cookies();
-    const cookieHeader = cookieStore.getAll().map((c) => `${c.name}=${c.value}`).join("; ");
+    const cookieHeader = cookieStore
+      .getAll()
+      .map((c) => `${c.name}=${c.value}`)
+      .join("; ");
     isAdmin =
       cookieStore.get("wbk_admin")?.value === "1" ||
       cookieStore.get("admin")?.value === "1" ||
@@ -77,7 +87,8 @@ export default async function RootLayout({ children }) {
     .filter((c) => {
       if (!c) return false;
       if (c.status === "inactive") return false;
-      if (c.end_date && new Date(c.end_date).getTime() < now.getTime()) return false;
+      if (c.end_date && new Date(c.end_date).getTime() < now.getTime())
+        return false;
       if (c.status === "preview" && !isAdmin) return false;
       return isCampaignActive(c, now);
     })
@@ -89,11 +100,13 @@ export default async function RootLayout({ children }) {
   const gtmIdUk = process.env.NEXT_PUBLIC_GTM_ID_UK || "GTM-NF5VPKX";
   const gtmIdEu = process.env.NEXT_PUBLIC_GTM_ID_EU || "GTM-WBV7QDZL";
   const gtmIdUs = process.env.NEXT_PUBLIC_GTM_ID_US || "GTM-NFQT94XD";
+  const metaPixelId =
+    process.env.NEXT_PUBLIC_META_PIXEL_ID || "1241080515923812";
 
   return (
     <html lang="en" className={`${poppins.variable} antialiased`}>
       <body className="min-h-screen flex flex-col bg-wbk-white">
-        {/* Google Consent Mode v2 + Early GTM Bootstrap (runs beforeInteractive in initial HTML for all detectors & Tag Assistant) */}
+        {/* Google Consent Mode v2 + Early GTM & Meta Pixel Bootstrap (runs beforeInteractive so Purchase events on /thanks never race) */}
         <Script id="wbk-consent-mode-init" strategy="beforeInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
@@ -123,7 +136,22 @@ export default async function RootLayout({ children }) {
               'wait_for_update': 500
             });
 
-            // Immediately bootstrap the exact market GTM container (skips /admin routes)
+            // Capture fbclid immediately on landing so Meta CAPI retains click attribution across checkout redirects
+            try {
+              var qs = new URLSearchParams(window.location.search || '');
+              var fbclid = qs.get('fbclid');
+              if (fbclid && fbclid.trim()) {
+                var fbcVal = 'fb.1.' + Date.now() + '.' + fbclid.trim();
+                var fbcRec = JSON.stringify({ value: fbcVal, expiresAt: Date.now() + 90 * 24 * 60 * 60 * 1000 });
+                localStorage.setItem('wbk_meta_fbc_v1', fbcRec);
+                sessionStorage.setItem('wbk_meta_fbc_v1', fbcRec);
+                if (document.cookie.indexOf('_fbc=') === -1) {
+                  document.cookie = '_fbc=' + encodeURIComponent(fbcVal) + '; path=/; max-age=7776000; SameSite=Lax';
+                }
+              }
+            } catch(e) {}
+
+            // Immediately bootstrap market GTM container & Meta Pixel queue (skips /admin routes)
             if (!/^\\/admin(\\/|$)/i.test(pathname)) {
               var activeGtmId = isUsPath ? '${gtmIdUs}' : (isUkPath ? '${gtmIdUk}' : '${gtmIdEu}');
               window.__wbkGtmLoaded = window.__wbkGtmLoaded || {};
@@ -136,6 +164,23 @@ export default async function RootLayout({ children }) {
                 var target = document.head || document.getElementsByTagName('script')[0].parentNode;
                 target.appendChild(j);
               }
+
+              // Meta (Facebook) Pixel early queue + async loader (prevents fbq undefined race on /thanks)
+              if (!window.__wbkMetaPixelLoaded) {
+                window.__wbkMetaPixelLoaded = true;
+                !function(f,b,e,v,n,t,s)
+                {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+                n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+                if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+                n.queue=[];t=b.createElement(e);t.async=!0;
+                t.src=v;s=b.getElementsByTagName(e)[0];
+                (s && s.parentNode ? s.parentNode : b.head).insertBefore(t,s || null)}(window, document,'script',
+                'https://connect.facebook.net/en_US/fbevents.js');
+
+                window.fbq('consent', isMarketing ? 'grant' : 'revoke');
+                window.fbq('init', '${metaPixelId}');
+                window.fbq('track', 'PageView');
+              }
             }
           `}
         </Script>
@@ -144,7 +189,10 @@ export default async function RootLayout({ children }) {
           <PostHogProvider>
             <LocaleProvider>
               <AnalyticsScripts />
-              <ProductCatalogProvider initialProducts={initialProducts} initialBundles={initialBundles}>
+              <ProductCatalogProvider
+                initialProducts={initialProducts}
+                initialBundles={initialBundles}
+              >
                 <CategoriesProvider initialCategories={initialCategories}>
                   <PromotionsProvider initialCampaigns={initialActiveCampaigns}>
                     <CartProvider>

@@ -1,9 +1,18 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+} from "react";
 import { useLocale } from "@/context/LocaleContext";
+import { useAuth } from "@/context/AuthContext";
 import defaultSettingsData from "@/data/shipping_payment_settings.json";
 import { trackAddToCart, trackRemoveFromCart } from "@/lib/analytics";
+import { isGiftCardItem, normalizeGiftCardCode } from "@/lib/gift-cards";
 
 const CartContext = createContext(null);
 
@@ -12,13 +21,17 @@ const PROMO_STORAGE_KEY = "wbk_promo_v1";
 const APPLIED_COUPON_STORAGE_KEY = "wbk_applied_coupon_v1";
 const AFFILIATE_STORAGE_KEY = "wbk_affiliate_ref_v1";
 const DELIVERY_STORAGE_KEY = "wbk_delivery_v1";
+const GIFT_CARD_STORAGE_KEY = "wbk_gift_card_v1";
 
 function readAffiliateFromStorage() {
   try {
     const raw = localStorage.getItem(AFFILIATE_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed?.code && (!parsed.expiresAt || Date.now() < parsed.expiresAt)) {
+      if (
+        parsed?.code &&
+        (!parsed.expiresAt || Date.now() < parsed.expiresAt)
+      ) {
         return String(parsed.code).toUpperCase();
       }
       localStorage.removeItem(AFFILIATE_STORAGE_KEY);
@@ -39,7 +52,10 @@ function saveAffiliateToStorage(code, cookieDays = 30) {
     const clean = String(code).trim().toUpperCase();
     const maxAgeSec = Math.max(1, Number(cookieDays || 30)) * 24 * 60 * 60;
     const expiresAt = Date.now() + maxAgeSec * 1000;
-    localStorage.setItem(AFFILIATE_STORAGE_KEY, JSON.stringify({ code: clean, expiresAt }));
+    localStorage.setItem(
+      AFFILIATE_STORAGE_KEY,
+      JSON.stringify({ code: clean, expiresAt }),
+    );
     document.cookie = `wbk_affiliate_ref=${encodeURIComponent(clean)}; path=/; max-age=${maxAgeSec}; SameSite=Lax`;
   } catch {
     // ignore
@@ -96,8 +112,10 @@ export const DELIVERY_OPTIONS = {
     cost: 0,
     discountPercent: 0,
     code: 1,
-    address: "Wall Bed King, Harlow, CM20 2HU. Mon - Fri, 10am - 4pm. Must be arranged by contacting us.",
-    message: "To be collected from our warehouse in Harlow, CM20 2HU. Mon - Fri, 10am - 4pm. Must be arranged by contacting us.",
+    address:
+      "Wall Bed King, Harlow, CM20 2HU. Mon - Fri, 10am - 4pm. Must be arranged by contacting us.",
+    message:
+      "To be collected from our warehouse in Harlow, CM20 2HU. Mon - Fri, 10am - 4pm. Must be arranged by contacting us.",
   },
 };
 
@@ -112,21 +130,67 @@ export function CartProvider({ children }) {
   const [serverPromoValid, setServerPromoValid] = useState(true);
   const [promoLoading, setPromoLoading] = useState(false);
   const [promoError, setPromoError] = useState("");
-  const [deliveryOption, setDeliveryOption] = useState("delivery_option_economy");
+  const [giftCardCode, setGiftCardCode] = useState(null);
+  const [appliedGiftCard, setAppliedGiftCard] = useState(null);
+  const [serverGiftCardDiscount, setServerGiftCardDiscount] = useState(0);
+  const [giftCardLoading, setGiftCardLoading] = useState(false);
+  const [giftCardError, setGiftCardError] = useState("");
+  const [giftCardsConfig, setGiftCardsConfig] = useState({
+    storefront_mode: "admin_only",
+    denominations: [100, 200, 500],
+  });
+  const [deliveryOption, setDeliveryOption] = useState(
+    "delivery_option_economy",
+  );
   const [isMounted, setIsMounted] = useState(false);
   const [remoteSettings, setRemoteSettings] = useState(null);
 
-  // Safely extract locale from LocaleContext
+  // Safely extract locale from LocaleContext & admin status from AuthContext
   const localeCtx = useLocale();
+  const { isAdmin } = useAuth();
   const activeLocale = (localeCtx?.locale || "en").toLowerCase();
+
+  // Load Gift Cards storefront visibility config (defaults to admin_only so nothing leaks to public)
+  const loadGiftCardsConfig = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/gift-cards/config?_t=${Date.now()}`, {
+        cache: "no-store",
+      });
+      const data = await res.json();
+      if (data?.success && data?.config) {
+        setGiftCardsConfig(data.config);
+      }
+    } catch {
+      // Keep default admin_only
+    }
+  }, []);
+
+  useEffect(() => {
+    loadGiftCardsConfig();
+    const handleGcRefresh = () => loadGiftCardsConfig();
+    window.addEventListener("wbk_gift_cards_config_updated", handleGcRefresh);
+    return () => {
+      window.removeEventListener(
+        "wbk_gift_cards_config_updated",
+        handleGcRefresh,
+      );
+    };
+  }, [loadGiftCardsConfig]);
+
+  const canViewGiftCards = useMemo(() => {
+    return giftCardsConfig?.storefront_mode === "live" || Boolean(isAdmin);
+  }, [giftCardsConfig, isAdmin]);
 
   // Function to load fresh settings from API
   const loadFreshSettings = useCallback(async () => {
     try {
-      const res = await fetch(`/api/checkout/settings?locale=${activeLocale}&_t=${Date.now()}`, {
-        cache: "no-store",
-        headers: { "Cache-Control": "no-cache" },
-      });
+      const res = await fetch(
+        `/api/checkout/settings?locale=${activeLocale}&_t=${Date.now()}`,
+        {
+          cache: "no-store",
+          headers: { "Cache-Control": "no-cache" },
+        },
+      );
       const data = await res.json();
       if (data?.success && data?.config) {
         setRemoteSettings(data.config);
@@ -158,9 +222,7 @@ export function CartProvider({ children }) {
   // Combine default JSON with remote settings for active market
   const checkoutSettings = useMemo(() => {
     const baseDefault =
-      defaultSettingsData[activeLocale] ||
-      defaultSettingsData.en ||
-      {};
+      defaultSettingsData[activeLocale] || defaultSettingsData.en || {};
     if (remoteSettings && remoteSettings.locale === activeLocale) {
       return {
         ...baseDefault,
@@ -199,7 +261,7 @@ export function CartProvider({ children }) {
             "delivery_option_standard",
             "delivery_option_express",
             "delivery_option_pickup",
-          ].includes(k)
+          ].includes(k),
       ),
     ];
 
@@ -208,27 +270,24 @@ export function CartProvider({ children }) {
       if (opt && opt.enabled) {
         const discountPercent =
           Number(
-            opt.discountPercent ??
-              (key === "delivery_option_discount" ? 5 : 0)
+            opt.discountPercent ?? (key === "delivery_option_discount" ? 5 : 0),
           ) || 0;
         result[key] = {
           id: key,
           key: key,
           label: opt.label,
           menu:
-            opt.cost === 0
-              ? opt.label
-              : `${opt.label} ${symbol}${opt.cost}`,
+            opt.cost === 0 ? opt.label : `${opt.label} ${symbol}${opt.cost}`,
           cost: Number(opt.cost) || 0,
           discountPercent,
           code:
             key === "delivery_option_express"
               ? 3
               : key === "delivery_option_standard"
-              ? 2
-              : key === "delivery_option_discount"
-              ? 0
-              : 1,
+                ? 2
+                : key === "delivery_option_discount"
+                  ? 0
+                  : 1,
           message: opt.message,
           enabled: true,
         };
@@ -290,6 +349,20 @@ export function CartProvider({ children }) {
       if (savedDelivery && DELIVERY_OPTIONS[savedDelivery]) {
         setDeliveryOption(savedDelivery);
       }
+      const savedGiftCard = localStorage.getItem(GIFT_CARD_STORAGE_KEY);
+      if (savedGiftCard) {
+        setGiftCardCode(normalizeGiftCardCode(savedGiftCard));
+      }
+      // Capture ?giftcard=CODE from email CTA links
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        const gcParam = params.get("giftcard");
+        if (gcParam && normalizeGiftCardCode(gcParam).length >= 6) {
+          const cleanGc = normalizeGiftCardCode(gcParam);
+          setGiftCardCode(cleanGc);
+          localStorage.setItem(GIFT_CARD_STORAGE_KEY, cleanGc);
+        }
+      }
     } catch (e) {
       console.warn("Could not read cart from localStorage", e);
     }
@@ -315,7 +388,10 @@ export function CartProvider({ children }) {
         localStorage.removeItem(PROMO_STORAGE_KEY);
       }
       if (appliedCoupon) {
-        localStorage.setItem(APPLIED_COUPON_STORAGE_KEY, JSON.stringify(appliedCoupon));
+        localStorage.setItem(
+          APPLIED_COUPON_STORAGE_KEY,
+          JSON.stringify(appliedCoupon),
+        );
       } else {
         localStorage.removeItem(APPLIED_COUPON_STORAGE_KEY);
       }
@@ -333,6 +409,20 @@ export function CartProvider({ children }) {
       console.warn("Could not save delivery option to localStorage", e);
     }
   }, [deliveryOption, isMounted]);
+
+  // Save gift card code to localStorage on changes
+  useEffect(() => {
+    if (!isMounted) return;
+    try {
+      if (giftCardCode) {
+        localStorage.setItem(GIFT_CARD_STORAGE_KEY, giftCardCode);
+      } else {
+        localStorage.removeItem(GIFT_CARD_STORAGE_KEY);
+      }
+    } catch (e) {
+      console.warn("Could not save gift card code to localStorage", e);
+    }
+  }, [giftCardCode, isMounted]);
 
   // Revalidate active promo code against server whenever locale/market changes (even if cart is empty!)
   useEffect(() => {
@@ -387,7 +477,10 @@ export function CartProvider({ children }) {
     if (!isMounted || items.length === 0) return;
 
     let isSubscribed = true;
-    const targetCurrency = (localeCtx?.market?.currency || (activeLocale === "us" ? "USD" : (activeLocale === "en" ? "GBP" : "EUR"))).toUpperCase();
+    const targetCurrency = (
+      localeCtx?.market?.currency ||
+      (activeLocale === "us" ? "USD" : activeLocale === "en" ? "GBP" : "EUR")
+    ).toUpperCase();
 
     async function syncPrices() {
       try {
@@ -398,6 +491,7 @@ export function CartProvider({ children }) {
             items,
             deliveryOption,
             promoCode: promoCode || "",
+            giftCardCode: canViewGiftCards ? giftCardCode || "" : "",
             currency: targetCurrency,
             locale: activeLocale,
           }),
@@ -409,11 +503,20 @@ export function CartProvider({ children }) {
             const validated = data.items[idx];
             if (validated) {
               const priceChanged = validated.price !== origItem.price;
-              const stockStatusChanged = Boolean(validated.isOutOfStock) !== Boolean(origItem.isOutOfStock);
-              if (priceChanged || stockStatusChanged) {
+              const stockStatusChanged =
+                Boolean(validated.isOutOfStock) !==
+                Boolean(origItem.isOutOfStock);
+              const titleChanged =
+                isGiftCardItem(origItem) &&
+                validated.title &&
+                validated.title !== origItem.title;
+              if (priceChanged || stockStatusChanged || titleChanged) {
                 hasDiff = true;
                 return {
                   ...origItem,
+                  title: isGiftCardItem(origItem)
+                    ? validated.title
+                    : origItem.title,
                   price: validated.price,
                   rawId: validated.rawId || origItem.rawId,
                   slug: validated.slug || origItem.slug,
@@ -433,14 +536,18 @@ export function CartProvider({ children }) {
           if (promoCode) {
             if (data.couponResult?.valid) {
               setServerCouponDiscount(Number(data.couponDiscountAmount) || 0);
-              setServerDeliveryDiscount(Number(data.deliveryDiscountAmount) || 0);
+              setServerDeliveryDiscount(
+                Number(data.deliveryDiscountAmount) || 0,
+              );
               if (data.couponResult.publicInfo) {
                 setAppliedCoupon(data.couponResult.publicInfo);
               }
               setPromoError("");
             } else {
               setServerCouponDiscount(0);
-              setServerDeliveryDiscount(Number(data.deliveryDiscountAmount) || 0);
+              setServerDeliveryDiscount(
+                Number(data.deliveryDiscountAmount) || 0,
+              );
               if (data.couponResult?.error) {
                 setPromoError(data.couponResult.error);
               }
@@ -448,6 +555,28 @@ export function CartProvider({ children }) {
           } else {
             setServerCouponDiscount(0);
             setServerDeliveryDiscount(Number(data.deliveryDiscountAmount) || 0);
+          }
+
+          // Sync authoritative server-side gift card credit
+          if (canViewGiftCards && giftCardCode) {
+            if (
+              data.giftCardResult?.valid &&
+              Number(data.giftCardDiscountAmount) > 0
+            ) {
+              setServerGiftCardDiscount(
+                Number(data.giftCardDiscountAmount) || 0,
+              );
+              setAppliedGiftCard(data.giftCardResult.publicInfo || null);
+              setGiftCardError("");
+            } else {
+              setServerGiftCardDiscount(0);
+              setAppliedGiftCard(data.giftCardResult?.publicInfo || null);
+              if (data.giftCardResult?.error) {
+                setGiftCardError(data.giftCardResult.error);
+              }
+            }
+          } else {
+            setServerGiftCardDiscount(0);
           }
         }
       } catch (err) {
@@ -460,7 +589,16 @@ export function CartProvider({ children }) {
     return () => {
       isSubscribed = false;
     };
-  }, [activeLocale, localeCtx?.market?.currency, isMounted, deliveryOption, promoCode, items.length]);
+  }, [
+    activeLocale,
+    localeCtx?.market?.currency,
+    isMounted,
+    deliveryOption,
+    promoCode,
+    giftCardCode,
+    canViewGiftCards,
+    items.length,
+  ]);
 
   const openCart = useCallback(() => setIsCartOpen(true), []);
   const closeCart = useCallback(() => setIsCartOpen(false), []);
@@ -471,66 +609,78 @@ export function CartProvider({ children }) {
    * @param {number} quantity - defaults to 1
    * @param {boolean} openDrawer - whether to open the slide-over drawer automatically
    */
-  const addItem = useCallback((item, quantity = 1, openDrawer = true) => {
-    if (
-      item.isOutOfStock ||
-      (item.stock !== undefined && item.stock !== null && Number(item.stock) <= 0)
-    ) {
-      console.warn("[CartContext] Item is out of stock and cannot be added:", item);
-      return;
-    }
-    // Generate unique ID based on product & specific configuration
-    const configHash = [
-      item.productId || item.id,
-      item.options?.size || "",
-      item.options?.orientation || "",
-      item.options?.type || "",
-      item.options?.sofaIncluded ? "sofa" : "",
-      item.options?.cabinetIncluded ? "cabinet" : "",
-      item.options?.color || "",
-    ].filter(Boolean).join("-");
-
-    const cartItemId = item.id || configHash;
-
-    setItems((prevItems) => {
-      const existingIndex = prevItems.findIndex((i) => i.id === cartItemId);
-      if (existingIndex > -1) {
-        const updated = [...prevItems];
-        updated[existingIndex] = {
-          ...updated[existingIndex],
-          quantity: updated[existingIndex].quantity + quantity,
-        };
-        return updated;
+  const addItem = useCallback(
+    (item, quantity = 1, openDrawer = true) => {
+      if (
+        item.isOutOfStock ||
+        (item.stock !== undefined &&
+          item.stock !== null &&
+          Number(item.stock) <= 0)
+      ) {
+        console.warn(
+          "[CartContext] Item is out of stock and cannot be added:",
+          item,
+        );
+        return;
       }
-      return [
-        ...prevItems,
-        {
-          ...item,
-          id: cartItemId,
-          quantity: Math.max(1, quantity),
-        },
-      ];
-    });
+      // Generate unique ID based on product & specific configuration
+      const configHash = [
+        item.productId || item.id,
+        item.options?.size || "",
+        item.options?.orientation || "",
+        item.options?.type || "",
+        item.options?.sofaIncluded ? "sofa" : "",
+        item.options?.cabinetIncluded ? "cabinet" : "",
+        item.options?.color || "",
+      ]
+        .filter(Boolean)
+        .join("-");
 
-    // Ecommerce dataLayer & Meta tracking
-    try {
-      trackAddToCart({
-        id: item.productId || item.id || cartItemId,
-        name: item.title || item.name || "Wall Bed King Product",
-        category: item.options?.type || item.category || "Wall Bed",
-        variant: item.options?.size || "",
-        price: Number(item.price) || 0,
-        quantity,
-        currency: localeCtx?.market?.currency || (activeLocale === "en" ? "GBP" : "EUR"),
+      const cartItemId = item.id || configHash;
+
+      setItems((prevItems) => {
+        const existingIndex = prevItems.findIndex((i) => i.id === cartItemId);
+        if (existingIndex > -1) {
+          const updated = [...prevItems];
+          updated[existingIndex] = {
+            ...updated[existingIndex],
+            quantity: updated[existingIndex].quantity + quantity,
+          };
+          return updated;
+        }
+        return [
+          ...prevItems,
+          {
+            ...item,
+            id: cartItemId,
+            quantity: Math.max(1, quantity),
+          },
+        ];
       });
-    } catch (e) {
-      console.warn("Analytics trackAddToCart warning:", e);
-    }
 
-    if (openDrawer) {
-      setIsCartOpen(true);
-    }
-  }, [localeCtx, activeLocale]);
+      // Ecommerce dataLayer & Meta tracking
+      try {
+        trackAddToCart({
+          id: item.productId || item.id || cartItemId,
+          name: item.title || item.name || "Wall Bed King Product",
+          category: item.options?.type || item.category || "Wall Bed",
+          variant: item.options?.size || "",
+          price: Number(item.price) || 0,
+          quantity,
+          currency:
+            localeCtx?.market?.currency ||
+            (activeLocale === "en" ? "GBP" : "EUR"),
+        });
+      } catch (e) {
+        console.warn("Analytics trackAddToCart warning:", e);
+      }
+
+      if (openDrawer) {
+        setIsCartOpen(true);
+      }
+    },
+    [localeCtx, activeLocale],
+  );
 
   /**
    * Update quantity of an item
@@ -542,33 +692,38 @@ export function CartProvider({ children }) {
     }
     setItems((prev) =>
       prev.map((item) =>
-        item.id === cartItemId ? { ...item, quantity } : item
-      )
+        item.id === cartItemId ? { ...item, quantity } : item,
+      ),
     );
   }, []);
 
   /**
    * Remove item from cart
    */
-  const removeItem = useCallback((cartItemId) => {
-    setItems((prev) => {
-      const target = prev.find((i) => i.id === cartItemId);
-      if (target) {
-        try {
-          trackRemoveFromCart({
-            id: target.productId || target.id || cartItemId,
-            name: target.title || target.name || "Wall Bed King Product",
-            price: Number(target.price) || 0,
-            quantity: target.quantity || 1,
-            currency: localeCtx?.market?.currency || (activeLocale === "en" ? "GBP" : "EUR"),
-          });
-        } catch (e) {
-          console.warn("Analytics trackRemoveFromCart warning:", e);
+  const removeItem = useCallback(
+    (cartItemId) => {
+      setItems((prev) => {
+        const target = prev.find((i) => i.id === cartItemId);
+        if (target) {
+          try {
+            trackRemoveFromCart({
+              id: target.productId || target.id || cartItemId,
+              name: target.title || target.name || "Wall Bed King Product",
+              price: Number(target.price) || 0,
+              quantity: target.quantity || 1,
+              currency:
+                localeCtx?.market?.currency ||
+                (activeLocale === "en" ? "GBP" : "EUR"),
+            });
+          } catch (e) {
+            console.warn("Analytics trackRemoveFromCart warning:", e);
+          }
         }
-      }
-      return prev.filter((i) => i.id !== cartItemId);
-    });
-  }, [localeCtx, activeLocale]);
+        return prev.filter((i) => i.id !== cartItemId);
+      });
+    },
+    [localeCtx, activeLocale],
+  );
 
   /**
    * Clear all items from cart
@@ -580,10 +735,15 @@ export function CartProvider({ children }) {
     setServerCouponDiscount(null);
     setServerDeliveryDiscount(null);
     setPromoError("");
+    setGiftCardCode(null);
+    setAppliedGiftCard(null);
+    setServerGiftCardDiscount(0);
+    setGiftCardError("");
     try {
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(PROMO_STORAGE_KEY);
       localStorage.removeItem(APPLIED_COUPON_STORAGE_KEY);
+      localStorage.removeItem(GIFT_CARD_STORAGE_KEY);
     } catch (e) {
       // ignore
     }
@@ -611,7 +771,9 @@ export function CartProvider({ children }) {
   const applyPromoCode = useCallback(
     async (rawCode, customerEmail = "") => {
       setPromoError("");
-      const cleaned = String(rawCode || "").trim().toUpperCase();
+      const cleaned = String(rawCode || "")
+        .trim()
+        .toUpperCase();
       if (!cleaned) {
         setPromoError("Please enter a discount code.");
         return false;
@@ -620,7 +782,11 @@ export function CartProvider({ children }) {
       try {
         const targetCurrency = (
           localeCtx?.market?.currency ||
-          (activeLocale === "us" ? "USD" : activeLocale === "en" ? "GBP" : "EUR")
+          (activeLocale === "us"
+            ? "USD"
+            : activeLocale === "en"
+              ? "GBP"
+              : "EUR")
         ).toUpperCase();
         const res = await fetch("/api/coupons/validate", {
           method: "POST",
@@ -645,7 +811,10 @@ export function CartProvider({ children }) {
           }
           if (data.coupon.is_influencer) {
             setAffiliateCode(data.coupon.code);
-            saveAffiliateToStorage(data.coupon.code, data.coupon.cookie_days || 30);
+            saveAffiliateToStorage(
+              data.coupon.code,
+              data.coupon.cookie_days || 30,
+            );
           }
           setPromoError("");
           return true;
@@ -659,7 +828,7 @@ export function CartProvider({ children }) {
         setPromoLoading(false);
       }
     },
-    [items, activeLocale, localeCtx?.market?.currency, deliveryOption]
+    [items, activeLocale, localeCtx?.market?.currency, deliveryOption],
   );
 
   const removePromoCode = useCallback(() => {
@@ -674,7 +843,96 @@ export function CartProvider({ children }) {
     } catch {}
   }, []);
 
+  /**
+   * Apply a Digital Gift Card code (stored-value credit, stackable with coupons & sales)
+   */
+  const applyGiftCard = useCallback(
+    async (rawCode) => {
+      setGiftCardError("");
+      const cleaned = normalizeGiftCardCode(rawCode);
+      if (!cleaned) {
+        setGiftCardError("Please enter a gift card code.");
+        return false;
+      }
+      setGiftCardLoading(true);
+      try {
+        const targetCurrency = (
+          localeCtx?.market?.currency ||
+          (activeLocale === "us"
+            ? "USD"
+            : activeLocale === "en"
+              ? "GBP"
+              : "EUR")
+        ).toUpperCase();
+
+        // Compute current eligible redeemable base (physical products + shipping after promo)
+        const physicalSum = items
+          .filter((it) => !isGiftCardItem(it))
+          .reduce(
+            (acc, it) =>
+              acc + (Number(it.price) || 0) * (Number(it.quantity) || 1),
+            0,
+          );
+
+        const res = await fetch("/api/gift-cards/validate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            code: cleaned,
+            redeemableAmount: items.length > 0 ? physicalSum : null,
+            currency: targetCurrency,
+            locale: activeLocale,
+          }),
+        });
+        const data = await res.json();
+        if (data?.valid && data?.giftCard) {
+          setGiftCardCode(data.giftCard.code);
+          setAppliedGiftCard(data.giftCard);
+          setServerGiftCardDiscount(Number(data.appliedAmount) || 0);
+          setGiftCardError("");
+          return true;
+        }
+        setGiftCardError(data?.error || "Invalid gift card code.");
+        return false;
+      } catch {
+        setGiftCardError("Could not verify gift card code. Please try again.");
+        return false;
+      } finally {
+        setGiftCardLoading(false);
+      }
+    },
+    [items, activeLocale, localeCtx?.market?.currency],
+  );
+
+  const removeGiftCard = useCallback(() => {
+    setGiftCardCode(null);
+    setAppliedGiftCard(null);
+    setServerGiftCardDiscount(0);
+    setGiftCardError("");
+    try {
+      localStorage.removeItem(GIFT_CARD_STORAGE_KEY);
+    } catch {}
+  }, []);
+
   // ── Calculated properties ──
+  const hasGiftCardItems = useMemo(() => {
+    return items.some((it) => isGiftCardItem(it));
+  }, [items]);
+
+  const isDigitalOnlyCart = useMemo(() => {
+    return items.length > 0 && items.every((it) => isGiftCardItem(it));
+  }, [items]);
+
+  const physicalSubtotal = useMemo(() => {
+    return items
+      .filter((it) => !isGiftCardItem(it))
+      .reduce(
+        (acc, item) =>
+          acc + (Number(item.price) || 0) * (Number(item.quantity) || 1),
+        0,
+      );
+  }, [items]);
+
   const totalItems = useMemo(() => {
     return items.reduce((acc, item) => acc + (Number(item.quantity) || 0), 0);
   }, [items]);
@@ -687,84 +945,196 @@ export function CartProvider({ children }) {
     }, 0);
   }, [items]);
 
-  // Shipping option details
+  // Shipping option details (Digital-only carts always use free instant email delivery)
   const selectedDeliveryDetails = useMemo(() => {
+    if (isDigitalOnlyCart) {
+      return {
+        id: "digital_email",
+        key: "digital_email",
+        label: "Instant Digital Delivery (Email)",
+        menu: "Instant Digital Delivery (Free)",
+        cost: 0,
+        discountPercent: 0,
+        message: "Delivered via email immediately after payment confirmation",
+        enabled: true,
+      };
+    }
     return deliveryOptions[deliveryOption] || Object.values(deliveryOptions)[0];
-  }, [deliveryOptions, deliveryOption]);
+  }, [deliveryOptions, deliveryOption, isDigitalOnlyCart]);
 
   const shipping = useMemo(() => {
+    if (isDigitalOnlyCart) return 0;
     return selectedDeliveryDetails?.cost ?? 0;
-  }, [selectedDeliveryDetails]);
+  }, [selectedDeliveryDetails, isDigitalOnlyCart]);
 
   // Payment gateway status flags for current market
   const isStripeEnabled = Boolean(checkoutSettings?.payments?.stripe?.enabled);
   const isPayPalEnabled = Boolean(checkoutSettings?.payments?.paypal?.enabled);
-  const isQuickPayEnabled = Boolean(checkoutSettings?.payments?.quickPayInCart?.enabled);
-  const isBankTransferEnabled = Boolean(checkoutSettings?.payments?.bankTransfer?.enabled);
+  const isQuickPayEnabled = Boolean(
+    checkoutSettings?.payments?.quickPayInCart?.enabled,
+  );
+  const isBankTransferEnabled = Boolean(
+    checkoutSettings?.payments?.bankTransfer?.enabled,
+  );
 
   // Strict market/country eligibility check for active coupon
   const isCouponEligibleForLocale = useMemo(() => {
     if (!promoCode || !appliedCoupon || !serverPromoValid) return false;
+    if (isDigitalOnlyCart) return false;
     const markets = appliedCoupon.target_markets;
     if (!Array.isArray(markets) || markets.length === 0) return true;
     return markets.map((m) => String(m).toLowerCase()).includes(activeLocale);
-  }, [promoCode, appliedCoupon, serverPromoValid, activeLocale]);
+  }, [
+    promoCode,
+    appliedCoupon,
+    serverPromoValid,
+    activeLocale,
+    isDigitalOnlyCart,
+  ]);
 
   const effectivePromoCode = isCouponEligibleForLocale ? promoCode : null;
-  const effectiveAppliedCoupon = isCouponEligibleForLocale ? appliedCoupon : null;
+  const effectiveAppliedCoupon = isCouponEligibleForLocale
+    ? appliedCoupon
+    : null;
 
-  // Calculate discount based on active server-validated coupon and/or delivery discount (respecting stacking flag & market eligibility)
+  // Calculate discount based on active server-validated coupon and/or delivery discount (never discounts gift card purchases)
   const couponDiscount = useMemo(() => {
-    if (!effectivePromoCode || !effectiveAppliedCoupon) return 0;
+    if (!effectivePromoCode || !effectiveAppliedCoupon || physicalSubtotal <= 0)
+      return 0;
     if (serverCouponDiscount !== null && items.length > 0) {
-      return Math.min(subtotal, Math.max(0, Number(serverCouponDiscount) || 0));
+      return Math.min(
+        physicalSubtotal,
+        Math.max(0, Number(serverCouponDiscount) || 0),
+      );
     }
     if (effectiveAppliedCoupon.discount_type === "fixed") {
-      return Math.min(subtotal, Math.max(0, Number(effectiveAppliedCoupon.discount_value) || 0));
+      return Math.min(
+        physicalSubtotal,
+        Math.max(0, Number(effectiveAppliedCoupon.discount_value) || 0),
+      );
     }
     const pct = Number(effectiveAppliedCoupon.discount_value) || 0;
-    return Math.min(subtotal, Math.round(subtotal * (pct / 100) * 100) / 100);
-  }, [effectivePromoCode, effectiveAppliedCoupon, serverCouponDiscount, items.length, subtotal]);
+    return Math.min(
+      physicalSubtotal,
+      Math.round(physicalSubtotal * (pct / 100) * 100) / 100,
+    );
+  }, [
+    effectivePromoCode,
+    effectiveAppliedCoupon,
+    serverCouponDiscount,
+    items.length,
+    physicalSubtotal,
+  ]);
 
   const deliveryDiscount = useMemo(() => {
+    if (isDigitalOnlyCart || physicalSubtotal <= 0) return 0;
     const canStack =
       !effectivePromoCode ||
       !effectiveAppliedCoupon ||
       Boolean(effectiveAppliedCoupon.allow_stack_with_delivery_discount);
     if (!canStack) return 0;
     if (serverDeliveryDiscount !== null && items.length > 0) {
-      return Math.max(0, Number(serverDeliveryDiscount) || 0);
+      return Math.min(
+        physicalSubtotal,
+        Math.max(0, Number(serverDeliveryDiscount) || 0),
+      );
     }
     const deliveryDiscountPct =
       Number(
         selectedDeliveryDetails?.discountPercent ??
-          (deliveryOption === "delivery_option_discount" ? 5 : 0)
+          (deliveryOption === "delivery_option_discount" ? 5 : 0),
       ) || 0;
-    if (deliveryDiscountPct > 0 && subtotal > 0) {
-      return Math.round(subtotal * (deliveryDiscountPct / 100) * 100) / 100;
+    if (deliveryDiscountPct > 0 && physicalSubtotal > 0) {
+      return (
+        Math.round(physicalSubtotal * (deliveryDiscountPct / 100) * 100) / 100
+      );
     }
     return 0;
-  }, [effectivePromoCode, effectiveAppliedCoupon, serverDeliveryDiscount, items.length, selectedDeliveryDetails, deliveryOption, subtotal]);
+  }, [
+    isDigitalOnlyCart,
+    physicalSubtotal,
+    effectivePromoCode,
+    effectiveAppliedCoupon,
+    serverDeliveryDiscount,
+    items.length,
+    selectedDeliveryDetails,
+    deliveryOption,
+  ]);
 
   const discount = useMemo(() => {
-    return Math.min(subtotal, Math.round((couponDiscount + deliveryDiscount) * 100) / 100);
-  }, [subtotal, couponDiscount, deliveryDiscount]);
+    return Math.min(
+      physicalSubtotal,
+      Math.round((couponDiscount + deliveryDiscount) * 100) / 100,
+    );
+  }, [physicalSubtotal, couponDiscount, deliveryDiscount]);
 
-  // 20% UK VAT included in price
-  const vatIncluded = useMemo(() => {
-    const taxableTotal = Math.max(0, subtotal - discount + shipping);
-    return Math.round(taxableTotal - taxableTotal / 1.2);
+  // Gift card credit (applies AFTER coupons/sales/promos, only on physical items + shipping)
+  const giftCardDiscount = useMemo(() => {
+    if (!canViewGiftCards || !giftCardCode || isDigitalOnlyCart) return 0;
+    const redeemableBase = Math.max(
+      0,
+      Math.round((physicalSubtotal - discount + shipping) * 100) / 100,
+    );
+    if (redeemableBase <= 0) return 0;
+    if (serverGiftCardDiscount > 0) {
+      return Math.min(
+        redeemableBase,
+        Math.round(serverGiftCardDiscount * 100) / 100,
+      );
+    }
+    if (appliedGiftCard && Number(appliedGiftCard.remaining_balance) > 0) {
+      const targetCurrency = (
+        localeCtx?.market?.currency ||
+        (activeLocale === "us" ? "USD" : activeLocale === "en" ? "GBP" : "EUR")
+      ).toUpperCase();
+      if (
+        String(appliedGiftCard.currency || "").toUpperCase() === targetCurrency
+      ) {
+        return Math.min(
+          redeemableBase,
+          Math.round(Number(appliedGiftCard.remaining_balance) * 100) / 100,
+        );
+      }
+    }
+    return 0;
+  }, [
+    canViewGiftCards,
+    giftCardCode,
+    isDigitalOnlyCart,
+    physicalSubtotal,
+    discount,
+    shipping,
+    serverGiftCardDiscount,
+    appliedGiftCard,
+    localeCtx?.market?.currency,
+    activeLocale,
+  ]);
+
+  const totalBeforeGiftCard = useMemo(() => {
+    return Math.max(
+      0,
+      Math.round((subtotal - discount + shipping) * 100) / 100,
+    );
   }, [subtotal, discount, shipping]);
 
   const total = useMemo(() => {
-    return Math.max(0, Math.round((subtotal - discount + shipping) * 100) / 100);
-  }, [subtotal, discount, shipping]);
+    return Math.max(
+      0,
+      Math.round((totalBeforeGiftCard - giftCardDiscount) * 100) / 100,
+    );
+  }, [totalBeforeGiftCard, giftCardDiscount]);
+
+  // 20% UK VAT included in price
+  const vatIncluded = useMemo(() => {
+    return Math.round(total - total / 1.2);
+  }, [total]);
 
   // Generate unique customCartId matching Wall Bed King standard
   // Format: {pid}-{qty}||T={timestamp}||D={delivery_option}
   const customCartId = useMemo(() => {
     const parts = items.map(
-      (item) => `${item.rawId || item.productId || item.id}-${item.quantity || 1}`
+      (item) =>
+        `${item.rawId || item.productId || item.id}-${item.quantity || 1}`,
     );
     const now = new Date();
     const pad = (n) => String(n).padStart(2, "0");
@@ -788,17 +1158,25 @@ export function CartProvider({ children }) {
       const deliveryDiscountPct =
         Number(
           selectedDeliveryDetails?.discountPercent ??
-            (deliveryOption === "delivery_option_discount" ? 5 : 0)
+            (deliveryOption === "delivery_option_discount" ? 5 : 0),
         ) || 0;
       return {
         code: `-${deliveryDiscountPct}%`,
         type: "percent",
         value: deliveryDiscountPct,
-        label: selectedDeliveryDetails?.label || `Discount Delivery (-${deliveryDiscountPct}%)`,
+        label:
+          selectedDeliveryDetails?.label ||
+          `Discount Delivery (-${deliveryDiscountPct}%)`,
       };
     }
     return null;
-  }, [effectivePromoCode, effectiveAppliedCoupon, deliveryDiscount, selectedDeliveryDetails, deliveryOption]);
+  }, [
+    effectivePromoCode,
+    effectiveAppliedCoupon,
+    deliveryDiscount,
+    selectedDeliveryDetails,
+    deliveryOption,
+  ]);
 
   const value = {
     items,
@@ -811,6 +1189,9 @@ export function CartProvider({ children }) {
     clearCart,
     totalItems,
     subtotal,
+    physicalSubtotal,
+    hasGiftCardItems,
+    isDigitalOnlyCart,
     shipping,
     deliveryOption,
     setDeliveryOption,
@@ -825,7 +1206,18 @@ export function CartProvider({ children }) {
     discount,
     couponDiscount,
     deliveryDiscount,
+    giftCardCode: canViewGiftCards ? giftCardCode : null,
+    appliedGiftCard: canViewGiftCards ? appliedGiftCard : null,
+    giftCardDiscount,
+    giftCardLoading,
+    giftCardError,
+    applyGiftCard,
+    removeGiftCard,
+    giftCardsConfig,
+    canViewGiftCards,
+    refreshGiftCardsConfig: loadGiftCardsConfig,
     vatIncluded,
+    totalBeforeGiftCard,
     total,
     promoCode: effectivePromoCode,
     appliedCoupon: effectiveAppliedCoupon,
