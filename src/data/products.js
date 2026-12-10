@@ -1532,31 +1532,33 @@ export function getDynamicFlagshipCabinets(rawItems = RAW_CATALOG) {
 export const FLAGSHIP_TABLES = TABLES_FLAGSHIP_LIST;
 
 export function getDynamicFlagshipTables(rawItems = RAW_CATALOG) {
-  return TABLES_FLAGSHIP_LIST.filter(isProductVisible).map((f) => {
-    const allSlugs = new Set([f.slug, ...(f.aliases || [])].filter(Boolean));
-    let matching = (rawItems || []).filter(
-      (p) =>
-        isProductVisible(p) &&
-        p.parent_category === "tables" &&
-        (allSlugs.has(p.parent_slug) || allSlugs.has(p.slug))
-    );
-    if (matching.length === 0) {
-      matching = (tablesCatalogData?.variants || []).filter(
-        (v) =>
-          isProductVisible(v) &&
-          (allSlugs.has(v.parent_slug) || allSlugs.has(v.slug))
+  return TABLES_FLAGSHIP_LIST.filter(isProductVisible)
+    .map((f) => {
+      const allSlugs = new Set([f.slug, ...(f.aliases || [])].filter(Boolean));
+      const matching = (rawItems || []).filter(
+        (p) =>
+          isProductVisible(p) &&
+          p.parent_category === "tables" &&
+          (allSlugs.has(p.parent_slug) || allSlugs.has(p.slug))
       );
-    }
-    if (matching.length > 0) {
-      const prices = matching
-        .map((m) => Number(m.price_gbp) || 0)
-        .filter((p) => p > 0);
-      const minPrice = prices.length > 0 ? Math.min(...prices) : f.price_gbp;
+
+      // Strictly driven by live visible catalog — if all variants are Hidden in DB, omit the flagship!
+      if (matching.length === 0) {
+        return null;
+      }
+
+      const gbpPrices = matching.map((m) => Number(m.price_gbp) || 0).filter((p) => p > 0);
+      const eurPrices = matching.map((m) => Number(m.price_euro) || 0).filter((p) => p > 0);
+      const usdPrices = matching.map((m) => Number(m.price_usd) || 0).filter((p) => p > 0);
+      const minPrice = gbpPrices.length > 0 ? Math.min(...gbpPrices) : f.price_gbp;
       const first = matching[0];
+
       return {
         ...first,
         ...f,
         price_gbp: minPrice,
+        price_euro: eurPrices.length > 0 ? Math.min(...eurPrices) : first.price_euro || f.price_euro,
+        price_usd: usdPrices.length > 0 ? Math.min(...usdPrices) : first.price_usd || f.price_usd,
         numericPrice: minPrice,
         price: `from £${Math.round(minPrice)}`,
         material: f.material || first.material,
@@ -1570,9 +1572,8 @@ export function getDynamicFlagshipTables(rawItems = RAW_CATALOG) {
         application: f.application || first.application,
         design_style: f.design_style || first.design_style,
       };
-    }
-    return f;
-  });
+    })
+    .filter(Boolean);
 }
 
 // ── FLAGSHIP ACCESSORIES & EXTRAS (LIGHTING, HARDWARE) ──
@@ -1833,18 +1834,9 @@ export function buildCatalog(rawItems = RAW_CATALOG, rawBundles = null) {
   );
   const existingSkus = new Set(combinedItems.map((p) => p.sku).filter(Boolean));
 
-  for (const tv of (tablesCatalogData?.variants || [])) {
-    const tvIdStr = String(tv.id);
-    const isAlreadyPresent =
-      existingSlugs.has(tv.slug) ||
-      existingIds.has(tv.id) ||
-      existingIds.has(tvIdStr) ||
-      (tv.sku && existingSkus.has(tv.sku));
-
-    if (!isAlreadyPresent) {
-      combinedItems.push(tv);
-    }
-  }
+  // NOTE: Do NOT re-inject tablesCatalogData.variants here!
+  // All Smart Tables live in Supabase — re-injecting missing rows from static JSON
+  // would resurrect tables intentionally set to visibility="Hidden" in the database.
 
   for (const sv of SPECIALTY_CATALOG_VARIANTS) {
     const svIdStr = String(sv.id);
@@ -2100,20 +2092,13 @@ export const findProductBySlug = (
     return { ...bundleMatch };
   }
 
-  // 1. Exact match or alias match against ALL Flagship products (checking visible first, then all)
-  let flagshipMatch = allFlagshipsList.find(
+  // 1. Exact match or alias match against ALL Visible Flagship products
+  const flagshipMatch = allFlagshipsList.find(
     (f) =>
       isProductVisible(f) &&
       (f.slug === cleanSlug ||
         (f.aliases && f.aliases.some((a) => a.toLowerCase() === cleanSlug)))
   );
-  if (!flagshipMatch) {
-    flagshipMatch = allFlagshipsList.find(
-      (f) =>
-        f.slug === cleanSlug ||
-        (f.aliases && f.aliases.some((a) => a.toLowerCase() === cleanSlug))
-    );
-  }
   if (flagshipMatch) {
     return { ...flagshipMatch };
   }
@@ -2121,52 +2106,27 @@ export const findProductBySlug = (
   // 2. Special backward compatibility alias for integrated-bed
   if (cleanSlug === "integrated-bed") {
     const integratedFlagship = allFlagshipsList.find(
-      (f) => f.slug === "integrated-vertical-wall-bed"
+      (f) => isProductVisible(f) && f.slug === "integrated-vertical-wall-bed"
     );
     if (integratedFlagship) {
       return { ...integratedFlagship, slug: "integrated-bed" };
     }
   }
 
-  // 3. Search by exact slug or match in catalog (checking visible first, then all)
-  let rawItem = allCatalogList.find(
+  // 3. Search by exact slug or ID in visible catalog only (never resurrect Hidden or deleted items)
+  const rawItem = allCatalogList.find(
     (p) =>
       isProductVisible(p) &&
       (p.slug === cleanSlug ||
         String(p.id) === cleanSlug ||
         `wbk-${p.id}` === cleanSlug)
   );
-  if (!rawItem) {
-    rawItem = allCatalogList.find(
-      (p) =>
-        p.slug === cleanSlug ||
-        String(p.id) === cleanSlug ||
-        `wbk-${p.id}` === cleanSlug
-    );
-  }
 
   if (rawItem) {
     return formatCatalogItem(rawItem);
   }
 
-  // 4. Substring match (checking visible first, then all)
-  let subMatch = allCatalogList.find(
-    (p) =>
-      isProductVisible(p) &&
-      p.slug &&
-      (p.slug.includes(cleanSlug) || cleanSlug.includes(p.slug))
-  );
-  if (!subMatch) {
-    subMatch = allCatalogList.find(
-      (p) =>
-        p.slug && (p.slug.includes(cleanSlug) || cleanSlug.includes(p.slug))
-    );
-  }
-  if (subMatch) {
-    return formatCatalogItem(subMatch);
-  }
-
-  return getFallbackProduct(categorySlug, productSlug);
+  return null;
 };
 
 // Get all matching variant items for the same family/model
@@ -2280,7 +2240,7 @@ export const getProductVariants = (currentProduct, rawCatalog = RAW_CATALOG) => 
       ...(currentProduct.aliases || []),
     ].filter(Boolean));
 
-    let matching = catalog.filter((p) => {
+    const matching = catalog.filter((p) => {
       if (!isProductVisible(p)) return false;
       if (p.parent_category !== "tables") return false;
       return (
@@ -2288,13 +2248,6 @@ export const getProductVariants = (currentProduct, rawCatalog = RAW_CATALOG) => 
         allParentSlugs.has(p.slug)
       );
     });
-    if (matching.length === 0) {
-      matching = (tablesCatalogData?.variants || []).filter(
-        (v) =>
-          isProductVisible(v) &&
-          (allParentSlugs.has(v.parent_slug) || allParentSlugs.has(v.slug))
-      );
-    }
     matching.sort((a, b) => (Number(a.price_gbp) || 0) - (Number(b.price_gbp) || 0));
     return matching.length > 0 ? matching.map(formatCatalogItem) : [formatCatalogItem(currentProduct)];
   }
