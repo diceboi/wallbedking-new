@@ -82,7 +82,7 @@ export function CategoryTileGrid({
           <Link
             key={cat.id || cat.slug || idx}
             href={localizedHref(href)}
-            className={`group relative block w-full overflow-hidden ${cardHeight} bg-[#F4F2F0]`}
+            className={`group relative isolate z-0 block w-full overflow-hidden ${cardHeight} bg-[#F4F2F0]`}
           >
             {/* Background Photography with smooth hover zoom */}
             <img
@@ -93,10 +93,10 @@ export function CategoryTileGrid({
             />
 
             {/* Subtle warm gradient starting from top-left for clear readability */}
-            <div className="absolute inset-0 bg-gradient-to-br from-[#F4F2F0]/85 via-[#F4F2F0]/40 to-transparent z-10 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-br from-[#F4F2F0]/85 via-[#F4F2F0]/40 to-transparent z-[1] pointer-events-none" />
 
             {/* Editorial Content Overlay */}
-            <div className="relative z-20 h-full w-full p-6 sm:p-7 lg:p-8 flex flex-col justify-between items-start">
+            <div className="relative z-[2] h-full w-full p-6 sm:p-7 lg:p-8 flex flex-col justify-between items-start">
               <h3 className="font-new-york text-xl sm:text-2xl lg:text-2xl xl:text-3xl text-wbk-black leading-tight tracking-wide">
                 {title}
               </h3>

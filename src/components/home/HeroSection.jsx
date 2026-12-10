@@ -5,12 +5,23 @@ import Image from "next/image";
 import { IconEyeCheck } from "@tabler/icons-react";
 import { Button } from "@/components/ui/Button";
 import { useLocale } from "@/context/LocaleContext";
+import { useAuth } from "@/context/AuthContext";
 import { usePromotions } from "@/context/PromotionsContext";
 import { getLocalizedCampaignField, normalizeHexColor } from "@/lib/promotions";
+import {
+  HERO_COMPONENTS,
+  getHeroComponentEntry,
+  getHeroComponentById,
+} from "@/components/home/heroes/registry";
 
 export function HeroSection() {
   const { t, locale, localizedHref } = useLocale();
-  const { heroCampaigns, loading: promotionsLoading } = usePromotions();
+  const { isAdmin } = useAuth();
+  const {
+    heroCampaigns,
+    defaultHeroId,
+    loading: promotionsLoading,
+  } = usePromotions();
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -18,19 +29,50 @@ export function HeroSection() {
   const [fontReady, setFontReady] = useState(false);
   const [safetyPassed, setSafetyPassed] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [queryHeroId, setQueryHeroId] = useState(null);
+  const [isLocalEnv, setIsLocalEnv] = useState(false);
   const videoRef = useRef(null);
 
   const hasMultiple = heroCampaigns.length > 1;
 
-  // Mount tracking and font loading check
+  // Mount tracking, local/admin ?hero=<id> preview param, and font loading check
   useEffect(() => {
     setMounted(true);
+    if (typeof window !== "undefined") {
+      const host = window.location.hostname;
+      setIsLocalEnv(
+        process.env.NODE_ENV === "development" ||
+          host === "localhost" ||
+          host === "127.0.0.1"
+      );
+      const param = new URLSearchParams(window.location.search).get("hero");
+      if (param) setQueryHeroId(param);
+    }
     if (typeof document !== "undefined" && document.fonts) {
       document.fonts.ready.then(() => setFontReady(true));
     } else {
       setFontReady(true);
     }
   }, []);
+
+  const canUseQueryPreview = isLocalEnv || isAdmin;
+  const queryHeroEntry =
+    canUseQueryPreview && queryHeroId
+      ? getHeroComponentEntry(queryHeroId)
+      : null;
+
+  const switchQueryPreview = (nextId) => {
+    setQueryHeroId(nextId);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (nextId) {
+        url.searchParams.set("hero", nextId);
+      } else {
+        url.searchParams.delete("hero");
+      }
+      window.history.replaceState({}, "", url.toString());
+    }
+  };
 
   // Safety timer so the user is never stuck in loading state (max 1.8 seconds)
   useEffect(() => {
@@ -65,10 +107,22 @@ export function HeroSection() {
   const activeHero = heroCampaigns[currentIndex] || null;
   const hasPromo = Boolean(activeHero && activeHero.hero_banner?.enabled);
 
+  // Check if active campaign uses a registered custom React Hero component
+  const promoComponentEntry =
+    hasPromo &&
+    activeHero.hero_banner?.mode === "component" &&
+    activeHero.hero_banner?.component_id
+      ? getHeroComponentEntry(activeHero.hero_banner.component_id)
+      : null;
+
+  // If no active campaign, always render the selected Default React Hero component from the registry
+  const isCustomComponentHero = Boolean(promoComponentEntry) || !hasPromo;
+
   // If campaign explicitly sets media_type: "image", it is NEVER a video!
   // If media_type is "video", or not specified but video URL is set: it is a video.
   const isVideo =
     hasPromo &&
+    !promoComponentEntry &&
     activeHero.hero_banner?.media_type !== "image" &&
     (activeHero.hero_banner?.media_type === "video" ||
       isVideoMedia(activeHero.hero_banner?.video) ||
@@ -109,6 +163,57 @@ export function HeroSection() {
     (!hasPromo || !isVideo || videoReady || safetyPassed) &&
     (fontReady || safetyPassed);
 
+  // Safe local/admin URL preview override: ?hero=<component_id>
+  // Lets you live-edit any registered React Hero component locally (or as logged-in Admin)
+  // without touching Supabase or affecting live visitors.
+  if (mounted && queryHeroEntry) {
+    const PreviewHeroComponent = queryHeroEntry.Component;
+    return (
+      <section className="relative w-full overflow-hidden">
+        <div className="fixed bottom-4 left-4 z-50 flex flex-wrap items-center gap-1.5 px-3 py-2 rounded-xl bg-black/85 backdrop-blur-md text-white shadow-2xl border border-white/15 max-w-[92vw]">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-amber-300 mr-1">
+            <IconEyeCheck className="w-3.5 h-3.5 shrink-0" />
+            Hero Preview
+          </span>
+          {HERO_COMPONENTS.map((entry) => {
+            const active = entry.id === queryHeroEntry.id;
+            return (
+              <button
+                key={entry.id}
+                type="button"
+                onClick={() => switchQueryPreview(entry.id)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                  active
+                    ? "bg-amber-400 text-amber-950 font-semibold"
+                    : "bg-white/10 text-white/80 hover:bg-white/20 hover:text-white"
+                }`}
+              >
+                {entry.name}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => switchQueryPreview(null)}
+            title="Exit Hero Preview"
+            className="ml-1 px-2 py-1 rounded-lg text-[11px] text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        <PreviewHeroComponent
+          campaign={null}
+          heroBanner={null}
+          isPreview={true}
+          locale={locale}
+          t={t}
+          localizedHref={localizedHref}
+        />
+      </section>
+    );
+  }
+
   // Early SSR & initial loading guard:
   // If not mounted or promotions are still being verified, render ONLY the dark loading placeholder
   // with the white circular spinner. Next.js SSR will emit this exact container with ZERO
@@ -125,6 +230,54 @@ export function HeroSection() {
 
   // Promotional details (if active)
   const isPreview = Boolean(activeHero?.isPreview);
+
+  // Render registered Custom React Hero component (either for a campaign OR as Default Hero when no campaign is active)
+  if (isCustomComponentHero) {
+    const HeroComponent = promoComponentEntry
+      ? promoComponentEntry.Component
+      : getHeroComponentById(defaultHeroId);
+
+    return (
+      <section
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        className="relative w-full overflow-hidden"
+      >
+        {hasPromo && isPreview && (
+          <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-400 text-amber-950 shadow-lg whitespace-nowrap">
+            <IconEyeCheck className="w-4 h-4 shrink-0" />
+            <span>Admin Preview: Visible only to you!</span>
+          </div>
+        )}
+
+        <HeroComponent
+          campaign={hasPromo ? activeHero : null}
+          heroBanner={hasPromo ? activeHero.hero_banner : null}
+          isPreview={hasPromo && isPreview}
+          locale={locale}
+          t={t}
+          localizedHref={localizedHref}
+        />
+
+        {hasMultiple && (
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+            {heroCampaigns.map((camp, idx) => (
+              <button
+                key={camp.id || idx}
+                onClick={() => setCurrentIndex(idx)}
+                aria-label={`Jump to promotion ${idx + 1}`}
+                className={`h-2 transition-all duration-300 rounded-full cursor-pointer ${
+                  idx === currentIndex
+                    ? "w-8 bg-white shadow"
+                    : "w-2 bg-white/50 hover:bg-white/80"
+                }`}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    );
+  }
   const primaryLink = hasPromo
     ? localizedHref(activeHero.hero_banner?.cta_link || "/products")
     : localizedHref("/products");

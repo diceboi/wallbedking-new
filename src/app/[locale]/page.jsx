@@ -53,36 +53,6 @@ export default async function HomePage({ params }) {
 
       {/* Main Content Flow */}
       <div className="relative z-30 bg-wbk-white rounded-none">
-        {/* About / Intro Section */}
-        <section className="py-24 border-b border-wbk-lightgrey">
-          <Container className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div className="space-y-4">
-              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-wbk-gold">
-                {home.aboutTagline || "About WallBedKing"}
-              </span>
-              <h2 className="font-new-york text-4xl sm:text-5xl text-wbk-black leading-tight">
-                {home.aboutHeading || "What we are up to"}
-              </h2>
-            </div>
-            <div className="space-y-6 text-wbk-black text-base leading-relaxed">
-              <p>
-                {home.aboutDesc ||
-                  "At WallBedKing, we design versatile, space-saving furniture tailored for modern living. Our modular murphy bed systems seamlessly blend elegant aesthetics with precision-engineered mechanisms."}
-              </p>
-              <div>
-                <Button
-                  as="link"
-                  href={mapUrlToLocale("/about", locale)}
-                  variant="secondary"
-                  size="md"
-                >
-                  {home.readMore || "Read More"}
-                </Button>
-              </div>
-            </div>
-          </Container>
-        </section>
-
         {/* Category Selection Grid */}
         <CategoryGrid />
 

@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
-import { getCampaigns, isCampaignActive, isCampaignEligibleForLocale } from "@/lib/promotions";
+import {
+  getCampaigns,
+  getHeroSettings,
+  isCampaignActive,
+  isCampaignEligibleForLocale,
+} from "@/lib/promotions";
 import { supabaseAdmin } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -84,7 +89,11 @@ export async function GET(request) {
     const now = new Date();
     const { searchParams } = new URL(request.url);
     const locale = searchParams.get("locale") || null;
-    const allCampaigns = (await getCampaigns()) || [];
+    const [allCampaignsRaw, heroSettings] = await Promise.all([
+      getCampaigns(),
+      getHeroSettings(),
+    ]);
+    const allCampaigns = allCampaignsRaw || [];
 
     const activeCampaigns = allCampaigns
       .filter((camp) => {
@@ -123,6 +132,7 @@ export async function GET(request) {
       {
         success: true,
         campaigns: activeCampaigns,
+        default_hero_id: heroSettings?.default_hero_id || "default-classic",
         isAdmin,
       },
       { headers: noCacheHeaders }

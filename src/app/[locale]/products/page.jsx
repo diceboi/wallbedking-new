@@ -781,7 +781,7 @@ function ProductsSearchContent() {
             overflowX: "clip",
             overflowY: "visible",
           }}
-          className={`sticky z-20 bg-wbk-white flex flex-col justify-center -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 mb-4 relative ${
+          className={`sticky z-30 bg-wbk-white flex flex-col justify-center -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 mb-4 ${
             isSticky ? "shadow-xs border-b border-wbk-lightgrey/60" : ""
           }`}
         >

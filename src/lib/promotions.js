@@ -1,6 +1,8 @@
 import defaultCampaigns from "@/data/promotional_campaigns.json";
 
 const SETTINGS_KEY = "promotional_campaigns";
+const HERO_SETTINGS_KEY = "hero_settings";
+const FALLBACK_DEFAULT_HERO_ID = "default-classic";
 
 /**
  * Validates and normalizes a CSS hex color string (#RGB or #RRGGBB) to #RRGGBB.
@@ -103,6 +105,88 @@ export async function saveCampaigns(campaigns) {
   }
 
   return true;
+}
+
+/**
+ * Load Homepage Default Hero settings from Supabase checkout_settings.
+ * Determines which registered React Hero component renders when no campaign is active.
+ */
+export async function getHeroSettings({ fresh = false } = {}) {
+  const { url, key } = getSupabaseCredentials();
+  if (url && key) {
+    try {
+      const fetchOpts = {
+        headers: {
+          apikey: key,
+          Authorization: `Bearer ${key}`,
+        },
+      };
+      if (fresh) {
+        fetchOpts.cache = "no-store";
+      } else {
+        fetchOpts.next = { revalidate: 10, tags: ["promotions"] };
+      }
+
+      const res = await fetch(
+        `${url}/rest/v1/checkout_settings?locale=eq.${HERO_SETTINGS_KEY}&select=config`,
+        fetchOpts,
+      );
+      if (res.ok) {
+        const rows = await res.json();
+        const cfg = rows[0]?.config || rows[0]?.settings;
+        if (cfg && typeof cfg.default_hero_id === "string" && cfg.default_hero_id.trim()) {
+          return {
+            default_hero_id: cfg.default_hero_id.trim(),
+            updated_at: cfg.updated_at || null,
+          };
+        }
+      }
+    } catch (e) {
+      console.warn("Could not load hero_settings from Supabase:", e?.message);
+    }
+  }
+  return { default_hero_id: FALLBACK_DEFAULT_HERO_ID, updated_at: null };
+}
+
+/**
+ * Save Homepage Default Hero settings to Supabase checkout_settings.
+ */
+export async function saveHeroSettings({ default_hero_id }) {
+  const { url, key } = getSupabaseCredentials();
+  if (!url || !key) {
+    throw new Error("Supabase credentials not configured");
+  }
+
+  const cleanId =
+    typeof default_hero_id === "string" && default_hero_id.trim()
+      ? default_hero_id.trim()
+      : FALLBACK_DEFAULT_HERO_ID;
+
+  const payload = {
+    locale: HERO_SETTINGS_KEY,
+    config: {
+      default_hero_id: cleanId,
+      updated_at: new Date().toISOString(),
+    },
+  };
+
+  const res = await fetch(`${url}/rest/v1/checkout_settings`, {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!res.ok) {
+    const errorText = await res.text();
+    throw new Error(`Failed to save hero settings: ${res.status} ${errorText}`);
+  }
+
+  return payload.config;
 }
 
 /**

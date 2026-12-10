@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { revalidateTag, revalidatePath } from "next/cache";
-import { getCampaigns, saveCampaigns } from "@/lib/promotions";
+import {
+  getCampaigns,
+  saveCampaigns,
+  getHeroSettings,
+  saveHeroSettings,
+} from "@/lib/promotions";
 
 function revalidatePromotionsCache() {
   try {
@@ -25,11 +30,15 @@ const noCacheHeaders = {
  */
 export async function GET() {
   try {
-    const campaigns = await getCampaigns({ fresh: true });
+    const [campaigns, heroSettings] = await Promise.all([
+      getCampaigns({ fresh: true }),
+      getHeroSettings({ fresh: true }),
+    ]);
     return NextResponse.json(
       {
         success: true,
         campaigns: Array.isArray(campaigns) ? campaigns : [],
+        default_hero_id: heroSettings?.default_hero_id || "default-classic",
       },
       { headers: noCacheHeaders }
     );
@@ -54,6 +63,26 @@ export async function POST(req) {
       return NextResponse.json(
         { success: false, error: "Invalid payload" },
         { status: 400, headers: noCacheHeaders }
+      );
+    }
+
+    // Handle updating the Default Homepage Hero component independently
+    if (
+      typeof body.default_hero_id === "string" &&
+      !body.campaign &&
+      !Array.isArray(body.campaigns)
+    ) {
+      const savedHero = await saveHeroSettings({
+        default_hero_id: body.default_hero_id,
+      });
+      revalidatePromotionsCache();
+      return NextResponse.json(
+        {
+          success: true,
+          message: "Default homepage hero updated successfully",
+          default_hero_id: savedHero.default_hero_id,
+        },
+        { headers: noCacheHeaders }
       );
     }
 
@@ -124,6 +153,26 @@ export async function DELETE(req) {
       return NextResponse.json(
         { success: false, error: "Campaign ID is required" },
         { status: 400, headers: noCacheHeaders }
+      );
+    }
+
+    // Handle updating the Default Homepage Hero component independently
+    if (
+      typeof body.default_hero_id === "string" &&
+      !body.campaign &&
+      !Array.isArray(body.campaigns)
+    ) {
+      const savedHero = await saveHeroSettings({
+        default_hero_id: body.default_hero_id,
+      });
+      revalidatePromotionsCache();
+      return NextResponse.json(
+        {
+          success: true,
+          message: "Default homepage hero updated successfully",
+          default_hero_id: savedHero.default_hero_id,
+        },
+        { headers: noCacheHeaders }
       );
     }
 

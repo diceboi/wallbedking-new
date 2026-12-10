@@ -1,4 +1,28 @@
 {
+  "home": {
+    "christmasHeroTitle": "Pre-Christmas SALE - 10% off everything until Friday!",
+    "heroTitle": "Modular Murphy Beds",
+    "heroSubtitle": "Space-saving, handcrafted wall beds engineered for seamless everyday living.",
+    "shopCollection": "Shop Collection",
+    "exploreModels": "Explore Models",
+    "aboutTagline": "About WallBedKing",
+    "aboutHeading": "What we are up to",
+    "aboutDesc": "At WallBedKing, we design versatile, space-saving furniture tailored for modern living. Our modular murphy bed systems seamlessly blend elegant aesthetics with precision-engineered mechanisms.",
+    "readMore": "Read More",
+    "popularTitle": "Popular products",
+    "allProducts": "All products",
+    "openBed": "Open Bed",
+    "closeBed": "Close Bed",
+    "dragToRotate": "← Drag to rotate 3D view →",
+    "scrollToExplore": "Scroll to explore",
+    "newProduct": "NEW PRODUCT",
+    "morphySofa": "Morphy™ Sofa",
+    "clothTexture": "Cloth texture in multiple colors",
+    "startConfigurator": "Start configurator",
+    "explore": "Explore",
+    "addToExistingBed": "Add to your existing bed",
+    "viewMorphyBeds": "Explore MORPHY™ Beds"
+  },
   "topbar": {
     "freeDelivery": "Free UK Mainland Delivery",
     "freeDeliveryShort": "Free UK Delivery",
@@ -112,7 +136,25 @@
     "items": "items",
     "cabinetEnclosure": "+ Cabinet",
     "includeCabinet": "With Cabinet",
-    "bedOnly": "Bed Only"
+    "bedOnly": "Bed Only",
+    "exploreAll": "",
+    "allSizes": "",
+    "format": "",
+    "style": "",
+    "size": "",
+    "color": "",
+    "includeSofa": "",
+    "excludeSofa": "",
+    "download": "",
+    "currency": "",
+    "availableSizes": "",
+    "sizeAvailableSizes": "",
+    "sizes": "",
+    "selectColor": "",
+    "selectOrientation": "",
+    "tags": "",
+    "of": "",
+    "popularSearches": ""
   },
   "cart": {
     "title": "Shopping Cart",
@@ -231,29 +273,6 @@
     "finalizingPayPal": "Finalizing your PayPal payment...",
     "loadingPayPal": "Loading PayPal payment options..."
   },
-  "home": {
-    "heroTitle": "Modular Murphy Beds",
-    "heroSubtitle": "Space-saving, handcrafted wall beds engineered for seamless everyday living.",
-    "shopCollection": "Shop Collection",
-    "exploreModels": "Explore Models",
-    "aboutTagline": "About WallBedKing",
-    "aboutHeading": "What we are up to",
-    "aboutDesc": "At WallBedKing, we design versatile, space-saving furniture tailored for modern living. Our modular murphy bed systems seamlessly blend elegant aesthetics with precision-engineered mechanisms.",
-    "readMore": "Read More",
-    "popularTitle": "Popular products",
-    "allProducts": "All products",
-    "openBed": "Open Bed",
-    "closeBed": "Close Bed",
-    "dragToRotate": "← Drag to rotate 3D view →",
-    "scrollToExplore": "Scroll to explore",
-    "newProduct": "NEW PRODUCT",
-    "morphySofa": "Morphy™ Sofa",
-    "clothTexture": "Cloth texture in multiple colors",
-    "startConfigurator": "Start configurator",
-    "explore": "Explore",
-    "addToExistingBed": "Add to your existing bed",
-    "viewMorphyBeds": "Explore MORPHY™ Beds"
-  },
   "categories": {
     "morphyBeds": "MORPHY™ Beds",
     "traditionalBeds": "Clearance",
@@ -289,7 +308,14 @@
     "allTags": "All Tags",
     "acousticBooths": "Acoustic Pods",
     "allAcousticBooths": "All Acoustic Pods",
-    "moonchair": "Moonchair"
+    "moonchair": "Moonchair",
+    "showing": "",
+    "item": "",
+    "items": "",
+    "allCategories": "",
+    "browseByCollection": "",
+    "exploreCategories": "",
+    "resetFilters": ""
   },
   "product": {
     "regionUnavailableBadge": "Regional Availability",
@@ -451,7 +477,22 @@
     "didntReceiveEmail": "Didn't receive the email? Try again",
     "forgotPasswordDesc": "Enter the email associated with your account and we'll send you a password reset link to create a new password.",
     "sendingLink": "Sending Link...",
-    "secureAuth": "Secure authentication powered by Supabase"
+    "secureAuth": "Secure authentication powered by Supabase",
+    "customerAccount": "",
+    "welcomeBack": "",
+    "myOrders": "",
+    "savedConfigs": "",
+    "deliveryAddresses": "",
+    "accountSettings": "",
+    "signOut": "",
+    "fullNameLabel": "",
+    "forgotPassword": "",
+    "resetPasswordBtn": "",
+    "passwordLabel": "",
+    "viewDashboard": "",
+    "passwordRecoveryActive": "",
+    "setPassword": "",
+    "submitting": ""
   },
   "reviews": {
     "title": "Reviews",
@@ -494,7 +535,11 @@
     "errorRequired": "Please provide your name and review details.",
     "allProductsReviews": "Wallbedking reviews (all products)",
     "badge": "Independent Verified Feedback",
-    "basedOnGoogle": "Based on Google & Verified Customer Reviews"
+    "basedOnGoogle": "Based on Google & Verified Customer Reviews",
+    "rangeLabel": "",
+    "loadMore": "",
+    "showAll": "",
+    "allReviewsCount": ""
   },
   "morphy": {
     "featuresBadge": "System Innovations & Features",
@@ -744,7 +789,8 @@
     "pStep4Desc": "Flat-packed cartons are delivered to your threshold, engineered to easily fit through narrow doors, hallways, and elevators.",
     "harlowCollectTitle": "Collecting In Person from Harlow?",
     "harlowCollectDesc": "Our central warehouse is conveniently situated in Harlow, Essex (CM20 2HU) just off the M11, north of London. Please ensure you arrange an appointment at least 24 hours in advance so our warehouse team can have your order staged and ready for pickup.",
-    "bookAppointmentBtn": "Book Collection Appointment"
+    "bookAppointmentBtn": "Book Collection Appointment",
+    "faqClearSearch": ""
   },
   "footer": {
     "tagline": "The UK's leading manufacturer of high-quality modular wall bed mechanisms.",
@@ -884,7 +930,8 @@
     "foundResults": "found",
     "noResults": "No products found matching your search.",
     "tryAdjusting": "Try checking the spelling or adjust your filters to see more results.",
-    "clearFilters": "Clear all filters"
+    "clearFilters": "Clear all filters",
+    "searchResultsDesc": ""
   },
   "tradePage": {
     "heroBadge": "European Engineering & Commercial Partnerships",

@@ -20,8 +20,13 @@ import {
   IconSparkles,
   IconLoader2,
   IconCopy,
+  IconCode,
 } from "@tabler/icons-react";
 import { normalizeHexColor } from "@/lib/promotions";
+import {
+  HERO_COMPONENTS,
+  DEFAULT_HERO_COMPONENT_ID,
+} from "@/components/home/heroes/registry";
 
 export const STOREFRONT_LANGUAGES = [
   { code: "en", label: "UK English (Default)", flag: "🇬🇧" },
@@ -205,6 +210,12 @@ export function PromotionalCampaignModal({
         },
         hero_banner: {
           enabled: Boolean(campaign.hero_banner?.enabled),
+          mode:
+            campaign.hero_banner?.mode === "component"
+              ? "component"
+              : "standard",
+          component_id:
+            campaign.hero_banner?.component_id || DEFAULT_HERO_COMPONENT_ID,
           badge: campaign.hero_banner?.badge || "",
           badge_bg_color: campaign.hero_banner?.badge_bg_color || "#2D5A27",
           badge_text_color: campaign.hero_banner?.badge_text_color || "#FFFFFF",
@@ -243,6 +254,7 @@ export function PromotionalCampaignModal({
 
   const [topBarLang, setTopBarLang] = useState("en");
   const [heroLang, setHeroLang] = useState("en");
+  const [showComponentPropsEditor, setShowComponentPropsEditor] = useState(false);
 
   const [translatingTopBar, setTranslatingTopBar] = useState(false);
   const [translatingHero, setTranslatingHero] = useState(false);
@@ -1690,6 +1702,125 @@ export function PromotionalCampaignModal({
 
                 {form.hero_banner?.enabled && (
                   <div className="space-y-4 p-4 rounded-xl border border-gray-200 bg-white">
+                    {/* Hero Mode Switcher: Custom React Component vs Standard Image/Video Banner */}
+                    <div className="space-y-3 pb-4 border-b border-gray-100">
+                      <span className="text-xs font-bold text-gray-900 block">
+                        Hero Display Type
+                      </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => updateHero("mode", "component")}
+                          className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                            form.hero_banner?.mode === "component"
+                              ? "border-violet-600 bg-violet-50/70 ring-1 ring-violet-500/30"
+                              : "border-gray-200 bg-gray-50/50 hover:border-gray-300"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 text-xs font-bold text-gray-900">
+                            <IconCode className="w-4 h-4 text-violet-600 shrink-0" />
+                            <span>Custom React Component</span>
+                          </div>
+                          <p className="text-[11px] text-gray-500 mt-1">
+                            Pick any coded Hero component from{" "}
+                            <code>src/components/home/heroes/</code>
+                          </p>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => updateHero("mode", "standard")}
+                          className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                            form.hero_banner?.mode !== "component"
+                              ? "border-wbk-green bg-emerald-50/50 ring-1 ring-wbk-green/30"
+                              : "border-gray-200 bg-gray-50/50 hover:border-gray-300"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 text-xs font-bold text-gray-900">
+                            <IconPhoto className="w-4 h-4 text-wbk-green shrink-0" />
+                            <span>Standard Image / Video Banner</span>
+                          </div>
+                          <p className="text-[11px] text-gray-500 mt-1">
+                            Classic centered background photo or video with text &amp; CTA fields
+                          </p>
+                        </button>
+                      </div>
+
+                      {/* Component Selector Grid */}
+                      {form.hero_banner?.mode === "component" && (
+                        <div className="space-y-2.5 pt-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-600">
+                              Select Registered Hero Component
+                            </span>
+                            <span className="text-[10px] text-gray-400">
+                              Registry: src/components/home/heroes/registry.js
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            {HERO_COMPONENTS.map((hero) => {
+                              const selected =
+                                (form.hero_banner?.component_id ||
+                                  DEFAULT_HERO_COMPONENT_ID) === hero.id;
+                              return (
+                                <button
+                                  key={hero.id}
+                                  type="button"
+                                  onClick={() =>
+                                    updateHero("component_id", hero.id)
+                                  }
+                                  className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                                    selected
+                                      ? "border-violet-600 bg-violet-50 shadow-xs"
+                                      : "border-gray-200 bg-white hover:border-gray-400"
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between gap-1.5">
+                                    <span className="text-xs font-bold text-gray-900">
+                                      {hero.name}
+                                    </span>
+                                    {selected && (
+                                      <IconCheck className="w-4 h-4 text-violet-600 shrink-0" />
+                                    )}
+                                  </div>
+                                  <p className="text-[11px] text-gray-500 mt-1 leading-snug line-clamp-2">
+                                    {hero.description}
+                                  </p>
+                                  <code className="block text-[10px] text-gray-400 mt-2 truncate">
+                                    {hero.file}
+                                  </code>
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          <div className="pt-1 flex items-center justify-between text-[11px] text-gray-500">
+                            <span>
+                              Your component automatically receives{" "}
+                              <code>campaign</code>, <code>heroBanner</code>,{" "}
+                              <code>locale</code>, <code>t</code>, and{" "}
+                              <code>localizedHref</code>.
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setShowComponentPropsEditor((v) => !v)
+                              }
+                              className="text-violet-700 font-semibold hover:underline shrink-0 ml-2 cursor-pointer"
+                            >
+                              {showComponentPropsEditor
+                                ? "Hide optional text/image fields"
+                                : "Edit optional text/image props"}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {(form.hero_banner?.mode !== "component" ||
+                      showComponentPropsEditor) && (
+                      <>
                     {/* Multilingual Selector for Hero Content */}
                     <div className="flex flex-col gap-2 pb-3 border-b border-gray-100">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2305,6 +2436,8 @@ export function PromotionalCampaignModal({
                         </div>
                       </div>
                     </div>
+                      </>
+                    )}
                   </div>
                 )}
               </div>

@@ -19,7 +19,7 @@ import { getStorefrontCategories } from "@/lib/categories-db";
 import { ProductCatalogProvider } from "@/context/ProductCatalogContext";
 import { CategoriesProvider } from "@/context/CategoriesContext";
 import { PromotionsProvider } from "@/context/PromotionsContext";
-import { getCampaigns, isCampaignActive } from "@/lib/promotions";
+import { getCampaigns, getHeroSettings, isCampaignActive } from "@/lib/promotions";
 import { cookies } from "next/headers";
 import { AnalyticsScripts } from "@/components/analytics/AnalyticsScripts";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
@@ -59,13 +59,19 @@ export const metadata = {
 };
 
 export default async function RootLayout({ children }) {
-  const [initialProducts, initialCategories, initialBundles, allCampaigns] =
-    await Promise.all([
-      getStorefrontProducts(),
-      getStorefrontCategories(),
-      getStorefrontBundles(),
-      getCampaigns().catch(() => []),
-    ]);
+  const [
+    initialProducts,
+    initialCategories,
+    initialBundles,
+    allCampaigns,
+    heroSettings,
+  ] = await Promise.all([
+    getStorefrontProducts(),
+    getStorefrontCategories(),
+    getStorefrontBundles(),
+    getCampaigns().catch(() => []),
+    getHeroSettings().catch(() => ({ default_hero_id: "default-classic" })),
+  ]);
 
   const now = new Date();
   let isAdmin = false;
@@ -194,7 +200,10 @@ export default async function RootLayout({ children }) {
                 initialBundles={initialBundles}
               >
                 <CategoriesProvider initialCategories={initialCategories}>
-                  <PromotionsProvider initialCampaigns={initialActiveCampaigns}>
+                  <PromotionsProvider
+                    initialCampaigns={initialActiveCampaigns}
+                    initialDefaultHeroId={heroSettings?.default_hero_id || "default-classic"}
+                  >
                     <CartProvider>
                       <WholesaleProvider>
                         <MenuContextProvider>

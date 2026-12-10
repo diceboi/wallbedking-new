@@ -12,10 +12,17 @@ import {
 
 const PromotionsContext = createContext(null);
 
-export function PromotionsProvider({ children, initialCampaigns = [] }) {
+export function PromotionsProvider({
+  children,
+  initialCampaigns = [],
+  initialDefaultHeroId = "default-classic",
+}) {
   const { isAdmin, session } = useAuth();
   const localeContext = useLocale();
   const locale = localeContext?.locale || "en";
+  const [defaultHeroId, setDefaultHeroId] = useState(
+    initialDefaultHeroId || "default-classic",
+  );
   const [campaigns, setCampaigns] = useState(() => {
     if (typeof window !== "undefined") {
       try {
@@ -66,6 +73,9 @@ export function PromotionsProvider({ children, initialCampaigns = [] }) {
         if (data.success && Array.isArray(data.campaigns)) {
           setCampaigns(data.campaigns);
           setClientCampaignsCache(data.campaigns);
+          if (typeof data.default_hero_id === "string" && data.default_hero_id.trim()) {
+            setDefaultHeroId(data.default_hero_id.trim());
+          }
           try {
             localStorage.setItem(`wbk_campaigns_cache_${locale}`, JSON.stringify(data.campaigns));
           } catch {}
@@ -121,6 +131,7 @@ export function PromotionsProvider({ children, initialCampaigns = [] }) {
       loading,
       topBarCampaign,
       heroCampaigns,
+      defaultHeroId,
       hasActiveCampaign: campaigns.length > 0,
       isProductPromoted,
       getPromotionalPrice,
@@ -131,6 +142,7 @@ export function PromotionsProvider({ children, initialCampaigns = [] }) {
       loading,
       topBarCampaign,
       heroCampaigns,
+      defaultHeroId,
       isProductPromoted,
       getPromotionalPrice,
       fetchPromotions,
@@ -152,6 +164,7 @@ export function usePromotions() {
       loading: false,
       topBarCampaign: null,
       heroCampaigns: [],
+      defaultHeroId: "default-classic",
       hasActiveCampaign: false,
       isProductPromoted: () => false,
       getPromotionalPrice: (_p, base) => ({

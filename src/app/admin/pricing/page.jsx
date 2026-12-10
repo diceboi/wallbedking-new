@@ -18,13 +18,22 @@ import {
   IconCopy,
   IconClock,
   IconInfoCircle,
+  IconCode,
+  IconLoader2,
 } from "@tabler/icons-react";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { PromotionalCampaignModal } from "@/components/admin/PromotionalCampaignModal";
 import { isCampaignActive } from "@/lib/promotions";
+import {
+  HERO_COMPONENTS,
+  DEFAULT_HERO_COMPONENT_ID,
+  getHeroComponentEntry,
+} from "@/components/home/heroes/registry";
 
 export default function AdminPricingPage() {
   const [campaigns, setCampaigns] = useState([]);
+  const [defaultHeroId, setDefaultHeroId] = useState(DEFAULT_HERO_COMPONENT_ID);
+  const [savingDefaultHero, setSavingDefaultHero] = useState(false);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [filterTab, setFilterTab] = useState("all"); // "all" | "active" | "preview" | "inactive" | "expired"
@@ -40,6 +49,9 @@ export default function AdminPricingPage() {
       if (data.success && Array.isArray(data.campaigns)) {
         setCampaigns(data.campaigns);
       }
+      if (data.success && typeof data.default_hero_id === "string") {
+        setDefaultHeroId(data.default_hero_id);
+      }
     } catch (e) {
       console.error("Failed to fetch campaigns:", e);
       setMessage({ type: "error", text: "Failed to load promotional campaigns." });
@@ -47,6 +59,39 @@ export default function AdminPricingPage() {
       setLoading(false);
     }
   }, []);
+
+  const handleSelectDefaultHero = async (heroId) => {
+    if (!heroId || heroId === defaultHeroId) return;
+    setSavingDefaultHero(true);
+    try {
+      const res = await fetch("/api/admin/promotions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ default_hero_id: heroId }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setDefaultHeroId(data.default_hero_id || heroId);
+        const entry = getHeroComponentEntry(heroId);
+        setMessage({
+          type: "success",
+          text: `Default homepage hero switched to "${entry?.name || heroId}".`,
+        });
+      } else {
+        setMessage({
+          type: "error",
+          text: data.error || "Failed to update default homepage hero.",
+        });
+      }
+    } catch (e) {
+      setMessage({
+        type: "error",
+        text: e?.message || "Failed to update default homepage hero.",
+      });
+    } finally {
+      setSavingDefaultHero(false);
+    }
+  };
 
   useEffect(() => {
     fetchCampaigns();
@@ -280,6 +325,76 @@ export default function AdminPricingPage() {
         <div className="text-xs text-amber-900 leading-relaxed">
           <span className="font-bold">Admin Preview Mode: </span>
           When a campaign is set to <span className="font-semibold text-amber-800">"Admin Preview"</span>, storefront visitors only see regular prices and normal banners. As a logged-in administrator, you will see the campaign live on the storefront with an admin preview indicator, allowing safe pre-launch testing.
+        </div>
+      </div>
+
+      {/* Default Homepage Hero Component Selector (when no campaign is active) */}
+      <div className="p-5 rounded-2xl bg-white border border-gray-200 shadow-xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-2">
+              <IconCode className="w-4 h-4 text-violet-600" />
+              <h2 className="text-sm font-bold text-gray-900 font-poppins">
+                Default Homepage Hero Component
+              </h2>
+              {savingDefaultHero && (
+                <IconLoader2 className="w-3.5 h-3.5 animate-spin text-violet-600" />
+              )}
+            </div>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Displayed on the homepage whenever no promotional campaign hero is active. Add new custom React Hero components in{" "}
+              <code className="px-1.5 py-0.5 bg-gray-100 rounded text-[11px] text-gray-800">
+                src/components/home/heroes/registry.js
+              </code>
+              .
+            </p>
+          </div>
+          <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200">
+            Active: {getHeroComponentEntry(defaultHeroId)?.name || defaultHeroId}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {HERO_COMPONENTS.map((hero) => {
+            const isSelected = defaultHeroId === hero.id;
+            return (
+              <button
+                key={hero.id}
+                type="button"
+                disabled={savingDefaultHero}
+                onClick={() => handleSelectDefaultHero(hero.id)}
+                className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer disabled:opacity-60 ${
+                  isSelected
+                    ? "border-violet-600 bg-violet-50/60 ring-1 ring-violet-500/30 shadow-xs"
+                    : "border-gray-200 bg-gray-50/50 hover:border-gray-400 hover:bg-white"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className="text-xs font-bold text-gray-900">
+                    {hero.name}
+                  </span>
+                  {isSelected ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-600 text-white shrink-0">
+                      <IconCheck className="w-3 h-3" />
+                      Default
+                    </span>
+                  ) : (
+                    <span className="text-[10px] font-medium text-gray-400 shrink-0">
+                      Select
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-gray-600 mt-1 leading-relaxed line-clamp-2">
+                  {hero.description}
+                </p>
+                <div className="mt-2.5 flex items-center justify-between gap-2">
+                  <code className="text-[10px] text-gray-500 truncate">
+                    {hero.file}
+                  </code>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -533,13 +648,26 @@ export default function AdminPricingPage() {
                       )}
 
                       {camp.hero_banner?.enabled && (
-                        <div
-                          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-gray-200 bg-gray-50 text-[11px] text-gray-700"
-                          title={`Hero Banner: "${camp.hero_banner.headline}"`}
-                        >
-                          <IconPhoto className="w-3.5 h-3.5 text-gray-500" />
-                          <span>Hero Banner</span>
-                        </div>
+                        camp.hero_banner?.mode === "component" && camp.hero_banner?.component_id ? (
+                          <div
+                            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-violet-200 bg-violet-50 text-[11px] text-violet-800 font-medium"
+                            title={`Custom React Hero Component: ${camp.hero_banner.component_id}`}
+                          >
+                            <IconCode className="w-3.5 h-3.5 text-violet-600" />
+                            <span>
+                              {getHeroComponentEntry(camp.hero_banner.component_id)?.name ||
+                                camp.hero_banner.component_id}
+                            </span>
+                          </div>
+                        ) : (
+                          <div
+                            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-gray-200 bg-gray-50 text-[11px] text-gray-700"
+                            title={`Hero Banner: "${camp.hero_banner.headline}"`}
+                          >
+                            <IconPhoto className="w-3.5 h-3.5 text-gray-500" />
+                            <span>Hero Banner</span>
+                          </div>
+                        )
                       )}
                     </div>
 
