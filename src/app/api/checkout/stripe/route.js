@@ -34,7 +34,7 @@ export async function POST(request) {
     const referenceId =
       orderId && String(orderId).startsWith("WBK-")
         ? orderId
-        : await generateOrderNumber();
+        : await generateOrderNumber({ locale });
     const paymentConfig = getPaymentConfig(locale, currency);
     const targetCurrencyLower = paymentConfig.stripeCurrency;
     const clientEmail = (customerEmail || customer?.email || "")

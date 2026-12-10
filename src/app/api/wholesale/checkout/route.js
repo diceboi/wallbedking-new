@@ -148,7 +148,10 @@ export async function POST(request) {
     }
 
     const effectiveCurrency = resolvedCurrency || "USD";
-    const orderId = await generateOrderNumber();
+    const orderId = await generateOrderNumber({
+      locale: authState.partner.wholesaleMarket || locale,
+      wholesale: true,
+    });
     const paymentConfig = getPaymentConfig(authState.partner.wholesaleMarket || locale, effectiveCurrency);
 
     const resolvedCompany = String(companyName || authState.partner.companyName || "").trim();

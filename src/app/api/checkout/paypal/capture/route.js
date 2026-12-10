@@ -217,7 +217,8 @@ export async function POST(request) {
           company_entity: effectiveEntity,
         };
 
-        const newOrderId = orderId || (await generateOrderNumber());
+        const newOrderId =
+          orderId || (await generateOrderNumber({ locale: effectiveLocale }));
         const orderAmount = Number(total || captureData?.amount?.value || 0);
 
         const newOrderRecord = {

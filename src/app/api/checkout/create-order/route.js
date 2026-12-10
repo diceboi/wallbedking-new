@@ -140,7 +140,7 @@ export async function POST(request) {
       customer.name ||
       "Valued Customer";
 
-    const orderId = await generateOrderNumber();
+    const orderId = await generateOrderNumber({ locale });
 
     const resolvedAffiliateCode = String(
       affiliateCode ||

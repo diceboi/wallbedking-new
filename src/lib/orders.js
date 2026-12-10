@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { supabaseAdmin } from "@/lib/supabase";
 import { ALL_PRODUCTS, RAW_CATALOG } from "@/data/products";
 import {
@@ -47,64 +48,79 @@ export const DELIVERY_OPTIONS = {
 
 export const PROMO_CODES = {};
 
-const LEGACY_RANDOM_IDS = new Set([
-  "WBK-170692",
-  "WBK-837390",
-  "WBK-289712",
-  "WBK-848749",
-  "WBK-435497",
-  "WBK-435336",
-  "WBK-811614",
-  "WBK-844907",
-  "WBK-665523",
-  "WBK-842190",
-  "WBK-629511",
-]);
+// Safe Base32 alphabet (excludes 0/O and 1/I/L to prevent phone/print confusion)
+const ORDER_TOKEN_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+
+const MARKET_PREFIX_MAP = {
+  en: "UK",
+  uk: "UK",
+  gb: "UK",
+  us: "US",
+  de: "DE",
+  fr: "FR",
+  es: "ES",
+  it: "IT",
+  por: "PT",
+  pt: "PT",
+};
+
+function resolveOrderMarketCode({ locale = "en", wholesale = false } = {}) {
+  if (wholesale) return "WS";
+  const key = String(locale || "en").trim().toLowerCase();
+  return MARKET_PREFIX_MAP[key] || "UK";
+}
+
+function randomOrderToken(length = 4) {
+  const bytes = crypto.randomBytes(length * 2);
+  let out = "";
+  const alphaLen = ORDER_TOKEN_ALPHABET.length;
+  for (let i = 0; i < bytes.length && out.length < length; i++) {
+    out += ORDER_TOKEN_ALPHABET[bytes[i] % alphaLen];
+  }
+  return out;
+}
 
 /**
- * Generate sequential order reference starting from WBK-1000 (e.g. WBK-1000, WBK-1001...)
+ * Generate non-sequential, market- and date-aware order reference:
+ * Format: WBK-<MARKET><YYMM>-<TOKEN>  (e.g. WBK-UK2612-7K9P, WBK-DE2612-4M8R, WBK-WS2612-9C3X)
+ * - Hides total order volume from competitors/customers
+ * - Safe Base32 random token (excludes 0/O/1/I/L) with DB uniqueness check
  */
-export async function generateOrderNumber() {
-  const START_NUMBER = 1000;
-  try {
-    if (supabaseAdmin) {
+export async function generateOrderNumber(options = {}) {
+  const opts = typeof options === "string" ? { locale: options } : options || {};
+  const marketCode = resolveOrderMarketCode(opts);
+  const now = new Date();
+  const yy = String(now.getUTCFullYear()).slice(-2);
+  const mm = String(now.getUTCMonth() + 1).padStart(2, "0");
+  const prefix = `WBK-${marketCode}${yy}${mm}`;
+
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const tokenLen = attempt < 6 ? 4 : 5;
+    const candidate = `${prefix}-${randomOrderToken(tokenLen)}`;
+
+    if (!supabaseAdmin) return candidate;
+
+    try {
       const { data, error } = await supabaseAdmin
         .from("orders")
         .select("id")
-        .like("id", "WBK-%");
+        .eq("id", candidate)
+        .maybeSingle();
 
-      if (!error && Array.isArray(data) && data.length > 0) {
-        let maxSequential = 0;
-        for (const row of data) {
-          if (!row?.id) continue;
-          const match = row.id.match(/^WBK-(\d+)$/);
-          if (match) {
-            const num = parseInt(match[1], 10);
-            // Sequential orders start at 1000. Ignore legacy 6-digit random orders.
-            if (
-              num >= START_NUMBER &&
-              (num < 100000 || !LEGACY_RANDOM_IDS.has(row.id))
-            ) {
-              if (num > maxSequential) {
-                maxSequential = num;
-              }
-            }
-          }
-        }
-
-        if (maxSequential >= START_NUMBER) {
-          return `WBK-${maxSequential + 1}`;
-        }
+      if (error) {
+        console.warn("[generateOrderNumber] Uniqueness check notice:", error.message);
+        return candidate;
       }
+      if (!data) {
+        return candidate;
+      }
+    } catch (err) {
+      console.error("[generateOrderNumber] Error checking order uniqueness:", err);
+      return candidate;
     }
-  } catch (err) {
-    console.error(
-      "[generateOrderNumber] Error querying sequential orders:",
-      err,
-    );
   }
 
-  return `WBK-${START_NUMBER}`;
+  return `${prefix}-${randomOrderToken(6)}`;
 }
 
 /**
