@@ -177,16 +177,41 @@ export async function recordAffiliateClick(rawCode, { locale = "en", landingPath
   const code = normalizeCouponCode(rawCode);
   if (!code) return null;
   const clicksMap = await getAffiliateClicksMap();
-  const prev = clicksMap[code] || { total: 0, byLocale: {}, lastClickAt: null };
+  const prev = clicksMap[code] || { total: 0, byLocale: {}, byDate: {}, recentClicks: [], lastClickAt: null };
   const loc = String(locale || "en").toLowerCase();
+  const nowIso = new Date().toISOString();
+  const dayKey = nowIso.slice(0, 10); // YYYY-MM-DD
+  const cleanLanding = String(landingPath || "").slice(0, 180);
+
+  // Merge daily click counter and keep the most recent 90 days
+  const nextByDate = {
+    ...(prev.byDate || {}),
+    [dayKey]: (Number(prev.byDate?.[dayKey]) || 0) + 1,
+  };
+  const sortedDateKeys = Object.keys(nextByDate).sort();
+  if (sortedDateKeys.length > 90) {
+    for (const oldKey of sortedDateKeys.slice(0, sortedDateKeys.length - 90)) {
+      delete nextByDate[oldKey];
+    }
+  }
+
+  // Keep the most recent 40 click events for the admin activity log
+  const prevRecent = Array.isArray(prev.recentClicks) ? prev.recentClicks : [];
+  const nextRecent = [
+    { at: nowIso, locale: loc, landingPath: cleanLanding || `/${loc}` },
+    ...prevRecent,
+  ].slice(0, 40);
+
   const next = {
     total: (Number(prev.total) || 0) + 1,
     byLocale: {
       ...(prev.byLocale || {}),
       [loc]: (Number(prev.byLocale?.[loc]) || 0) + 1,
     },
-    lastClickAt: new Date().toISOString(),
-    lastLandingPath: String(landingPath || "").slice(0, 180),
+    byDate: nextByDate,
+    recentClicks: nextRecent,
+    lastClickAt: nowIso,
+    lastLandingPath: cleanLanding,
   };
   clicksMap[code] = next;
   await writeSettingsRow(AFFILIATE_CLICKS_KEY, { clicks: clicksMap });
@@ -598,7 +623,10 @@ export async function computeCouponsAnalytics(coupons = []) {
     statsByCode[code] = {
       clicks: totalClicks,
       clicksByLocale: clickRec.byLocale || {},
+      clicksByDate: clickRec.byDate || {},
+      recentClicks: Array.isArray(clickRec.recentClicks) ? clickRec.recentClicks : [],
       lastClickAt: clickRec.lastClickAt || null,
+      lastLandingPath: clickRec.lastLandingPath || null,
       ordersCount: validOrderCount,
       paidOrdersCount: paidOrderCount,
       conversionRate,

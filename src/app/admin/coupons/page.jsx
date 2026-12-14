@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
+import Link from "next/link";
 import {
   IconTicket,
   IconPlus,
@@ -8,29 +9,25 @@ import {
   IconTrash,
   IconCopy,
   IconCheck,
-  IconUpload,
   IconRefresh,
   IconDownload,
-  IconUsers,
-  IconClick,
   IconShoppingBag,
-  IconCoin,
   IconX,
-  IconLink,
   IconLoader2,
   IconSparkles,
-  IconCash,
+  IconArrowRight,
+  IconTag,
 } from "@tabler/icons-react";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 
 const MARKETS = [
-  { id: "en", label: "UK (GBP)", domain: "https://wallbedking.co.uk" },
-  { id: "us", label: "US (USD)", domain: "https://www.wallbedking.com" },
-  { id: "de", label: "DE (EUR)", domain: "https://www.wallbedking.com" },
-  { id: "fr", label: "FR (EUR)", domain: "https://www.wallbedking.com" },
-  { id: "es", label: "ES (EUR)", domain: "https://www.wallbedking.com" },
-  { id: "it", label: "IT (EUR)", domain: "https://www.wallbedking.com" },
-  { id: "por", label: "POR (EUR)", domain: "https://www.wallbedking.com" },
+  { id: "en", label: "UK (GBP)" },
+  { id: "us", label: "US (USD)" },
+  { id: "de", label: "DE (EUR)" },
+  { id: "fr", label: "FR (EUR)" },
+  { id: "es", label: "ES (EUR)" },
+  { id: "it", label: "IT (EUR)" },
+  { id: "por", label: "POR (EUR)" },
 ];
 
 const CATEGORIES = [
@@ -52,12 +49,7 @@ function formatCurrencyMap(map = {}) {
     .join(" • ");
 }
 
-function buildAffiliateUrl(code, marketId = "en") {
-  const m = MARKETS.find((x) => x.id === marketId) || MARKETS[0];
-  return `${m.domain}/${m.id}?ref=${encodeURIComponent(code)}`;
-}
-
-const EMPTY_FORM = {
+const EMPTY_COUPON_FORM = {
   id: "",
   code: "",
   active: true,
@@ -75,15 +67,7 @@ const EMPTY_FORM = {
   one_per_customer: false,
   start_date: "",
   end_date: "",
-  is_influencer: true,
-  influencer_name: "",
-  influencer_handle: "",
-  influencer_email: "",
-  influencer_avatar: "",
-  influencer_message: "",
-  commission_percent: 5,
-  auto_apply_on_ref: true,
-  cookie_days: 30,
+  is_influencer: false,
 };
 
 export default function AdminCouponsPage() {
@@ -91,20 +75,14 @@ export default function AdminCouponsPage() {
   const [analytics, setAnalytics] = useState({});
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [linkMarket, setLinkMarket] = useState("en");
+  const [typeFilter, setTypeFilter] = useState("all"); // all | standard | influencer
   const [copiedId, setCopiedId] = useState("");
   const [feedback, setFeedback] = useState(null);
 
-  // Create / Edit Modal
+  // Create / Edit Modal (Standard Discount Coupons ONLY)
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const [form, setForm] = useState(EMPTY_COUPON_FORM);
   const [saving, setSaving] = useState(false);
-  const [uploadingAvatar, setUploadingAvatar] = useState(false);
-
-  // Payout Modal
-  const [payoutModalCoupon, setPayoutModalCoupon] = useState(null);
-  const [payoutForm, setPayoutForm] = useState({ amount: "", currency: "GBP", note: "" });
-  const [savingPayout, setSavingPayout] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -117,7 +95,7 @@ export default function AdminCouponsPage() {
       }
     } catch (err) {
       console.error("Failed loading coupons:", err);
-      setFeedback({ type: "error", text: "Failed to load coupons & affiliates." });
+      setFeedback({ type: "error", text: "Failed to load coupons." });
     } finally {
       setLoading(false);
     }
@@ -129,42 +107,49 @@ export default function AdminCouponsPage() {
 
   const totals = useMemo(() => {
     let activeCount = 0;
-    let totalClicks = 0;
+    let standardCount = 0;
+    let influencerCount = 0;
     let totalOrders = 0;
     for (const c of coupons) {
       if (c.active) activeCount++;
+      if (c.is_influencer) influencerCount++;
+      else standardCount++;
       const st = analytics[c.code];
-      if (st) {
-        totalClicks += Number(st.clicks || 0);
-        totalOrders += Number(st.ordersCount || 0);
-      }
+      if (st) totalOrders += Number(st.ordersCount || 0);
     }
-    const convRate = totalClicks > 0 ? Math.round((totalOrders / totalClicks) * 1000) / 10 : 0;
-    return { activeCount, totalClicks, totalOrders, convRate };
+    return { activeCount, standardCount, influencerCount, totalOrders };
   }, [coupons, analytics]);
 
   const filteredCoupons = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return coupons;
-    return coupons.filter(
-      (c) =>
+    return coupons.filter((c) => {
+      if (typeFilter === "standard" && c.is_influencer) return false;
+      if (typeFilter === "influencer" && !c.is_influencer) return false;
+      if (!q) return true;
+      return (
         String(c.code || "").toLowerCase().includes(q) ||
+        String(c.description || "").toLowerCase().includes(q) ||
         String(c.influencer_name || "").toLowerCase().includes(q) ||
-        String(c.influencer_handle || "").toLowerCase().includes(q) ||
-        String(c.influencer_email || "").toLowerCase().includes(q) ||
-        String(c.description || "").toLowerCase().includes(q)
-    );
-  }, [coupons, search]);
+        String(c.influencer_handle || "").toLowerCase().includes(q)
+      );
+    });
+  }, [coupons, search, typeFilter]);
 
   const openCreateModal = () => {
-    setForm({ ...EMPTY_FORM, fixed_amounts: { GBP: 50, EUR: 50, USD: 50 } });
+    setForm({
+      ...EMPTY_COUPON_FORM,
+      fixed_amounts: { GBP: 50, EUR: 50, USD: 50 },
+      is_influencer: false,
+    });
     setIsModalOpen(true);
   };
 
   const openEditModal = (c) => {
+    if (c.is_influencer) return;
     setForm({
-      ...EMPTY_FORM,
+      ...EMPTY_COUPON_FORM,
       ...c,
+      is_influencer: false,
       fixed_amounts: {
         GBP: c.fixed_amounts?.GBP ?? c.discount_value ?? 50,
         EUR: c.fixed_amounts?.EUR ?? c.discount_value ?? 50,
@@ -175,28 +160,6 @@ export default function AdminCouponsPage() {
       end_date: c.end_date ? String(c.end_date).slice(0, 10) : "",
     });
     setIsModalOpen(true);
-  };
-
-  const handleAvatarUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadingAvatar(true);
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("bucket", "ProductImages");
-      fd.append("folder", "influencers");
-      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || "Upload failed");
-      }
-      setForm((prev) => ({ ...prev, influencer_avatar: data.url }));
-    } catch (err) {
-      setFeedback({ type: "error", text: `Avatar upload failed: ${err.message}` });
-    } finally {
-      setUploadingAvatar(false);
-    }
   };
 
   const toggleArrayValue = (field, val) => {
@@ -216,6 +179,9 @@ export default function AdminCouponsPage() {
     try {
       const payload = {
         ...form,
+        is_influencer: false,
+        commission_percent: 0,
+        auto_apply_on_ref: false,
         start_date: form.start_date ? new Date(`${form.start_date}T00:00:00Z`).toISOString() : null,
         end_date: form.end_date ? new Date(`${form.end_date}T23:59:59Z`).toISOString() : null,
       };
@@ -240,6 +206,7 @@ export default function AdminCouponsPage() {
   };
 
   const handleDeleteCoupon = async (coupon) => {
+    if (coupon.is_influencer) return;
     if (!confirm(`Delete coupon "${coupon.code}"?`)) return;
     try {
       const res = await fetch(`/api/admin/coupons?id=${encodeURIComponent(coupon.id)}`, {
@@ -257,6 +224,7 @@ export default function AdminCouponsPage() {
   };
 
   const handleToggleActive = async (coupon) => {
+    if (coupon.is_influencer) return;
     try {
       const res = await fetch("/api/admin/coupons", {
         method: "POST",
@@ -271,37 +239,6 @@ export default function AdminCouponsPage() {
     } catch {}
   };
 
-  const handleRecordPayout = async (e) => {
-    e.preventDefault();
-    if (!payoutModalCoupon || !payoutForm.amount) return;
-    setSavingPayout(true);
-    try {
-      const res = await fetch("/api/admin/coupons", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "record_payout",
-          code: payoutModalCoupon.code,
-          amount: Number(payoutForm.amount),
-          currency: payoutForm.currency,
-          note: payoutForm.note,
-        }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setCoupons(data.coupons || []);
-        setAnalytics(data.analytics || {});
-        setPayoutModalCoupon(null);
-        setPayoutForm({ amount: "", currency: "GBP", note: "" });
-        setFeedback({ type: "success", text: `Recorded payout for ${payoutModalCoupon.code}.` });
-      }
-    } catch (err) {
-      setFeedback({ type: "error", text: err.message });
-    } finally {
-      setSavingPayout(false);
-    }
-  };
-
   const handleCopy = (text, key) => {
     try {
       navigator.clipboard.writeText(text);
@@ -313,20 +250,17 @@ export default function AdminCouponsPage() {
   const handleExportCsv = () => {
     const header = [
       "Code",
+      "Type",
       "Active",
-      "Influencer Name",
-      "Handle",
-      "Email",
+      "Description",
       "Discount",
-      "Commission %",
-      "Clicks",
+      "Markets",
       "Orders",
-      "Conversion %",
       "Revenue",
-      "Commission Earned",
-      "Paid Out",
+      "Start Date",
+      "End Date",
     ];
-    const rows = coupons.map((c) => {
+    const rows = filteredCoupons.map((c) => {
       const st = analytics[c.code] || {};
       const discStr =
         c.discount_type === "fixed"
@@ -334,18 +268,15 @@ export default function AdminCouponsPage() {
           : `${c.discount_value}%`;
       return [
         c.code,
+        c.is_influencer ? "Influencer" : "Standard",
         c.active ? "Yes" : "No",
-        c.influencer_name || "",
-        c.influencer_handle || "",
-        c.influencer_email || "",
+        c.description || c.influencer_name || "",
         discStr,
-        c.commission_percent || 0,
-        st.clicks || 0,
+        c.target_markets?.length ? c.target_markets.join(", ") : "All",
         st.ordersCount || 0,
-        `${st.conversionRate || 0}%`,
         formatCurrencyMap(st.revenueByCurrency),
-        formatCurrencyMap(st.commissionByCurrency),
-        formatCurrencyMap(st.paidOutByCurrency),
+        c.start_date || "",
+        c.end_date || "",
       ]
         .map((v) => `"${String(v).replace(/"/g, '""')}"`)
         .join(",");
@@ -355,7 +286,7 @@ export default function AdminCouponsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `wbk-coupons-affiliates-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `wbk-coupons-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -363,8 +294,8 @@ export default function AdminCouponsPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 font-poppins">
       <AdminPageHeader
-        title="Coupons & Influencer Affiliates"
-        subtitle="Create custom discount codes, influencer avatar popups, affiliate links (?ref=CODE), commission rules, and track conversions."
+        title="Discount Coupons"
+        subtitle="Create and manage standard promo codes. Influencer affiliate codes are shown here for overview and managed exclusively under Influencers."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -386,10 +317,10 @@ export default function AdminCouponsPage() {
             <button
               type="button"
               onClick={openCreateModal}
-              className="px-4 py-2 bg-wbk-black hover:bg-wbk-green text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 bg-wbk-black hover:bg-wbk-gold hover:text-wbk-black text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <IconPlus size={15} />
-              <span>New Coupon / Influencer</span>
+              <span>New Coupon</span>
             </button>
           </div>
         }
@@ -424,49 +355,64 @@ export default function AdminCouponsPage() {
         </div>
         <div className="bg-white border border-wbk-lightgrey p-4">
           <div className="flex items-center justify-between text-xs text-wbk-brown">
-            <span>Affiliate Clicks</span>
-            <IconClick size={16} className="text-wbk-gold" />
+            <span>Standard Coupons</span>
+            <IconTag size={16} className="text-wbk-gold" />
           </div>
-          <div className="text-2xl font-bold text-wbk-black mt-1">{totals.totalClicks}</div>
+          <div className="text-2xl font-bold text-wbk-black mt-1">{totals.standardCount}</div>
         </div>
         <div className="bg-white border border-wbk-lightgrey p-4">
           <div className="flex items-center justify-between text-xs text-wbk-brown">
-            <span>Attributed Orders</span>
+            <span>Influencer Codes</span>
+            <IconSparkles size={16} className="text-wbk-gold" />
+          </div>
+          <div className="mt-1 flex items-baseline justify-between gap-2">
+            <span className="text-2xl font-bold text-wbk-black">{totals.influencerCount}</span>
+            <Link
+              href="/admin/influencers"
+              className="text-[11px] font-semibold text-wbk-black hover:text-wbk-gold inline-flex items-center gap-0.5"
+            >
+              <span>Manage</span>
+              <IconArrowRight size={12} />
+            </Link>
+          </div>
+        </div>
+        <div className="bg-white border border-wbk-lightgrey p-4">
+          <div className="flex items-center justify-between text-xs text-wbk-brown">
+            <span>Total Redemptions</span>
             <IconShoppingBag size={16} className="text-wbk-gold" />
           </div>
           <div className="text-2xl font-bold text-wbk-black mt-1">{totals.totalOrders}</div>
         </div>
-        <div className="bg-white border border-wbk-lightgrey p-4">
-          <div className="flex items-center justify-between text-xs text-wbk-brown">
-            <span>Avg Conversion</span>
-            <IconCoin size={16} className="text-wbk-gold" />
-          </div>
-          <div className="text-2xl font-bold text-wbk-black mt-1">{totals.convRate}%</div>
-        </div>
       </div>
 
-      {/* Filter & Link Market Toolbar */}
+      {/* Filter Toolbar */}
       <div className="bg-white border border-wbk-lightgrey p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by code, influencer name, @handle, or email..."
+          placeholder="Search by coupon code or description..."
           className="px-3 py-1.5 text-xs border border-wbk-lightgrey focus:border-wbk-black outline-none w-full sm:w-80"
         />
-        <div className="flex items-center gap-2 text-xs">
-          <span className="text-wbk-brown">Copy affiliate link for market:</span>
-          <select
-            value={linkMarket}
-            onChange={(e) => setLinkMarket(e.target.value)}
-            className="px-2.5 py-1.5 border border-wbk-lightgrey bg-white text-xs font-semibold outline-none"
-          >
-            {MARKETS.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.label}
-              </option>
-            ))}
-          </select>
+        <div className="flex items-center gap-1.5 text-xs">
+          {[
+            { id: "all", label: `All (${coupons.length})` },
+            { id: "standard", label: `Standard (${totals.standardCount})` },
+            { id: "influencer", label: `Influencer (${totals.influencerCount})` },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setTypeFilter(tab.id)}
+              className={`px-3 py-1.5 border text-[11px] font-semibold cursor-pointer transition-colors ${
+                typeFilter === tab.id
+                  ? "bg-wbk-black text-white border-wbk-black"
+                  : "bg-white text-wbk-brown border-wbk-lightgrey hover:border-wbk-black hover:text-wbk-black"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -475,14 +421,18 @@ export default function AdminCouponsPage() {
         {loading ? (
           <div className="py-12 text-center text-xs text-wbk-brown flex items-center justify-center gap-2">
             <IconLoader2 size={18} className="animate-spin" />
-            <span>Loading coupons & affiliate stats...</span>
+            <span>Loading coupons...</span>
           </div>
         ) : filteredCoupons.length === 0 ? (
           <div className="py-14 text-center space-y-3">
             <IconTicket size={32} className="mx-auto text-wbk-brown/40" />
-            <p className="text-sm font-semibold text-wbk-black">No coupons or influencers yet</p>
+            <p className="text-sm font-semibold text-wbk-black">No coupons found</p>
             <p className="text-xs text-wbk-brown max-w-md mx-auto">
-              Create your first influencer coupon code with custom discount rules, avatar photo, commission rate, and shareable affiliate link.
+              Create a standard promo code here, or manage influencer codes under{" "}
+              <Link href="/admin/influencers" className="underline font-semibold text-wbk-black">
+                Influencers
+              </Link>
+              .
             </p>
             <button
               type="button"
@@ -496,62 +446,71 @@ export default function AdminCouponsPage() {
           <table className="w-full text-left text-xs">
             <thead className="bg-[#F8F7F5] border-b border-wbk-lightgrey text-[10px] uppercase tracking-wider text-wbk-brown">
               <tr>
-                <th className="py-3 px-4">Code & Influencer</th>
-                <th className="py-3 px-4">Offer & Rules</th>
-                <th className="py-3 px-4">Performance</th>
-                <th className="py-3 px-4">Revenue & Commission</th>
+                <th className="py-3 px-4">Code &amp; Type</th>
+                <th className="py-3 px-4">Discount &amp; Rules</th>
+                <th className="py-3 px-4">Validity</th>
+                <th className="py-3 px-4">Usage &amp; Revenue</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-wbk-lightgrey/60">
               {filteredCoupons.map((c) => {
                 const st = analytics[c.code] || {};
-                const affUrl = buildAffiliateUrl(c.code, linkMarket);
+                const isExpired = Boolean(c.end_date && Date.now() > new Date(c.end_date).getTime());
+
                 return (
                   <tr key={c.id} className="hover:bg-[#FCFBF9]">
                     <td className="py-3.5 px-4">
-                      <div className="flex items-center gap-3">
-                        {c.influencer_avatar ? (
-                          <img
-                            src={c.influencer_avatar}
-                            alt={c.influencer_name || c.code}
-                            className="w-10 h-10 rounded-full object-cover border border-wbk-lightgrey shrink-0"
-                          />
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-mono font-bold text-sm text-wbk-black">{c.code}</span>
+                        {c.is_influencer ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold uppercase bg-amber-100 text-amber-900 rounded-full">
+                            <IconSparkles size={10} />
+                            Influencer
+                          </span>
                         ) : (
-                          <div className="w-10 h-10 rounded-full bg-[#F4F2F0] border border-wbk-lightgrey flex items-center justify-center text-xs font-bold text-wbk-black shrink-0">
-                            {(c.influencer_name?.[0] || c.code?.[0] || "C").toUpperCase()}
-                          </div>
+                          <span className="px-2 py-0.5 text-[10px] font-semibold uppercase bg-[#F4F2F0] text-wbk-brown rounded-full">
+                            Standard
+                          </span>
                         )}
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono font-bold text-sm text-wbk-black">{c.code}</span>
-                            <button
-                              type="button"
-                              onClick={() => handleToggleActive(c)}
-                              className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-full cursor-pointer ${
-                                c.active
-                                  ? "bg-emerald-100 text-emerald-800"
-                                  : "bg-gray-100 text-gray-500"
-                              }`}
-                            >
-                              {c.active ? "Active" : "Paused"}
-                            </button>
-                          </div>
-                          {c.is_influencer && (c.influencer_name || c.influencer_handle) && (
-                            <div className="text-[11px] text-wbk-black font-medium mt-0.5">
-                              {c.influencer_name}{" "}
-                              {c.influencer_handle && (
-                                <span className="text-wbk-brown">{c.influencer_handle}</span>
-                              )}
-                            </div>
-                          )}
-                          {c.influencer_email && (
-                            <div className="text-[10px] text-wbk-brown font-mono">
-                              Portal: {c.influencer_email}
-                            </div>
-                          )}
-                        </div>
+                        {c.is_influencer ? (
+                          <span
+                            className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-full ${
+                              !c.active
+                                ? "bg-gray-100 text-gray-500"
+                                : isExpired
+                                  ? "bg-red-100 text-red-700"
+                                  : "bg-emerald-100 text-emerald-800"
+                            }`}
+                          >
+                            {!c.active ? "Paused" : isExpired ? "Expired" : "Active"}
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleToggleActive(c)}
+                            className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-full cursor-pointer ${
+                              !c.active
+                                ? "bg-gray-100 text-gray-500"
+                                : isExpired
+                                  ? "bg-red-100 text-red-700"
+                                  : "bg-emerald-100 text-emerald-800"
+                            }`}
+                          >
+                            {!c.active ? "Paused" : isExpired ? "Expired" : "Active"}
+                          </button>
+                        )}
                       </div>
+                      {c.is_influencer ? (
+                        <div className="text-[11px] text-wbk-brown mt-1">
+                          Partner: <strong className="text-wbk-black">{c.influencer_name || "—"}</strong>
+                          {c.influencer_handle ? ` (${c.influencer_handle})` : ""}
+                        </div>
+                      ) : (
+                        c.description && (
+                          <div className="text-[11px] text-wbk-brown mt-1">{c.description}</div>
+                        )
+                      )}
                     </td>
 
                     <td className="py-3.5 px-4 space-y-1">
@@ -559,15 +518,12 @@ export default function AdminCouponsPage() {
                         {c.discount_type === "fixed"
                           ? `Fixed £${c.fixed_amounts?.GBP || 0} / €${c.fixed_amounts?.EUR || 0} / $${c.fixed_amounts?.USD || 0}`
                           : `${c.discount_value}% OFF`}
-                        {c.commission_percent > 0 && (
-                          <span className="ml-2 px-1.5 py-0.5 bg-amber-100 text-amber-900 text-[10px] font-semibold">
-                            {c.commission_percent}% Comm.
-                          </span>
-                        )}
                       </div>
                       <div className="flex flex-wrap gap-1 text-[10px]">
                         <span className="px-1.5 py-0.5 bg-[#F4F2F0] text-wbk-brown">
-                          {c.target_markets?.length ? c.target_markets.map((m) => m.toUpperCase()).join(", ") : "All Markets"}
+                          {c.target_markets?.length
+                            ? c.target_markets.map((m) => m.toUpperCase()).join(", ")
+                            : "All Markets"}
                         </span>
                         {c.target_categories?.length > 0 && (
                           <span className="px-1.5 py-0.5 bg-[#F4F2F0] text-wbk-brown">
@@ -590,80 +546,73 @@ export default function AdminCouponsPage() {
                               : "bg-red-50 text-red-700"
                           }`}
                         >
-                          {c.allow_stack_with_delivery_discount ? "Stacks w/ -5% Deliv" : "No -5% Deliv Stack"}
+                          {c.allow_stack_with_delivery_discount
+                            ? "Stacks w/ -5% Deliv"
+                            : "No -5% Deliv Stack"}
                         </span>
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-4 whitespace-nowrap">
-                      <div className="text-wbk-black">
-                        <strong>{st.clicks || 0}</strong> clicks • <strong>{st.ordersCount || 0}</strong> orders
+                    <td className="py-3.5 px-4 text-[11px] text-wbk-brown whitespace-nowrap">
+                      <div>Start: {c.start_date ? String(c.start_date).slice(0, 10) : "Immediate"}</div>
+                      <div className={isExpired ? "text-red-600 font-semibold" : ""}>
+                        End: {c.end_date ? String(c.end_date).slice(0, 10) : "No expiry"}
                       </div>
-                      <div className="text-[11px] text-wbk-brown">
-                        Conv. rate: <strong className="text-wbk-black">{st.conversionRate || 0}%</strong>
-                        {c.max_uses ? ` • Max ${c.max_uses}` : ""}
-                      </div>
+                      {c.max_uses && <div>Max uses: {c.max_uses}</div>}
                     </td>
 
                     <td className="py-3.5 px-4 whitespace-nowrap">
+                      <div className="text-wbk-black">
+                        <strong>{st.ordersCount || 0}</strong> orders
+                      </div>
                       <div className="text-[11px] text-wbk-brown">
                         Sales: <strong className="text-wbk-black">{formatCurrencyMap(st.revenueByCurrency)}</strong>
                       </div>
-                      <div className="text-[11px] text-emerald-800">
-                        Comm: <strong>{formatCurrencyMap(st.commissionByCurrency)}</strong>
-                      </div>
-                      {Object.keys(st.paidOutByCurrency || {}).length > 0 && (
-                        <div className="text-[10px] text-wbk-brown">
-                          Paid out: {formatCurrencyMap(st.paidOutByCurrency)}
-                        </div>
-                      )}
                     </td>
 
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(affUrl, `link-${c.id}`)}
-                          title={affUrl}
-                          className="px-2.5 py-1.5 border border-wbk-lightgrey hover:border-wbk-black bg-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                      {c.is_influencer ? (
+                        <Link
+                          href={`/admin/influencers?code=${encodeURIComponent(c.code)}`}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF5EA] hover:bg-wbk-black hover:text-white border border-wbk-gold/50 text-wbk-black text-[11px] font-semibold transition-colors"
                         >
-                          {copiedId === `link-${c.id}` ? (
-                            <IconCheck size={13} className="text-emerald-600" />
-                          ) : (
-                            <IconLink size={13} />
-                          )}
-                          <span>{copiedId === `link-${c.id}` ? "Copied!" : "Link"}</span>
-                        </button>
-                        {c.is_influencer && (
+                          <IconSparkles size={13} className="text-wbk-gold" />
+                          <span>Manage in Influencers</span>
+                          <IconArrowRight size={13} />
+                        </Link>
+                      ) : (
+                        <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
-                            onClick={() => {
-                              setPayoutModalCoupon(c);
-                              setPayoutForm({ amount: "", currency: "GBP", note: "" });
-                            }}
-                            title="Record Commission Payout"
-                            className="p-1.5 border border-wbk-lightgrey hover:border-emerald-700 hover:text-emerald-800 bg-white cursor-pointer"
+                            onClick={() => handleCopy(c.code, `code-${c.id}`)}
+                            title="Copy code"
+                            className="px-2.5 py-1.5 border border-wbk-lightgrey hover:border-wbk-black bg-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                           >
-                            <IconCash size={14} />
+                            {copiedId === `code-${c.id}` ? (
+                              <IconCheck size={13} className="text-emerald-600" />
+                            ) : (
+                              <IconCopy size={13} />
+                            )}
+                            <span>{copiedId === `code-${c.id}` ? "Copied" : "Copy"}</span>
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(c)}
-                          title="Edit"
-                          className="p-1.5 border border-wbk-lightgrey hover:border-wbk-black bg-white cursor-pointer"
-                        >
-                          <IconEdit size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteCoupon(c)}
-                          title="Delete"
-                          className="p-1.5 border border-wbk-lightgrey hover:border-red-600 hover:text-red-600 bg-white cursor-pointer"
-                        >
-                          <IconTrash size={14} />
-                        </button>
-                      </div>
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(c)}
+                            title="Edit coupon"
+                            className="p-1.5 border border-wbk-lightgrey hover:border-wbk-black bg-white cursor-pointer"
+                          >
+                            <IconEdit size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteCoupon(c)}
+                            title="Delete coupon"
+                            className="p-1.5 border border-wbk-lightgrey hover:border-red-600 hover:text-red-600 bg-white cursor-pointer"
+                          >
+                            <IconTrash size={14} />
+                          </button>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 );
@@ -673,15 +622,15 @@ export default function AdminCouponsPage() {
         )}
       </div>
 
-      {/* ── CREATE / EDIT COUPON & INFLUENCER MODAL ── */}
+      {/* ── CREATE / EDIT STANDARD COUPON MODAL ── */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white border border-wbk-lightgrey w-full max-w-3xl max-h-[92vh] overflow-y-auto shadow-2xl">
+          <div className="bg-white border border-wbk-lightgrey w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
             <div className="sticky top-0 z-10 bg-white border-b border-wbk-lightgrey px-6 py-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <IconSparkles size={18} className="text-wbk-gold" />
+                <IconTicket size={18} className="text-wbk-gold" />
                 <h2 className="font-new-york text-xl text-wbk-black">
-                  {form.id ? `Edit Coupon: ${form.code}` : "Create Coupon / Influencer Partner"}
+                  {form.id ? `Edit Coupon: ${form.code}` : "Create Standard Discount Coupon"}
                 </h2>
               </div>
               <button
@@ -694,7 +643,7 @@ export default function AdminCouponsPage() {
             </div>
 
             <form onSubmit={handleSaveCoupon} className="p-6 space-y-6 text-xs">
-              {/* Section 1: Code & Discount */}
+              {/* 1. Code & Discount */}
               <div className="space-y-4">
                 <h3 className="text-[11px] font-bold uppercase tracking-wider text-wbk-black border-b border-wbk-lightgrey pb-1.5">
                   1. Coupon Code &amp; Discount
@@ -708,9 +657,12 @@ export default function AdminCouponsPage() {
                         required
                         value={form.code}
                         onChange={(e) =>
-                          setForm({ ...form, code: e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, "") })
+                          setForm({
+                            ...form,
+                            code: e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ""),
+                          })
                         }
-                        placeholder="e.g. ANNA10"
+                        placeholder="e.g. WELCOME10"
                         className="w-full px-3 py-2 border border-wbk-lightgrey focus:border-wbk-black outline-none font-mono font-bold uppercase"
                       />
                       <button
@@ -752,9 +704,8 @@ export default function AdminCouponsPage() {
                       />
                     </div>
                   ) : (
-                    <div>
-                      <label className="block font-semibold mb-1">Status</label>
-                      <label className="flex items-center gap-2 py-2 cursor-pointer">
+                    <div className="flex items-end pb-2">
+                      <label className="inline-flex items-center gap-2 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={form.active}
@@ -765,6 +716,17 @@ export default function AdminCouponsPage() {
                       </label>
                     </div>
                   )}
+                </div>
+
+                <div>
+                  <label className="block font-semibold mb-1">Internal Description (optional)</label>
+                  <input
+                    type="text"
+                    value={form.description}
+                    onChange={(e) => setForm({ ...form, description: e.target.value })}
+                    placeholder="e.g. Newsletter welcome code or customer goodwill discount"
+                    className="w-full px-3 py-2 border border-wbk-lightgrey focus:border-wbk-black outline-none"
+                  />
                 </div>
 
                 {form.discount_type === "fixed" && (
@@ -830,176 +792,10 @@ export default function AdminCouponsPage() {
                 </div>
               </div>
 
-              {/* Section 2: Influencer & Avatar Settings */}
-              <div className="space-y-4 p-4 bg-[#FAF8F5] border border-wbk-lightgrey">
-                <div className="flex items-center justify-between border-b border-wbk-lightgrey pb-2">
-                  <h3 className="text-[11px] font-bold uppercase tracking-wider text-wbk-black flex items-center gap-1.5">
-                    <IconUsers size={15} className="text-wbk-gold" />
-                    <span>2. Influencer Profile, Avatar &amp; Affiliate Settings</span>
-                  </h3>
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={form.is_influencer}
-                      onChange={(e) => setForm({ ...form, is_influencer: e.target.checked })}
-                      className="accent-wbk-black"
-                    />
-                    <span className="font-semibold">Influencer / Affiliate Campaign</span>
-                  </label>
-                </div>
-
-                {form.is_influencer && (
-                  <div className="space-y-4">
-                    {/* Avatar Upload Row */}
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                      <div className="relative w-16 h-16 rounded-full bg-white border-2 border-wbk-gold overflow-hidden shrink-0 flex items-center justify-center">
-                        {form.influencer_avatar ? (
-                          <img
-                            src={form.influencer_avatar}
-                            alt="Influencer avatar"
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <span className="text-lg font-bold text-wbk-brown">
-                            {(form.influencer_name?.[0] || "?").toUpperCase()}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex-1 space-y-1.5">
-                        <label className="block font-semibold">
-                          Influencer Portrait Photo (shown in welcome popup &amp; header badge)
-                        </label>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-wbk-black hover:bg-wbk-green text-white text-[11px] font-semibold cursor-pointer">
-                            {uploadingAvatar ? (
-                              <IconLoader2 size={14} className="animate-spin" />
-                            ) : (
-                              <IconUpload size={14} />
-                            )}
-                            <span>{uploadingAvatar ? "Uploading..." : "Upload Photo"}</span>
-                            <input
-                              type="file"
-                              accept="image/*"
-                              onChange={handleAvatarUpload}
-                              className="hidden"
-                            />
-                          </label>
-                          <input
-                            type="text"
-                            value={form.influencer_avatar}
-                            onChange={(e) => setForm({ ...form, influencer_avatar: e.target.value })}
-                            placeholder="Or paste image URL..."
-                            className="flex-1 min-w-[180px] px-2.5 py-1.5 border border-wbk-lightgrey bg-white text-[11px] outline-none"
-                          />
-                          {form.influencer_avatar && (
-                            <button
-                              type="button"
-                              onClick={() => setForm({ ...form, influencer_avatar: "" })}
-                              className="text-[11px] text-red-600 underline cursor-pointer"
-                            >
-                              Remove
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div>
-                        <label className="block font-semibold mb-1">Influencer Name</label>
-                        <input
-                          type="text"
-                          value={form.influencer_name}
-                          onChange={(e) => setForm({ ...form, influencer_name: e.target.value })}
-                          placeholder="e.g. Anna Smith"
-                          className="w-full px-3 py-2 border border-wbk-lightgrey bg-white outline-none"
-                        />
-                      </div>
-                      <div>
-                        <label className="block font-semibold mb-1">Social Handle</label>
-                        <input
-                          type="text"
-                          value={form.influencer_handle}
-                          onChange={(e) => setForm({ ...form, influencer_handle: e.target.value })}
-                          placeholder="@annasmith"
-                          className="w-full px-3 py-2 border border-wbk-lightgrey bg-white outline-none"
-                        />
-                      </div>
-                      <div>
-                        <label className="block font-semibold mb-1">
-                          Account Email (links Influencer Portal)
-                        </label>
-                        <input
-                          type="email"
-                          value={form.influencer_email}
-                          onChange={(e) => setForm({ ...form, influencer_email: e.target.value })}
-                          placeholder="anna@example.com"
-                          className="w-full px-3 py-2 border border-wbk-lightgrey bg-white outline-none"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div>
-                        <label className="block font-semibold mb-1">Commission Rate (%)</label>
-                        <input
-                          type="number"
-                          min="0"
-                          max="50"
-                          step="0.5"
-                          value={form.commission_percent}
-                          onChange={(e) =>
-                            setForm({ ...form, commission_percent: Number(e.target.value) })
-                          }
-                          className="w-full px-3 py-2 border border-wbk-lightgrey bg-white outline-none"
-                        />
-                      </div>
-                      <div>
-                        <label className="block font-semibold mb-1">Cookie Window (days)</label>
-                        <input
-                          type="number"
-                          min="1"
-                          max="365"
-                          value={form.cookie_days}
-                          onChange={(e) => setForm({ ...form, cookie_days: Number(e.target.value) })}
-                          className="w-full px-3 py-2 border border-wbk-lightgrey bg-white outline-none"
-                        />
-                      </div>
-                      <div className="flex items-end pb-2">
-                        <label className="inline-flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={form.auto_apply_on_ref}
-                            onChange={(e) =>
-                              setForm({ ...form, auto_apply_on_ref: e.target.checked })
-                            }
-                            className="accent-wbk-black"
-                          />
-                          <span className="font-semibold">Auto-apply on ?ref= link</span>
-                        </label>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block font-semibold mb-1">
-                        Custom Welcome Message (optional — leave blank for auto localized text)
-                      </label>
-                      <input
-                        type="text"
-                        value={form.influencer_message}
-                        onChange={(e) => setForm({ ...form, influencer_message: e.target.value })}
-                        placeholder="e.g. You get 10% OFF everything courtesy of Anna!"
-                        className="w-full px-3 py-2 border border-wbk-lightgrey bg-white outline-none"
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Section 3: Restrictions (Markets, Categories, Limits, Dates) */}
+              {/* 2. Restrictions, Markets & Validity */}
               <div className="space-y-4">
                 <h3 className="text-[11px] font-bold uppercase tracking-wider text-wbk-black border-b border-wbk-lightgrey pb-1.5">
-                  3. Restrictions, Markets &amp; Validity
+                  2. Restrictions, Markets &amp; Validity
                 </h3>
 
                 <div>
@@ -1116,83 +912,9 @@ export default function AdminCouponsPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-2 bg-wbk-black hover:bg-wbk-green text-white text-xs font-semibold uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                  className="px-6 py-2 bg-wbk-black hover:bg-wbk-gold hover:text-wbk-black text-white text-xs font-semibold uppercase tracking-wider cursor-pointer disabled:opacity-50 transition-colors"
                 >
                   {saving ? "Saving..." : "Save Coupon"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ── RECORD PAYOUT MODAL ── */}
-      {payoutModalCoupon && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white border border-wbk-lightgrey w-full max-w-md p-6 space-y-4 text-xs">
-            <div className="flex items-center justify-between border-b border-wbk-lightgrey pb-3">
-              <h3 className="font-new-york text-lg text-wbk-black">
-                Record Payout — {payoutModalCoupon.influencer_name || payoutModalCoupon.code}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setPayoutModalCoupon(null)}
-                className="cursor-pointer"
-              >
-                <IconX size={16} />
-              </button>
-            </div>
-            <form onSubmit={handleRecordPayout} className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold mb-1">Amount *</label>
-                  <input
-                    type="number"
-                    required
-                    min="0.01"
-                    step="0.01"
-                    value={payoutForm.amount}
-                    onChange={(e) => setPayoutForm({ ...payoutForm, amount: e.target.value })}
-                    className="w-full px-3 py-2 border border-wbk-lightgrey outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold mb-1">Currency</label>
-                  <select
-                    value={payoutForm.currency}
-                    onChange={(e) => setPayoutForm({ ...payoutForm, currency: e.target.value })}
-                    className="w-full px-3 py-2 border border-wbk-lightgrey bg-white outline-none"
-                  >
-                    <option value="GBP">GBP (£)</option>
-                    <option value="EUR">EUR (€)</option>
-                    <option value="USD">USD ($)</option>
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label className="block font-semibold mb-1">Reference / Note</label>
-                <input
-                  type="text"
-                  value={payoutForm.note}
-                  onChange={(e) => setPayoutForm({ ...payoutForm, note: e.target.value })}
-                  placeholder="e.g. Nov 2026 bank transfer"
-                  className="w-full px-3 py-2 border border-wbk-lightgrey outline-none"
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setPayoutModalCoupon(null)}
-                  className="px-4 py-2 border border-wbk-lightgrey cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingPayout}
-                  className="px-5 py-2 bg-wbk-black text-white font-semibold uppercase tracking-wider cursor-pointer disabled:opacity-50"
-                >
-                  {savingPayout ? "Saving..." : "Save Payout"}
                 </button>
               </div>
             </form>
