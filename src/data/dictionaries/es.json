@@ -71,7 +71,17 @@
     "caseStudies": "Casos de estudio",
     "more": "Más",
     "acousticBooths": "Cabinas Acústicas",
-    "moonchair": "Moonchair"
+    "moonchair": "Moonchair",
+    "allTables": "Todas las Mesas y Sillas Inteligentes",
+    "allTablesTagline": "Soluciones multifuncionales, extensibles y plegables",
+    "tablesDining": "Mesas de Comedor",
+    "tablesDiningTagline": "Extensibles y Plegables",
+    "tablesCoffee": "Mesas de Centro Elevables",
+    "tablesCoffeeTagline": "Altura regulable y tapa elevable",
+    "tablesConsole": "Mesas Consola y Escritorios",
+    "tablesConsoleTagline": "De consola a mesa de comedor",
+    "tablesStools": "Taburetes Cubo y Bancos",
+    "tablesStoolsTagline": "Asientos modulares 5 en 1"
   },
   "header": {
     "searchPlaceholder": "Buscar camas abatibles, sofás, colchones...",
@@ -327,7 +337,7 @@
     "redirectingIn": "Redirigiendo al catálogo en",
     "selectColor": "Seleccionar color",
     "selectOrientation": "Seleccionar orientación",
-    "aboutProduct": "Acerca del producto",
+    "aboutProduct": "Acerca de",
     "specifications": "Especificaciones técnicas",
     "sku": "SKU / Modelo",
     "barcode": "Código de barras (GTIN / EAN)",
@@ -421,7 +431,8 @@
     "comingSoonPriceSub": "Precios y pedidos abiertos en enero",
     "notifyLaunchBtn": "Avisarme cuando esté disponible",
     "requestCommercialQuote": "Solicitar presupuesto B2B / anticipado",
-    "comingSoonNote": "Lanzamiento en enero • Regístrese para aviso prioritario"
+    "comingSoonNote": "Lanzamiento en enero • Regístrese para aviso prioritario",
+    "tableHeight": "Altura / Ajuste"
   },
   "auth": {
     "recoveryBadge": "Recuperación de contraseña",

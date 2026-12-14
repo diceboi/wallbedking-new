@@ -253,50 +253,6 @@ export function UserDrawer() {
     }
   };
 
-  // Quick Demo Login helper
-  const handleDemoSignIn = async () => {
-    const demoEmail = ["customer", "wallbedking.com"].join("@");
-    setEmail(demoEmail);
-    setPassword("WallBedKing2026!");
-    setErrorMsg("");
-
-    if (!security.isTurnstileReady) {
-      setSuccessMsg(
-        "Demo credentials filled — complete the security check and click Sign In."
-      );
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      await signInWithPassword(
-        demoEmail,
-        "WallBedKing2026!",
-        security.turnstileToken
-      );
-      setSuccessMsg("Signed in as Demo User!");
-    } catch (err) {
-      if (!security.isTurnstileEnabled) {
-        try {
-          await signUpWithPassword(
-            demoEmail,
-            "WallBedKing2026!",
-            "James Harrington"
-          );
-          await signInWithPassword(demoEmail, "WallBedKing2026!");
-          setSuccessMsg("Demo account ready & signed in!");
-        } catch (signupErr) {
-          setErrorMsg(signupErr.message || "Demo login failed.");
-        }
-      } else {
-        setErrorMsg(err.message || "Demo login failed.");
-      }
-    } finally {
-      security.resetTurnstileOnly();
-      setIsLoading(false);
-    }
-  };
-
   const userDisplayName =
     user?.user_metadata?.full_name ||
     user?.email?.split("@")[0] ||
@@ -854,18 +810,6 @@ export function UserDrawer() {
                           <span>{t("auth.signInBtn", "Sign In")}</span>
                         )}
                       </button>
-
-                      {/* Demo User Shortcut */}
-                      <div className="pt-2 border-t border-wbk-lightgrey/60">
-                        <button
-                          type="button"
-                          onClick={handleDemoSignIn}
-                          disabled={isLoading}
-                          className="w-full py-2 bg-[#F4F2F0] hover:bg-[#E4E0DE] text-wbk-black text-[11px] font-medium tracking-wide transition-colors rounded-full cursor-pointer flex items-center justify-center gap-1.5"
-                        >
-                          <span>{t("auth.demoFill", "Fill Demo Account (Instant Test)")}</span>
-                        </button>
-                      </div>
                     </form>
                   )}
 

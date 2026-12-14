@@ -30,7 +30,8 @@ export function getDefaultNavLocales(item = null) {
     key === "traditional-beds" ||
     key === "traditionalbeds" ||
     key === "cabinets" ||
-    key === "mattresses"
+    key === "mattresses" ||
+    key === "tables"
   ) {
     return [...UK_EU_NAV_LOCALE_CODES];
   }
@@ -82,7 +83,7 @@ export const ALL_NAV_ITEMS = (
           order: 2,
           hasSubmenu: true,
           has_submenu: true,
-          available_locales: ALL_NAV_LOCALE_CODES,
+          available_locales: UK_EU_NAV_LOCALE_CODES,
         },
         {
           id: "cabinets",
@@ -340,52 +341,66 @@ export const SUBMENU_DATA = {
   tables: {
     parent: {
       title: "All Smart Tables & Chairs",
+      titleKey: "nav.allTables",
       image:
         "/product-images/tables/b2473m-transformer-storage-shelf-to-dining-table/transformer-storage-shelf-to-dining-table070015e9-9b6d-43bb-bb5d-3c35b18ed648.webp",
       hoverImage:
         "/product-images/tables/b2473m-transformer-storage-shelf-to-dining-table/transformer-storage-shelf-to-dining-tablee477d391-4f57-480d-bd52-10d39d901e6d.webp",
       href: "/products/tables",
       tagline: "Multifunctional, expanding & folding space savers",
+      taglineKey: "nav.allTablesTagline",
     },
     items: [
       {
         title: "Dining Tables",
+        titleKey: "nav.tablesDining",
         image:
           "/product-images/tables/b2473m-transformer-storage-shelf-to-dining-table/transformer-storage-shelf-to-dining-table070015e9-9b6d-43bb-bb5d-3c35b18ed648.webp",
         href: "/products/tables?type=Dining+Table",
         type: "Dining Table",
         badge: "Transforming",
         sizeRange: "Expanding & Foldable",
+        tagline: "Expanding & Foldable",
+        taglineKey: "nav.tablesDiningTagline",
         price: "from £280",
       },
       {
         title: "Coffee & Lifting Tables",
+        titleKey: "nav.tablesCoffee",
         image:
           "/product-images/tables/a1492m-minimalist-lifting-coffee-table/minimalist-lifting-coffee-table320b8.webp",
         href: "/products/tables?type=Coffee+Table",
         type: "Coffee Table",
         badge: "Height-Adjustable",
         sizeRange: "Lift-Top Mechanisms",
+        tagline: "Height-Adjustable Lift-Top",
+        taglineKey: "nav.tablesCoffeeTagline",
         price: "from £299",
       },
       {
         title: "Console & Desk Tables",
+        titleKey: "nav.tablesConsole",
         image:
           "/product-images/tables/b2241-4m-classical-wooden-extendable-console-table/classical-wooden-extendable-console-table38431.webp",
         href: "/products/tables?type=Desk",
         type: "Desk",
         badge: "Extends to 10 Seats",
         sizeRange: "Console to Dining",
+        tagline: "Console to Dining",
+        taglineKey: "nav.tablesConsoleTagline",
         price: "from £440",
       },
       {
         title: "Cube Stools & Benches",
+        titleKey: "nav.tablesStools",
         image:
           "/product-images/tables/c3487-3m-multi-function-5-in-1-removable-stool/multi-function-5-in-1-removable-stool0f50c.webp",
         href: "/products/tables?type=Cube+stool",
         type: "Cube stool",
         badge: "5 in 1 Modular",
         sizeRange: "Nesting Seats",
+        tagline: "5 in 1 Modular Seats",
+        taglineKey: "nav.tablesStoolsTagline",
         price: "from £480",
       },
     ],

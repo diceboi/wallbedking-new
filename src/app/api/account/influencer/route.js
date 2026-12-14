@@ -22,21 +22,56 @@ export async function GET(request) {
       return NextResponse.json({ success: true, isInfluencer: false, campaigns: [] });
     }
 
-    const userEmail = String(userRes.user.email).trim().toLowerCase();
-    const allCoupons = await getAllCoupons();
+    const user = userRes.user;
+    const userEmail = String(user.email).trim().toLowerCase();
 
-    // Match all coupons assigned to this influencer's email
-    const myCoupons = allCoupons.filter(
-      (c) =>
-        c.is_influencer &&
-        String(c.influencer_email || "").trim().toLowerCase() === userEmail
-    );
+    // Check if the authenticated user is an Admin (so all admins can view the Influencer Portal)
+    let role = "customer";
+    try {
+      const { data: profile, error: pError } = await supabaseAdmin
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .maybeSingle();
 
-    if (myCoupons.length === 0) {
-      return NextResponse.json({ success: true, isInfluencer: false, campaigns: [] });
+      if (!pError && profile?.role) {
+        role = profile.role;
+      } else if (user.user_metadata?.role) {
+        role = user.user_metadata.role;
+      } else if (
+        userEmail === "diceboii13@gmail.com" ||
+        userEmail === "szasz.szabolcs1995@gmail.com"
+      ) {
+        role = "admin";
+      }
+    } catch {
+      if (user.user_metadata?.role) {
+        role = user.user_metadata.role;
+      } else if (
+        userEmail === "diceboii13@gmail.com" ||
+        userEmail === "szasz.szabolcs1995@gmail.com"
+      ) {
+        role = "admin";
+      }
     }
 
-    const analytics = await computeCouponsAnalytics(myCoupons);
+    const isAdmin = String(role || "").toLowerCase() === "admin";
+    const allCoupons = await getAllCoupons();
+
+    // Admins see all influencer campaigns; regular influencers see only their own linked campaigns
+    const myCoupons = isAdmin
+      ? allCoupons.filter((c) => c.is_influencer)
+      : allCoupons.filter(
+          (c) =>
+            c.is_influencer &&
+            String(c.influencer_email || "").trim().toLowerCase() === userEmail
+        );
+
+    if (!isAdmin && myCoupons.length === 0) {
+      return NextResponse.json({ success: true, isInfluencer: false, isAdminView: false, campaigns: [] });
+    }
+
+    const analytics = myCoupons.length > 0 ? await computeCouponsAnalytics(myCoupons) : {};
 
     const campaigns = myCoupons.map((c) => ({
       id: c.id,
@@ -50,6 +85,7 @@ export async function GET(request) {
       cookie_days: c.cookie_days,
       influencer_name: c.influencer_name,
       influencer_handle: c.influencer_handle,
+      influencer_email: isAdmin ? c.influencer_email : undefined,
       influencer_avatar: c.influencer_avatar,
       influencer_message: c.influencer_message,
       start_date: c.start_date,
@@ -72,6 +108,7 @@ export async function GET(request) {
     return NextResponse.json({
       success: true,
       isInfluencer: true,
+      isAdminView: isAdmin,
       email: userEmail,
       campaigns,
     });

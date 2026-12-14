@@ -83,6 +83,17 @@ import {
 } from "@/lib/products";
 import { getMorphyFaqs } from "@/data/morphyFaq";
 import { trackViewItem } from "@/lib/analytics";
+import {
+  localizeSpecMaterial,
+  localizeSpecShape,
+  localizeSpecMechanism,
+  localizeSpecDesignStyle,
+  localizeSpecAssembly,
+  localizeSpecApplication,
+  localizeTableDimensions,
+  localizeSpecWeight,
+  localizeSpecPackaging,
+} from "@/lib/localize-specs";
 
 // Dynamically import the 3D Canvas component to prevent SSR WebGL issues
 const ConfiguratorCanvas = dynamic(
@@ -5045,7 +5056,7 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                             {t("product.weight", "Net Weight")}
                           </td>
                           <td className="py-2.5 text-right text-wbk-brown">
-                            {formatWeight(displayProduct.weight)}
+                            {localizeSpecWeight(formatWeight(displayProduct.weight), locale)}
                           </td>
                         </tr>
                       )}
@@ -5060,16 +5071,22 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                 <div className="space-y-0.5 text-xs font-mono">
                                   <div>
                                     {t("product.box", "Box")} 1:{" "}
-                                    {formatSizeLabel(
-                                      displayProduct.pack_1,
+                                    {localizeSpecPackaging(
+                                      formatSizeLabel(
+                                        displayProduct.pack_1,
+                                        locale,
+                                      ),
                                       locale,
                                     )}
                                   </div>
                                   {displayProduct.pack_2 && (
                                     <div>
                                       {t("product.box", "Box")} 2:{" "}
-                                      {formatSizeLabel(
-                                        displayProduct.pack_2,
+                                      {localizeSpecPackaging(
+                                        formatSizeLabel(
+                                          displayProduct.pack_2,
+                                          locale,
+                                        ),
                                         locale,
                                       )}
                                     </div>
@@ -5077,8 +5094,11 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                   {displayProduct.pack_3 && (
                                     <div>
                                       {t("product.box", "Box")} 3:{" "}
-                                      {formatSizeLabel(
-                                        displayProduct.pack_3,
+                                      {localizeSpecPackaging(
+                                        formatSizeLabel(
+                                          displayProduct.pack_3,
+                                          locale,
+                                        ),
                                         locale,
                                       )}
                                     </div>
@@ -5086,8 +5106,11 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                   {displayProduct.pack_4 && (
                                     <div>
                                       {t("product.box", "Box")} 4:{" "}
-                                      {formatSizeLabel(
-                                        displayProduct.pack_4,
+                                      {localizeSpecPackaging(
+                                        formatSizeLabel(
+                                          displayProduct.pack_4,
+                                          locale,
+                                        ),
                                         locale,
                                       )}
                                     </div>
@@ -5095,8 +5118,11 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                 </div>
                               ) : (
                                 <span>
-                                  {formatSizeLabel(
-                                    displayProduct.package_dimensions,
+                                  {localizeSpecPackaging(
+                                    formatSizeLabel(
+                                      displayProduct.package_dimensions,
+                                      locale,
+                                    ),
                                     locale,
                                   )}
                                 </span>
@@ -5301,8 +5327,11 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                   )}
                                 </td>
                                 <td className="py-2.5 text-right text-wbk-brown max-w-[280px] break-words">
-                                  {displayProduct.table_size ||
-                                    displayProduct.dimensions}
+                                  {localizeTableDimensions(
+                                    displayProduct.table_size ||
+                                      displayProduct.dimensions,
+                                    locale,
+                                  )}
                                 </td>
                               </tr>
                             )}
@@ -5319,7 +5348,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                   )}
                                 </td>
                                 <td className="py-2.5 text-right text-wbk-brown max-w-[280px] break-words">
-                                  {displayProduct.height}
+                                  {localizeTableDimensions(
+                                    displayProduct.height,
+                                    locale,
+                                  )}
                                 </td>
                               </tr>
                             )}
@@ -5329,7 +5361,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                 {t("product.material", "Material")}
                               </td>
                               <td className="py-2.5 text-right text-wbk-brown">
-                                {displayProduct.material}
+                                {localizeSpecMaterial(
+                                  displayProduct.material,
+                                  locale,
+                                )}
                               </td>
                             </tr>
                           )}
@@ -5339,7 +5374,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                 {t("product.shape", "Shape & Function")}
                               </td>
                               <td className="py-2.5 text-right text-wbk-brown">
-                                {displayProduct.shape}
+                                {localizeSpecShape(
+                                  displayProduct.shape,
+                                  locale,
+                                )}
                               </td>
                             </tr>
                           )}
@@ -5349,7 +5387,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                 {t("product.mechanism", "Mechanism")}
                               </td>
                               <td className="py-2.5 text-right text-wbk-brown">
-                                {displayProduct.mechanism}
+                                {localizeSpecMechanism(
+                                  displayProduct.mechanism,
+                                  locale,
+                                )}
                               </td>
                             </tr>
                           )}
@@ -5359,7 +5400,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                 {t("product.designStyle", "Design Style")}
                               </td>
                               <td className="py-2.5 text-right text-wbk-brown">
-                                {displayProduct.design_style}
+                                {localizeSpecDesignStyle(
+                                  displayProduct.design_style,
+                                  locale,
+                                )}
                               </td>
                             </tr>
                           )}
@@ -5369,7 +5413,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                 {t("product.assembly", "Assembly")}
                               </td>
                               <td className="py-2.5 text-right text-wbk-brown">
-                                {displayProduct.assembly}
+                                {localizeSpecAssembly(
+                                  displayProduct.assembly,
+                                  locale,
+                                )}
                               </td>
                             </tr>
                           )}
@@ -5381,7 +5428,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                   {t("product.packaging", "Packaging")}
                                 </td>
                                 <td className="py-2.5 text-right text-wbk-brown">
-                                  {displayProduct.carton_size}
+                                  {localizeSpecPackaging(
+                                    displayProduct.carton_size,
+                                    locale,
+                                  )}
                                 </td>
                               </tr>
                             )}
@@ -5391,7 +5441,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                 {t("product.application", "Suitable For")}
                               </td>
                               <td className="py-2.5 text-right text-wbk-brown max-w-[280px] break-words">
-                                {displayProduct.application}
+                                {localizeSpecApplication(
+                                  displayProduct.application,
+                                  locale,
+                                )}
                               </td>
                             </tr>
                           )}

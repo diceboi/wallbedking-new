@@ -32,7 +32,7 @@ function formatCurrMap(map = {}) {
     .join(" • ");
 }
 
-export function InfluencerPortalTab({ campaigns = [] }) {
+export function InfluencerPortalTab({ campaigns = [], isAdminView = false }) {
   const [selectedMarket, setSelectedMarket] = useState("en");
   const [copiedKey, setCopiedKey] = useState("");
 
@@ -45,7 +45,29 @@ export function InfluencerPortalTab({ campaigns = [] }) {
   };
 
   if (!Array.isArray(campaigns) || campaigns.length === 0) {
-    return null;
+    if (!isAdminView) return null;
+    return (
+      <div className="border border-wbk-lightgrey bg-white p-8 text-center font-poppins space-y-3">
+        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-wbk-gold">
+          <IconSparkles size={13} />
+          <span>Influencer Partner Portal • Admin View</span>
+        </span>
+        <h2 className="font-new-york text-2xl text-wbk-black">
+          No Influencer Campaigns Yet
+        </h2>
+        <p className="text-xs text-wbk-brown max-w-md mx-auto">
+          Create an influencer coupon in Admin &rarr; Coupons to see partner affiliate links, clicks, conversions and commissions here.
+        </p>
+        <div className="pt-2">
+          <a
+            href="/admin/coupons"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-wbk-black text-white text-xs font-semibold uppercase tracking-wider rounded-full hover:bg-wbk-green hover:text-wbk-black transition-colors"
+          >
+            Manage Influencer Coupons
+          </a>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -54,7 +76,11 @@ export function InfluencerPortalTab({ campaigns = [] }) {
         <div>
           <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-wbk-gold mb-1">
             <IconSparkles size={13} />
-            <span>Influencer Partner Portal</span>
+            <span>
+              {isAdminView
+                ? "Influencer Partner Portal • Admin View (All Partners)"
+                : "Influencer Partner Portal"}
+            </span>
           </span>
           <h2 className="font-new-york text-2xl text-wbk-black">
             Your Affiliate Links, Clicks &amp; Commissions
@@ -129,6 +155,11 @@ export function InfluencerPortalTab({ campaigns = [] }) {
                   <div className="text-xs text-wbk-brown mt-1">
                     {camp.influencer_name}{" "}
                     {camp.influencer_handle ? `(${camp.influencer_handle})` : ""}
+                    {isAdminView && camp.influencer_email ? (
+                      <span className="ml-1.5 text-[11px] text-wbk-brown/75">
+                        • {camp.influencer_email}
+                      </span>
+                    ) : null}
                   </div>
                 </div>
               </div>

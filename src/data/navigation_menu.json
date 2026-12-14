@@ -34,7 +34,12 @@
     "has_submenu": true,
     "badge": "",
     "available_locales": [
-      "en"
+      "en",
+      "de",
+      "fr",
+      "es",
+      "por",
+      "it"
     ]
   },
   {

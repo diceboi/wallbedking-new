@@ -86,7 +86,8 @@
       "short_description_it": "Scaffale aperto ogni giorno. Un tavolo da pranzo per otto quando arrivano gli amici.",
       "short_description_por": "Estante aberta no dia a dia. Uma mesa de jantar para oito pessoas quando recebe amigos.",
       "short_description_pt": "Estante aberta no dia a dia. Uma mesa de jantar para oito pessoas quando recebe amigos.",
-      "installation_video": "https://www.youtube.com/watch?v=S3pJGBMlj7I"
+      "installation_video": "https://www.youtube.com/watch?v=S3pJGBMlj7I",
+      "price_euro": 550
     },
     {
       "id": 302,
@@ -174,7 +175,8 @@
       "short_description_it": "Scaffale aperto ogni giorno. Un tavolo da pranzo per otto quando arrivano gli amici.",
       "short_description_por": "Estante aberta no dia a dia. Uma mesa de jantar para oito pessoas quando recebe amigos.",
       "short_description_pt": "Estante aberta no dia a dia. Uma mesa de jantar para oito pessoas quando recebe amigos.",
-      "installation_video": "https://www.youtube.com/watch?v=S3pJGBMlj7I"
+      "installation_video": "https://www.youtube.com/watch?v=S3pJGBMlj7I",
+      "price_euro": 690
     },
     {
       "id": 303,
@@ -245,7 +247,8 @@
       "name_pt": "Focus - Secretária e mesa de parede que poupa espaço – Tampo em madeira natural e preto, estrutura preta",
       "description_por": "A Focus é uma secretária e mesa de parede que poupa espaço, concebida para criar um espaço de trabalho prático em divisões compactas. Esta versão B2563-1M apresenta um acabamento com tampo em madeira natural e preto e estrutura preta. A sua construção inclui um tampo em MDF. O seu formato otimizado para o espaço oferece uma superfície de trabalho funcional sem sobrecarregar a divisão.",
       "description_pt": "A Focus é uma secretária e mesa de parede que poupa espaço, concebida para criar um espaço de trabalho prático em divisões compactas. Esta versão B2563-1M apresenta um acabamento com tampo em madeira natural e preto e estrutura preta. A sua construção inclui um tampo em MDF. O seu formato otimizado para o espaço oferece uma superfície de trabalho funcional sem sobrecarregar a divisão.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 500
     },
     {
       "id": 304,
@@ -328,7 +331,8 @@
       "short_description_it": "Un tavolo rotondo all'ora dei pasti. Richiudilo quando vuoi liberare spazio.",
       "short_description_por": "Uma mesa redonda às refeições. Dobre-a e arrume-a quando precisar do espaço livre.",
       "short_description_pt": "Uma mesa redonda às refeições. Dobre-a e arrume-a quando precisar do espaço livre.",
-      "installation_video": "https://www.youtube.com/watch?v=uJ6v2DMQAAc"
+      "installation_video": "https://www.youtube.com/watch?v=uJ6v2DMQAAc",
+      "price_euro": 280
     },
     {
       "id": 305,
@@ -411,7 +415,8 @@
       "short_description_it": "Un tavolo rotondo all'ora dei pasti. Richiudilo quando vuoi liberare spazio.",
       "short_description_por": "Uma mesa redonda às refeições. Dobre-a e arrume-a quando precisar do espaço livre.",
       "short_description_pt": "Uma mesa redonda às refeições. Dobre-a e arrume-a quando precisar do espaço livre.",
-      "installation_video": "https://www.youtube.com/watch?v=uJ6v2DMQAAc"
+      "installation_video": "https://www.youtube.com/watch?v=uJ6v2DMQAAc",
+      "price_euro": 290
     },
     {
       "id": 306,
@@ -494,7 +499,8 @@
       "short_description_it": "Un tavolo rotondo all'ora dei pasti. Richiudilo quando vuoi liberare spazio.",
       "short_description_por": "Uma mesa redonda às refeições. Dobre-a e arrume-a quando precisar do espaço livre.",
       "short_description_pt": "Uma mesa redonda às refeições. Dobre-a e arrume-a quando precisar do espaço livre.",
-      "installation_video": "https://www.youtube.com/watch?v=uJ6v2DMQAAc"
+      "installation_video": "https://www.youtube.com/watch?v=uJ6v2DMQAAc",
+      "price_euro": 380
     },
     {
       "id": 307,
@@ -577,7 +583,8 @@
       "short_description_it": "Un tavolo rotondo all'ora dei pasti. Richiudilo quando vuoi liberare spazio.",
       "short_description_por": "Uma mesa redonda às refeições. Dobre-a e arrume-a quando precisar do espaço livre.",
       "short_description_pt": "Uma mesa redonda às refeições. Dobre-a e arrume-a quando precisar do espaço livre.",
-      "installation_video": "https://www.youtube.com/watch?v=uJ6v2DMQAAc"
+      "installation_video": "https://www.youtube.com/watch?v=uJ6v2DMQAAc",
+      "price_euro": 380
     },
     {
       "id": 308,
@@ -660,7 +667,8 @@
       "short_description_it": "Un tavolo rotondo all'ora dei pasti. Richiudilo quando vuoi liberare spazio.",
       "short_description_por": "Uma mesa redonda às refeições. Dobre-a e arrume-a quando precisar do espaço livre.",
       "short_description_pt": "Uma mesa redonda às refeições. Dobre-a e arrume-a quando precisar do espaço livre.",
-      "installation_video": "https://www.youtube.com/watch?v=uJ6v2DMQAAc"
+      "installation_video": "https://www.youtube.com/watch?v=uJ6v2DMQAAc",
+      "price_euro": 380
     },
     {
       "id": 309,
@@ -743,7 +751,8 @@
       "short_description_it": "Un mobile compatto quando hai finito. Un piano di lavoro da 1,3 m quando ti serve.",
       "short_description_por": "Um armário compacto quando termina. Uma superfície de trabalho de 1,3 m quando precisa dela.",
       "short_description_pt": "Um armário compacto quando termina. Uma superfície de trabalho de 1,3 m quando precisa dela.",
-      "installation_video": "https://www.youtube.com/watch?v=phlWRgSzym4"
+      "installation_video": "https://www.youtube.com/watch?v=phlWRgSzym4",
+      "price_euro": 580
     },
     {
       "id": 310,
@@ -814,7 +823,8 @@
       "name_pt": "Muse Euforia - Mesa de jantar que poupa espaço – Tampo branco",
       "description_por": "A Muse Euforia é uma mesa de jantar que poupa espaço, concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2549-3M apresenta um acabamento com tampo branco. A sua construção inclui um tampo em MDF. O seu formato sóbrio e prático ajuda a criar uma área de refeições funcional mantendo a divisão com uma sensação ampla e desafogada.",
       "description_pt": "A Muse Euforia é uma mesa de jantar que poupa espaço, concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2549-3M apresenta um acabamento com tampo branco. A sua construção inclui um tampo em MDF. O seu formato sóbrio e prático ajuda a criar uma área de refeições funcional mantendo a divisão com uma sensação ampla e desafogada.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 1210
     },
     {
       "id": 311,
@@ -896,7 +906,8 @@
       "short_description_it": "Un cubo compatto. Cinque sedute quando arrivano gli ospiti.",
       "short_description_por": "Um cubo compacto. Cinco lugares quando chegam visitas.",
       "short_description_pt": "Um cubo compacto. Cinco lugares quando chegam visitas.",
-      "installation_video": "https://www.youtube.com/watch?v=kS7SvsgdIEM"
+      "installation_video": "https://www.youtube.com/watch?v=kS7SvsgdIEM",
+      "price_euro": 820
     },
     {
       "id": 312,
@@ -982,7 +993,8 @@
       "short_description_it": "Uno sgabello a vista. Altri quattro nascosti all'interno.",
       "short_description_por": "Um banco à vista. Mais quatro guardados no interior.",
       "short_description_pt": "Um banco à vista. Mais quatro guardados no interior.",
-      "installation_video": "https://www.youtube.com/watch?v=8vSXuPUtQXs"
+      "installation_video": "https://www.youtube.com/watch?v=8vSXuPUtQXs",
+      "price_euro": 480
     },
     {
       "id": 313,
@@ -1065,7 +1077,8 @@
       "short_description_it": "Una seduta compatta per tutti i giorni. Una panca estensibile per quando hai ospiti.",
       "short_description_por": "Um assento compacto para o dia a dia. Um banco extensível para encontros e convívios.",
       "short_description_pt": "Um assento compacto para o dia a dia. Um banco extensível para encontros e convívios.",
-      "installation_video": "https://www.youtube.com/watch?v=mWLFmL3yHjU"
+      "installation_video": "https://www.youtube.com/watch?v=mWLFmL3yHjU",
+      "price_euro": 680
     },
     {
       "id": 314,
@@ -1148,7 +1161,8 @@
       "short_description_it": "Una seduta compatta per tutti i giorni. Una panca estensibile per quando hai ospiti.",
       "short_description_por": "Um assento compacto para o dia a dia. Um banco extensível para encontros e convívios.",
       "short_description_pt": "Um assento compacto para o dia a dia. Um banco extensível para encontros e convívios.",
-      "installation_video": "https://www.youtube.com/watch?v=mWLFmL3yHjU"
+      "installation_video": "https://www.youtube.com/watch?v=mWLFmL3yHjU",
+      "price_euro": 770
     },
     {
       "id": 315,
@@ -1231,7 +1245,8 @@
       "short_description_it": "Una seduta compatta per tutti i giorni. Una panca estensibile per quando hai ospiti.",
       "short_description_por": "Um assento compacto para o dia a dia. Um banco extensível para encontros e convívios.",
       "short_description_pt": "Um assento compacto para o dia a dia. Um banco extensível para encontros e convívios.",
-      "installation_video": "https://www.youtube.com/watch?v=mWLFmL3yHjU"
+      "installation_video": "https://www.youtube.com/watch?v=mWLFmL3yHjU",
+      "price_euro": 670
     },
     {
       "id": 316,
@@ -1302,7 +1317,8 @@
       "name_pt": "Muse Armonia - Mesa de jantar que poupa espaço – Tampo e pernas em carvalho claro, estrutura bege",
       "description_por": "A Muse Armonia é uma mesa de jantar que poupa espaço, concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2538M apresenta acabamento com tampo e pernas em carvalho claro e estrutura bege. A sua construção inclui um tampo em MDF. O seu formato sóbrio e funcional ajuda a criar uma agradável zona de refeições sem sobrecarregar a divisão.",
       "description_pt": "A Muse Armonia é uma mesa de jantar que poupa espaço, concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2538M apresenta acabamento com tampo e pernas em carvalho claro e estrutura bege. A sua construção inclui um tampo em MDF. O seu formato sóbrio e funcional ajuda a criar uma agradável zona de refeições sem sobrecarregar a divisão.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 2540
     },
     {
       "id": 317,
@@ -1373,7 +1389,8 @@
       "name_pt": "Muse Armonia - Mesa de jantar que poupa espaço – Tampo e pernas brancos, estrutura branca",
       "description_por": "A Muse Armonia é uma mesa de jantar que poupa espaço, concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2538M apresenta acabamento com tampo e pernas brancos e estrutura branca. A sua construção inclui um tampo em MDF. O seu formato sóbrio e funcional ajuda a criar uma agradável zona de refeições sem sobrecarregar a divisão.",
       "description_pt": "A Muse Armonia é uma mesa de jantar que poupa espaço, concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2538M apresenta acabamento com tampo e pernas brancos e estrutura branca. A sua construção inclui um tampo em MDF. O seu formato sóbrio e funcional ajuda a criar uma agradável zona de refeições sem sobrecarregar a divisão.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 2540
     },
     {
       "id": 318,
@@ -1444,7 +1461,8 @@
       "name_pt": "Muse Armonia - Mesa de jantar que poupa espaço – Tampo e pernas em nogueira, estrutura preta",
       "description_por": "A Muse Armonia é uma mesa de jantar que poupa espaço, concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2538M apresenta acabamento com tampo e pernas em nogueira e estrutura preta. A sua construção inclui um tampo em MDF. O seu formato sóbrio e funcional ajuda a criar uma agradável zona de refeições sem sobrecarregar a divisão.",
       "description_pt": "A Muse Armonia é uma mesa de jantar que poupa espaço, concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2538M apresenta acabamento com tampo e pernas em nogueira e estrutura preta. A sua construção inclui um tampo em MDF. O seu formato sóbrio e funcional ajuda a criar uma agradável zona de refeições sem sobrecarregar a divisão.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 2540
     },
     {
       "id": 319,
@@ -1530,7 +1548,8 @@
       "short_description_it": "Una consolle sottile ogni giorno. Un tavolo da pranzo per sei quando arrivano gli ospiti.",
       "short_description_por": "Uma consola estreita no dia a dia. Uma mesa de jantar para seis pessoas quando chegam visitas.",
       "short_description_pt": "Uma consola estreita no dia a dia. Uma mesa de jantar para seis pessoas quando chegam visitas.",
-      "installation_video": "https://www.youtube.com/watch?v=h5zmsos5_oM"
+      "installation_video": "https://www.youtube.com/watch?v=h5zmsos5_oM",
+      "price_euro": 860
     },
     {
       "id": 320,
@@ -1616,7 +1635,8 @@
       "short_description_it": "Una consolle sottile ogni giorno. Un tavolo da pranzo per sei quando arrivano gli ospiti.",
       "short_description_por": "Uma consola estreita no dia a dia. Uma mesa de jantar para seis pessoas quando chegam visitas.",
       "short_description_pt": "Uma consola estreita no dia a dia. Uma mesa de jantar para seis pessoas quando chegam visitas.",
-      "installation_video": "https://www.youtube.com/watch?v=h5zmsos5_oM"
+      "installation_video": "https://www.youtube.com/watch?v=h5zmsos5_oM",
+      "price_euro": 1090
     },
     {
       "id": 321,
@@ -1701,7 +1721,8 @@
       "short_description_es": "Una consola estrecha junto a la pared. Espacio para seis al extenderla.",
       "short_description_it": "Una consolle sottile contro la parete. Posto per sei quando la estendi.",
       "short_description_por": "Uma consola estreita junto à parede. Espaço para seis pessoas quando a estende.",
-      "short_description_pt": "Uma consola estreita junto à parede. Espaço para seis pessoas quando a estende."
+      "short_description_pt": "Uma consola estreita junto à parede. Espaço para seis pessoas quando a estende.",
+      "price_euro": 500
     },
     {
       "id": 322,
@@ -1786,7 +1807,8 @@
       "short_description_es": "Una consola estrecha junto a la pared. Espacio para seis al extenderla.",
       "short_description_it": "Una consolle sottile contro la parete. Posto per sei quando la estendi.",
       "short_description_por": "Uma consola estreita junto à parede. Espaço para seis pessoas quando a estende.",
-      "short_description_pt": "Uma consola estreita junto à parede. Espaço para seis pessoas quando a estende."
+      "short_description_pt": "Uma consola estreita junto à parede. Espaço para seis pessoas quando a estende.",
+      "price_euro": 440
     },
     {
       "id": 323,
@@ -1871,7 +1893,8 @@
       "short_description_es": "Una consola estrecha junto a la pared. Espacio para seis al extenderla.",
       "short_description_it": "Una consolle sottile contro la parete. Posto per sei quando la estendi.",
       "short_description_por": "Uma consola estreita junto à parede. Espaço para seis pessoas quando a estende.",
-      "short_description_pt": "Uma consola estreita junto à parede. Espaço para seis pessoas quando a estende."
+      "short_description_pt": "Uma consola estreita junto à parede. Espaço para seis pessoas quando a estende.",
+      "price_euro": 440
     },
     {
       "id": 324,
@@ -1956,7 +1979,8 @@
       "short_description_es": "Una consola estrecha junto a la pared. Espacio para seis al extenderla.",
       "short_description_it": "Una consolle sottile contro la parete. Posto per sei quando la estendi.",
       "short_description_por": "Uma consola estreita junto à parede. Espaço para seis pessoas quando a estende.",
-      "short_description_pt": "Uma consola estreita junto à parede. Espaço para seis pessoas quando a estende."
+      "short_description_pt": "Uma consola estreita junto à parede. Espaço para seis pessoas quando a estende.",
+      "price_euro": 440
     },
     {
       "id": 325,
@@ -2041,7 +2065,8 @@
       "short_description_es": "Una consola estrecha junto a la pared. Espacio para seis al extenderla.",
       "short_description_it": "Una consolle sottile contro la parete. Posto per sei quando la estendi.",
       "short_description_por": "Uma consola estreita junto à parede. Espaço para seis pessoas quando a estende.",
-      "short_description_pt": "Uma consola estreita junto à parede. Espaço para seis pessoas quando a estende."
+      "short_description_pt": "Uma consola estreita junto à parede. Espaço para seis pessoas quando a estende.",
+      "price_euro": 440
     },
     {
       "id": 326,
@@ -2124,7 +2149,8 @@
       "short_description_es": "Baja para tomar algo. Elévala y despliégala para cenar.",
       "short_description_it": "Basso per l'aperitivo. Alzalo e aprilo per la cena.",
       "short_description_por": "Baixa para bebidas. Eleve-a e abra o tampo para jantar.",
-      "short_description_pt": "Baixa para bebidas. Eleve-a e abra o tampo para jantar."
+      "short_description_pt": "Baixa para bebidas. Eleve-a e abra o tampo para jantar.",
+      "price_euro": 430
     },
     {
       "id": 327,
@@ -2222,7 +2248,8 @@
       "short_description_it": "Caffè, lavoro e cena intorno a un unico tavolo regolabile in altezza.",
       "short_description_por": "Café, trabalho e jantar à volta de uma única mesa regulável em altura.",
       "short_description_pt": "Café, trabalho e jantar à volta de uma única mesa regulável em altura.",
-      "installation_video": "https://www.youtube.com/watch?v=MxpATdh8kJs"
+      "installation_video": "https://www.youtube.com/watch?v=MxpATdh8kJs",
+      "price_euro": 440
     },
     {
       "id": 328,
@@ -2320,7 +2347,8 @@
       "short_description_it": "Caffè, lavoro e cena intorno a un unico tavolo regolabile in altezza.",
       "short_description_por": "Café, trabalho e jantar à volta de uma única mesa regulável em altura.",
       "short_description_pt": "Café, trabalho e jantar à volta de uma única mesa regulável em altura.",
-      "installation_video": "https://www.youtube.com/watch?v=MxpATdh8kJs"
+      "installation_video": "https://www.youtube.com/watch?v=MxpATdh8kJs",
+      "price_euro": 440
     },
     {
       "id": 329,
@@ -2428,7 +2456,8 @@
       "short_description_it": "Caffè, lavoro e cena intorno a un unico tavolo regolabile in altezza.",
       "short_description_por": "Café, trabalho e jantar à volta de uma única mesa regulável em altura.",
       "short_description_pt": "Café, trabalho e jantar à volta de uma única mesa regulável em altura.",
-      "installation_video": "https://www.youtube.com/watch?v=MxpATdh8kJs"
+      "installation_video": "https://www.youtube.com/watch?v=MxpATdh8kJs",
+      "price_euro": 440
     },
     {
       "id": 330,
@@ -2536,7 +2565,8 @@
       "short_description_it": "Caffè, lavoro e cena intorno a un unico tavolo regolabile in altezza.",
       "short_description_por": "Café, trabalho e jantar à volta de uma única mesa regulável em altura.",
       "short_description_pt": "Café, trabalho e jantar à volta de uma única mesa regulável em altura.",
-      "installation_video": "https://www.youtube.com/watch?v=MxpATdh8kJs"
+      "installation_video": "https://www.youtube.com/watch?v=MxpATdh8kJs",
+      "price_euro": 440
     },
     {
       "id": 331,
@@ -2634,7 +2664,8 @@
       "short_description_it": "Caffè, lavoro e cena intorno a un unico tavolo regolabile in altezza.",
       "short_description_por": "Café, trabalho e jantar à volta de uma única mesa regulável em altura.",
       "short_description_pt": "Café, trabalho e jantar à volta de uma única mesa regulável em altura.",
-      "installation_video": "https://www.youtube.com/watch?v=MxpATdh8kJs"
+      "installation_video": "https://www.youtube.com/watch?v=MxpATdh8kJs",
+      "price_euro": 440
     },
     {
       "id": 332,
@@ -2717,7 +2748,8 @@
       "short_description_it": "Basso per il tè. Sollevato e aperto per una cena per quattro.",
       "short_description_por": "Baixa para o chá. Elevada e aberta para um jantar a quatro.",
       "short_description_pt": "Baixa para o chá. Elevada e aberta para um jantar a quatro.",
-      "installation_video": "https://www.youtube.com/watch?v=PJSLeyvGNnY"
+      "installation_video": "https://www.youtube.com/watch?v=PJSLeyvGNnY",
+      "price_euro": 720
     },
     {
       "id": 333,
@@ -2800,7 +2832,8 @@
       "short_description_it": "Basso per il tè. Sollevato e aperto per una cena per quattro.",
       "short_description_por": "Baixa para o chá. Elevada e aberta para um jantar a quatro.",
       "short_description_pt": "Baixa para o chá. Elevada e aberta para um jantar a quatro.",
-      "installation_video": "https://www.youtube.com/watch?v=PJSLeyvGNnY"
+      "installation_video": "https://www.youtube.com/watch?v=PJSLeyvGNnY",
+      "price_euro": 530
     },
     {
       "id": 334,
@@ -2883,7 +2916,8 @@
       "short_description_it": "Basso per il tè. Sollevato e aperto per una cena per quattro.",
       "short_description_por": "Baixa para o chá. Elevada e aberta para um jantar a quatro.",
       "short_description_pt": "Baixa para o chá. Elevada e aberta para um jantar a quatro.",
-      "installation_video": "https://www.youtube.com/watch?v=PJSLeyvGNnY"
+      "installation_video": "https://www.youtube.com/watch?v=PJSLeyvGNnY",
+      "price_euro": 530
     },
     {
       "id": 335,
@@ -2966,7 +3000,8 @@
       "short_description_it": "Basso per il tè. Sollevato e aperto per una cena per quattro.",
       "short_description_por": "Baixa para o chá. Elevada e aberta para um jantar a quatro.",
       "short_description_pt": "Baixa para o chá. Elevada e aberta para um jantar a quatro.",
-      "installation_video": "https://www.youtube.com/watch?v=PJSLeyvGNnY"
+      "installation_video": "https://www.youtube.com/watch?v=PJSLeyvGNnY",
+      "price_euro": 530
     },
     {
       "id": 336,
@@ -3049,7 +3084,8 @@
       "short_description_it": "Basso per il tè. Sollevato e aperto per una cena per quattro.",
       "short_description_por": "Baixa para o chá. Elevada e aberta para um jantar a quatro.",
       "short_description_pt": "Baixa para o chá. Elevada e aberta para um jantar a quatro.",
-      "installation_video": "https://www.youtube.com/watch?v=PJSLeyvGNnY"
+      "installation_video": "https://www.youtube.com/watch?v=PJSLeyvGNnY",
+      "price_euro": 530
     },
     {
       "id": 337,
@@ -3132,7 +3168,8 @@
       "short_description_it": "Basso per il tè. Sollevato e aperto per una cena per quattro.",
       "short_description_por": "Baixa para o chá. Elevada e aberta para um jantar a quatro.",
       "short_description_pt": "Baixa para o chá. Elevada e aberta para um jantar a quatro.",
-      "installation_video": "https://www.youtube.com/watch?v=PJSLeyvGNnY"
+      "installation_video": "https://www.youtube.com/watch?v=PJSLeyvGNnY",
+      "price_euro": 530
     },
     {
       "id": 338,
@@ -3215,7 +3252,8 @@
       "short_description_it": "Basso per il tè. Sollevato e aperto per una cena per quattro.",
       "short_description_por": "Baixa para o chá. Elevada e aberta para um jantar a quatro.",
       "short_description_pt": "Baixa para o chá. Elevada e aberta para um jantar a quatro.",
-      "installation_video": "https://www.youtube.com/watch?v=PJSLeyvGNnY"
+      "installation_video": "https://www.youtube.com/watch?v=PJSLeyvGNnY",
+      "price_euro": 530
     },
     {
       "id": 339,
@@ -3298,7 +3336,8 @@
       "short_description_it": "Un tavolino all'ora del tè. Spazio fino a dieci persone a cena.",
       "short_description_por": "Uma mesa de centro à hora do chá. Lugar para até dez pessoas ao jantar.",
       "short_description_pt": "Uma mesa de centro à hora do chá. Lugar para até dez pessoas ao jantar.",
-      "installation_video": "https://www.youtube.com/watch?v=kRssJr6zGOw"
+      "installation_video": "https://www.youtube.com/watch?v=kRssJr6zGOw",
+      "price_euro": 800
     },
     {
       "id": 340,
@@ -3381,7 +3420,8 @@
       "short_description_it": "Un tavolino all'ora del tè. Spazio fino a dieci persone a cena.",
       "short_description_por": "Uma mesa de centro à hora do chá. Lugar para até dez pessoas ao jantar.",
       "short_description_pt": "Uma mesa de centro à hora do chá. Lugar para até dez pessoas ao jantar.",
-      "installation_video": "https://www.youtube.com/watch?v=kRssJr6zGOw"
+      "installation_video": "https://www.youtube.com/watch?v=kRssJr6zGOw",
+      "price_euro": 640
     },
     {
       "id": 341,
@@ -3488,7 +3528,8 @@
       "short_description_es": "Tablero de cerámica y abedul. Espacio extra cuando crece la lista de invitados.",
       "short_description_it": "Un piano in ceramica e betulla. Spazio extra quando aumentano gli invitati.",
       "short_description_por": "Um tampo em cerâmica e bétula. Espaço extra quando a lista de convidados cresce.",
-      "short_description_pt": "Um tampo em cerâmica e bétula. Espaço extra quando a lista de convidados cresce."
+      "short_description_pt": "Um tampo em cerâmica e bétula. Espaço extra quando a lista de convidados cresce.",
+      "price_euro": 4360
     },
     {
       "id": 342,
@@ -3590,7 +3631,8 @@
       "short_description_es": "Abedul macizo en el tablero. Más espacio de comedor siempre que lo necesites.",
       "short_description_it": "Betulla massello sul piano. Più spazio per pranzare ogni volta che ne hai bisogno.",
       "short_description_por": "Bétula maciça no tampo. Mais espaço para jantar sempre que precisar.",
-      "short_description_pt": "Bétula maciça no tampo. Mais espaço para jantar sempre que precisar."
+      "short_description_pt": "Bétula maciça no tampo. Mais espaço para jantar sempre que precisar.",
+      "price_euro": 3940
     },
     {
       "id": 343,
@@ -3676,7 +3718,8 @@
       "short_description_it": "Tavolino, tavolo da pranzo, divano e letto per gli ospiti in un unico arredo.",
       "short_description_por": "Mesa de centro, mesa de jantar, sofá e cama de hóspedes numa só peça.",
       "short_description_pt": "Mesa de centro, mesa de jantar, sofá e cama de hóspedes numa só peça.",
-      "installation_video": "https://www.youtube.com/watch?v=W0ElGy4aUFE"
+      "installation_video": "https://www.youtube.com/watch?v=W0ElGy4aUFE",
+      "price_euro": 1340
     },
     {
       "id": 344,
@@ -3760,7 +3803,8 @@
       "short_description_es": "Eleva el tablero para el portátil o para comer. Guarda debajo los objetos de uso diario.",
       "short_description_it": "Solleva il piano per il portatile o per mangiare. Riponi gli oggetti di uso quotidiano al di sotto.",
       "short_description_por": "Eleve o tampo para o portátil ou para uma refeição. Guarde os objetos do dia a dia por baixo.",
-      "short_description_pt": "Eleve o tampo para o portátil ou para uma refeição. Guarde os objetos do dia a dia por baixo."
+      "short_description_pt": "Eleve o tampo para o portátil ou para uma refeição. Guarde os objetos do dia a dia por baixo.",
+      "price_euro": 670
     },
     {
       "id": 345,
@@ -3857,7 +3901,8 @@
       "short_description_es": "Tablero efecto cerámica gris. Los paneles giratorios amplían el espacio.",
       "short_description_it": "Un piano effetto ceramica grigio. I pannelli rotanti aprono spazio extra.",
       "short_description_por": "Um tampo cinzento com efeito cerâmica. Painéis rotativos abrem espaço extra.",
-      "short_description_pt": "Um tampo cinzento com efeito cerâmica. Painéis rotativos abrem espaço extra."
+      "short_description_pt": "Um tampo cinzento com efeito cerâmica. Painéis rotativos abrem espaço extra.",
+      "price_euro": 1120
     },
     {
       "id": 346,
@@ -3939,7 +3984,8 @@
       "short_description_es": "Solo 220 mm de fondo como consola. Una mesa extensible para hasta ocho personas.",
       "short_description_it": "Solo 220 mm di profondità da consolle. Un tavolo allungabile fino a otto posti.",
       "short_description_por": "Apenas 220 mm de profundidade como consola. Uma mesa extensível para até oito pessoas.",
-      "short_description_pt": "Apenas 220 mm de profundidade como consola. Uma mesa extensível para até oito pessoas."
+      "short_description_pt": "Apenas 220 mm de profundidade como consola. Uma mesa extensível para até oito pessoas.",
+      "price_euro": 1010
     },
     {
       "id": 347,
@@ -4021,7 +4067,8 @@
       "short_description_es": "Solo 220 mm de fondo como consola. Una mesa extensible para hasta ocho personas.",
       "short_description_it": "Solo 220 mm di profondità da consolle. Un tavolo allungabile fino a otto posti.",
       "short_description_por": "Apenas 220 mm de profundidade como consola. Uma mesa extensível para até oito pessoas.",
-      "short_description_pt": "Apenas 220 mm de profundidade como consola. Uma mesa extensível para até oito pessoas."
+      "short_description_pt": "Apenas 220 mm de profundidade como consola. Uma mesa extensível para até oito pessoas.",
+      "price_euro": 1010
     },
     {
       "id": 348,
@@ -4092,7 +4139,8 @@
       "name_pt": "Muse Prisma - Mesa de jantar que poupa espaço – Tampo em vidro preto, pernas prateadas",
       "description_por": "A Muse Prisma é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2109-6M apresenta acabamento com tampo em vidro preto e pernas pintadas a prateado. A sua construção inclui um tampo em vidro. O seu formato sóbrio e prático ajuda a criar uma área de refeições funcional mantendo a divisão ampla e arejada.",
       "description_pt": "A Muse Prisma é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2109-6M apresenta acabamento com tampo em vidro preto e pernas pintadas a prateado. A sua construção inclui um tampo em vidro. O seu formato sóbrio e prático ajuda a criar uma área de refeições funcional mantendo a divisão ampla e arejada.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 880
     },
     {
       "id": 349,
@@ -4163,7 +4211,8 @@
       "name_pt": "Muse Stella - Mesa de jantar que poupa espaço – Tampo em vidro preto estrelado, pernas douradas",
       "description_por": "A Muse Stella é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2109-3M apresenta acabamento com tampo em vidro preto estrelado e pernas douradas. A sua construção inclui um tampo em vidro. O seu formato sóbrio e prático ajuda a criar uma área de refeições elegante mantendo a divisão ampla e arejada.",
       "description_pt": "A Muse Stella é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2109-3M apresenta acabamento com tampo em vidro preto estrelado e pernas douradas. A sua construção inclui um tampo em vidro. O seu formato sóbrio e prático ajuda a criar uma área de refeições elegante mantendo a divisão ampla e arejada.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 880
     },
     {
       "id": 350,
@@ -4255,7 +4304,8 @@
       "short_description_es": "Un práctico espacio de trabajo con silla incluida para estancias pequeñas.",
       "short_description_it": "Una postazione di lavoro pratica con sedia inclusa per gli spazi più piccoli.",
       "short_description_por": "Um espaço de trabalho prático e uma cadeira incluída para divisões mais pequenas.",
-      "short_description_pt": "Um espaço de trabalho prático e uma cadeira incluída para divisões mais pequenas."
+      "short_description_pt": "Um espaço de trabalho prático e uma cadeira incluída para divisões mais pequenas.",
+      "price_euro": 930
     },
     {
       "id": 351,
@@ -4347,7 +4397,8 @@
       "short_description_es": "Un práctico espacio de trabajo con silla incluida para estancias pequeñas.",
       "short_description_it": "Una postazione di lavoro pratica con sedia inclusa per gli spazi più piccoli.",
       "short_description_por": "Um espaço de trabalho prático e uma cadeira incluída para divisões mais pequenas.",
-      "short_description_pt": "Um espaço de trabalho prático e uma cadeira incluída para divisões mais pequenas."
+      "short_description_pt": "Um espaço de trabalho prático e uma cadeira incluída para divisões mais pequenas.",
+      "price_euro": 930
     },
     {
       "id": 352,
@@ -4439,7 +4490,8 @@
       "short_description_es": "Un práctico espacio de trabajo con silla incluida para estancias pequeñas.",
       "short_description_it": "Una postazione di lavoro pratica con sedia inclusa per gli spazi più piccoli.",
       "short_description_por": "Um espaço de trabalho prático e uma cadeira incluída para divisões mais pequenas.",
-      "short_description_pt": "Um espaço de trabalho prático e uma cadeira incluída para divisões mais pequenas."
+      "short_description_pt": "Um espaço de trabalho prático e uma cadeira incluída para divisões mais pequenas.",
+      "price_euro": 930
     },
     {
       "id": 353,
@@ -4523,7 +4575,8 @@
       "short_description_it": "Tavolino in vetro di giorno. Tavolo da pranzo rotondo quando arrivano gli ospiti.",
       "short_description_por": "Mesa de centro em vidro durante o dia. Mesa de jantar redonda quando recebe visitas.",
       "short_description_pt": "Mesa de centro em vidro durante o dia. Mesa de jantar redonda quando recebe visitas.",
-      "installation_video": "https://www.youtube.com/watch?v=9o8wTLKIrjA"
+      "installation_video": "https://www.youtube.com/watch?v=9o8wTLKIrjA",
+      "price_euro": 770
     },
     {
       "id": 354,
@@ -4607,7 +4660,8 @@
       "short_description_it": "Tavolino in vetro di giorno. Tavolo da pranzo rotondo quando arrivano gli ospiti.",
       "short_description_por": "Mesa de centro em vidro durante o dia. Mesa de jantar redonda quando recebe visitas.",
       "short_description_pt": "Mesa de centro em vidro durante o dia. Mesa de jantar redonda quando recebe visitas.",
-      "installation_video": "https://www.youtube.com/watch?v=9o8wTLKIrjA"
+      "installation_video": "https://www.youtube.com/watch?v=9o8wTLKIrjA",
+      "price_euro": 770
     },
     {
       "id": 355,
@@ -4704,7 +4758,8 @@
       "short_description_es": "Café, tiempo con el portátil o una comida informal en una misma mesa.",
       "short_description_it": "Caffè, lavoro al portatile o un pasto informale intorno a un unico tavolo.",
       "short_description_por": "Café, trabalho no portátil ou uma refeição informal à volta da mesma mesa.",
-      "short_description_pt": "Café, trabalho no portátil ou uma refeição informal à volta da mesma mesa."
+      "short_description_pt": "Café, trabalho no portátil ou uma refeição informal à volta da mesma mesa.",
+      "price_euro": 690
     },
     {
       "id": 356,
@@ -4801,7 +4856,8 @@
       "short_description_es": "Café, tiempo con el portátil o una comida informal en una misma mesa.",
       "short_description_it": "Caffè, lavoro al portatile o un pasto informale intorno a un unico tavolo.",
       "short_description_por": "Café, trabalho no portátil ou uma refeição informal à volta da mesma mesa.",
-      "short_description_pt": "Café, trabalho no portátil ou uma refeição informal à volta da mesma mesa."
+      "short_description_pt": "Café, trabalho no portátil ou uma refeição informal à volta da mesma mesa.",
+      "price_euro": 580
     },
     {
       "id": 357,
@@ -4881,7 +4937,8 @@
       "short_description_es": "Café, tiempo con el portátil o una comida informal en una misma mesa.",
       "short_description_it": "Caffè, lavoro al portatile o un pasto informale intorno a un unico tavolo.",
       "short_description_por": "Café, trabalho no portátil ou uma refeição informal à volta da mesma mesa.",
-      "short_description_pt": "Café, trabalho no portátil ou uma refeição informal à volta da mesma mesa."
+      "short_description_pt": "Café, trabalho no portátil ou uma refeição informal à volta da mesma mesa.",
+      "price_euro": 580
     },
     {
       "id": 358,
@@ -4967,7 +5024,8 @@
       "short_description_es": "Tres tamaños de tablero. Altura regulable y espacio para hasta ocho personas.",
       "short_description_it": "Tre dimensioni del piano. Altezza regolabile e spazio fino a otto persone.",
       "short_description_por": "Três tamanhos de tampo. Altura regulável e espaço para até oito pessoas.",
-      "short_description_pt": "Três tamanhos de tampo. Altura regulável e espaço para até oito pessoas."
+      "short_description_pt": "Três tamanhos de tampo. Altura regulável e espaço para até oito pessoas.",
+      "price_euro": 1200
     },
     {
       "id": 359,
@@ -5038,7 +5096,8 @@
       "name_pt": "Muse Vetro - Mesa de jantar que poupa espaço – Tampo em vidro branco, base branca",
       "description_por": "A Muse Vetro é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2396M apresenta acabamento com tampo em vidro branco e base branca. A sua construção inclui um tampo em vidro. O seu formato sóbrio e funcional ajuda a criar uma área de refeições elegante mantendo a divisão ampla e desimpedida.",
       "description_pt": "A Muse Vetro é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2396M apresenta acabamento com tampo em vidro branco e base branca. A sua construção inclui um tampo em vidro. O seu formato sóbrio e funcional ajuda a criar uma área de refeições elegante mantendo a divisão ampla e desimpedida.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 580
     },
     {
       "id": 360,
@@ -5109,7 +5168,8 @@
       "name_pt": "Muse Vetro - Mesa de jantar que poupa espaço – Tampo em vidro fosco branco, base branca",
       "description_por": "A Muse Vetro é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2396M apresenta acabamento com tampo em vidro fosco branco e base branca. A sua construção inclui um tampo em vidro fosco. O seu formato sóbrio e funcional ajuda a criar uma área de refeições elegante mantendo a divisão ampla e desimpedida.",
       "description_pt": "A Muse Vetro é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2396M apresenta acabamento com tampo em vidro fosco branco e base branca. A sua construção inclui um tampo em vidro fosco. O seu formato sóbrio e funcional ajuda a criar uma área de refeições elegante mantendo a divisão ampla e desimpedida.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 640
     },
     {
       "id": 361,
@@ -5180,7 +5240,8 @@
       "name_pt": "Muse Vetro - Mesa de jantar que poupa espaço – Tampo em vidro tortora, base cáqui",
       "description_por": "A Muse Vetro é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2396M apresenta acabamento com tampo em vidro tortora e base cáqui. A sua construção inclui um tampo em vidro. O seu formato sóbrio e funcional ajuda a criar uma área de refeições elegante mantendo a divisão ampla e desimpedida.",
       "description_pt": "A Muse Vetro é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2396M apresenta acabamento com tampo em vidro tortora e base cáqui. A sua construção inclui um tampo em vidro. O seu formato sóbrio e funcional ajuda a criar uma área de refeições elegante mantendo a divisão ampla e desimpedida.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 640
     },
     {
       "id": 362,
@@ -5251,7 +5312,8 @@
       "name_pt": "Muse Vetro - Mesa de jantar que poupa espaço – Tampo em vidro creme, base creme",
       "description_por": "A Muse Vetro é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2396M apresenta acabamento com tampo em vidro creme e base creme. A sua construção inclui um tampo em vidro. O seu formato sóbrio e funcional ajuda a criar uma área de refeições elegante mantendo a divisão ampla e desimpedida.",
       "description_pt": "A Muse Vetro é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2396M apresenta acabamento com tampo em vidro creme e base creme. A sua construção inclui um tampo em vidro. O seu formato sóbrio e funcional ajuda a criar uma área de refeições elegante mantendo a divisão ampla e desimpedida.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 640
     },
     {
       "id": 363,
@@ -5322,7 +5384,8 @@
       "name_pt": "Muse Vela - Mesa de jantar que poupa espaço – Tampo em vidro tortora, base cáqui",
       "description_por": "A Muse Vela é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2396-1M apresenta acabamento com tampo em vidro tortora e base cáqui. A sua construção inclui um tampo em vidro. O seu formato moderno e funcional ajuda a criar uma agradável zona de refeições mantendo o ambiente arejado.",
       "description_pt": "A Muse Vela é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2396-1M apresenta acabamento com tampo em vidro tortora e base cáqui. A sua construção inclui um tampo em vidro. O seu formato moderno e funcional ajuda a criar uma agradável zona de refeições mantendo o ambiente arejado.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 580
     },
     {
       "id": 364,
@@ -5393,7 +5456,8 @@
       "name_pt": "Muse Vela - Mesa de jantar que poupa espaço – Tampo em vidro creme, base creme",
       "description_por": "A Muse Vela é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2396-1M apresenta acabamento com tampo em vidro creme e base creme. A sua construção inclui um tampo em vidro. O seu formato moderno e funcional ajuda a criar uma agradável zona de refeições mantendo o ambiente arejado.",
       "description_pt": "A Muse Vela é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2396-1M apresenta acabamento com tampo em vidro creme e base creme. A sua construção inclui um tampo em vidro. O seu formato moderno e funcional ajuda a criar uma agradável zona de refeições mantendo o ambiente arejado.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 580
     },
     {
       "id": 365,
@@ -5464,7 +5528,8 @@
       "name_pt": "Muse Vela - Mesa de jantar que poupa espaço – Tampo em vidro fosco creme, base creme",
       "description_por": "A Muse Vela é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2396-1M apresenta acabamento com tampo em vidro fosco creme e base creme. A sua construção inclui um tampo em vidro fosco. O seu formato moderno e funcional ajuda a criar uma agradável zona de refeições mantendo o ambiente arejado.",
       "description_pt": "A Muse Vela é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2396-1M apresenta acabamento com tampo em vidro fosco creme e base creme. A sua construção inclui um tampo em vidro fosco. O seu formato moderno e funcional ajuda a criar uma agradável zona de refeições mantendo o ambiente arejado.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 640
     },
     {
       "id": 366,
@@ -5556,7 +5621,8 @@
       "short_description_es": "Una superficie de comedor de cristal para el día a día, con espacio extra al extenderla.",
       "short_description_it": "Un piano da pranzo in vetro per i pasti quotidiani, con spazio extra quando si estende.",
       "short_description_por": "Uma superfície de jantar em vidro para as refeições do dia a dia, com espaço extra quando se estende.",
-      "short_description_pt": "Uma superfície de jantar em vidro para as refeições do dia a dia, com espaço extra quando se estende."
+      "short_description_pt": "Uma superfície de jantar em vidro para as refeições do dia a dia, com espaço extra quando se estende.",
+      "price_euro": 840
     },
     {
       "id": 367,
@@ -5643,7 +5709,8 @@
       "short_description_es": "Una superficie de comedor de cristal para el día a día, con espacio extra al extenderla.",
       "short_description_it": "Un piano da pranzo in vetro per i pasti quotidiani, con spazio extra quando si estende.",
       "short_description_por": "Uma superfície de jantar em vidro para as refeições do dia a dia, com espaço extra quando se estende.",
-      "short_description_pt": "Uma superfície de jantar em vidro para as refeições do dia a dia, com espaço extra quando se estende."
+      "short_description_pt": "Uma superfície de jantar em vidro para as refeições do dia a dia, com espaço extra quando se estende.",
+      "price_euro": 840
     },
     {
       "id": 368,
@@ -5735,7 +5802,8 @@
       "short_description_es": "Una superficie de comedor de cristal para el día a día, con espacio extra al extenderla.",
       "short_description_it": "Un piano da pranzo in vetro per i pasti quotidiani, con spazio extra quando si estende.",
       "short_description_por": "Uma superfície de jantar em vidro para as refeições do dia a dia, com espaço extra quando se estende.",
-      "short_description_pt": "Uma superfície de jantar em vidro para as refeições do dia a dia, com espaço extra quando se estende."
+      "short_description_pt": "Uma superfície de jantar em vidro para as refeições do dia a dia, com espaço extra quando se estende.",
+      "price_euro": 840
     },
     {
       "id": 369,
@@ -5815,7 +5883,8 @@
       "short_description_es": "Tablero de cristal con acabado cerámico gris y espacio extra al extenderlo.",
       "short_description_it": "Un piano in vetro con finitura effetto ceramica grigia e spazio extra quando lo estendi.",
       "short_description_por": "Um tampo em vidro cinzento com acabamento cerâmico e espaço extra quando o estende.",
-      "short_description_pt": "Um tampo em vidro cinzento com acabamento cerâmico e espaço extra quando o estende."
+      "short_description_pt": "Um tampo em vidro cinzento com acabamento cerâmico e espaço extra quando o estende.",
+      "price_euro": 880
     },
     {
       "id": 370,
@@ -5886,7 +5955,8 @@
       "name_pt": "Muse Luce - Mesa de jantar que poupa espaço – Vidro branco",
       "description_por": "A Muse Luce é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2402-1M apresenta acabamento em vidro branco. A sua construção inclui um tampo em vidro. O seu formato sóbrio e funcional ajuda a criar uma área de refeições acolhedora, preservando a luminosidade e o espaço livre na divisão.",
       "description_pt": "A Muse Luce é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2402-1M apresenta acabamento em vidro branco. A sua construção inclui um tampo em vidro. O seu formato sóbrio e funcional ajuda a criar uma área de refeições acolhedora, preservando a luminosidade e o espaço livre na divisão.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 820
     },
     {
       "id": 371,
@@ -5957,7 +6027,8 @@
       "name_pt": "Muse Luce - Mesa de jantar que poupa espaço – Vidro fosco branco",
       "description_por": "A Muse Luce é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2402-1M apresenta acabamento em vidro fosco branco. A sua construção inclui um tampo em vidro fosco. O seu formato sóbrio e funcional ajuda a criar uma área de refeições acolhedora, preservando a luminosidade e o espaço livre na divisão.",
       "description_pt": "A Muse Luce é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2402-1M apresenta acabamento em vidro fosco branco. A sua construção inclui um tampo em vidro fosco. O seu formato sóbrio e funcional ajuda a criar uma área de refeições acolhedora, preservando a luminosidade e o espaço livre na divisão.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 860
     },
     {
       "id": 372,
@@ -6028,7 +6099,8 @@
       "name_pt": "Muse Luce - Mesa de jantar que poupa espaço – Vidro cáqui",
       "description_por": "A Muse Luce é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2402-1M apresenta acabamento em vidro cáqui. A sua construção inclui um tampo em vidro. O seu formato sóbrio e funcional ajuda a criar uma área de refeições acolhedora, preservando a luminosidade e o espaço livre na divisão.",
       "description_pt": "A Muse Luce é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2402-1M apresenta acabamento em vidro cáqui. A sua construção inclui um tampo em vidro. O seu formato sóbrio e funcional ajuda a criar uma área de refeições acolhedora, preservando a luminosidade e o espaço livre na divisão.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 820
     },
     {
       "id": 373,
@@ -6099,7 +6171,8 @@
       "name_pt": "Muse Luce - Mesa de jantar que poupa espaço – Vidro fosco tortora",
       "description_por": "A Muse Luce é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2402-1M apresenta acabamento em vidro fosco tortora. A sua construção inclui um tampo em vidro fosco. O seu formato sóbrio e funcional ajuda a criar uma área de refeições acolhedora, preservando a luminosidade e o espaço livre na divisão.",
       "description_pt": "A Muse Luce é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2402-1M apresenta acabamento em vidro fosco tortora. A sua construção inclui um tampo em vidro fosco. O seu formato sóbrio e funcional ajuda a criar uma área de refeições acolhedora, preservando a luminosidade e o espaço livre na divisão.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 860
     },
     {
       "id": 374,
@@ -6170,7 +6243,8 @@
       "name_pt": "Muse Luce - Mesa de jantar que poupa espaço – Vidro creme",
       "description_por": "A Muse Luce é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2402-1M apresenta acabamento em vidro creme. A sua construção inclui um tampo em vidro. O seu formato sóbrio e funcional ajuda a criar uma área de refeições acolhedora, preservando a luminosidade e o espaço livre na divisão.",
       "description_pt": "A Muse Luce é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2402-1M apresenta acabamento em vidro creme. A sua construção inclui um tampo em vidro. O seu formato sóbrio e funcional ajuda a criar uma área de refeições acolhedora, preservando a luminosidade e o espaço livre na divisão.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 820
     },
     {
       "id": 375,
@@ -6241,7 +6315,8 @@
       "name_pt": "Muse Luce - Mesa de jantar que poupa espaço – Vidro fosco creme",
       "description_por": "A Muse Luce é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2402-1M apresenta acabamento em vidro fosco creme. A sua construção inclui um tampo em vidro fosco. O seu formato sóbrio e funcional ajuda a criar uma área de refeições acolhedora, preservando a luminosidade e o espaço livre na divisão.",
       "description_pt": "A Muse Luce é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2402-1M apresenta acabamento em vidro fosco creme. A sua construção inclui um tampo em vidro fosco. O seu formato sóbrio e funcional ajuda a criar uma área de refeições acolhedora, preservando a luminosidade e o espaço livre na divisão.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 860
     },
     {
       "id": 376,
@@ -6322,7 +6397,8 @@
       "short_description_es": "Asientos extra cuando los necesitas. Pliégalas y apílalas cuando termines.",
       "short_description_it": "Sedute extra quando servono. Richiudile e impilale quando hai finito.",
       "short_description_por": "Lugares extra quando precisa deles. Dobre e empilhe quando terminar.",
-      "short_description_pt": "Lugares extra quando precisa deles. Dobre e empilhe quando terminar."
+      "short_description_pt": "Lugares extra quando precisa deles. Dobre e empilhe quando terminar.",
+      "price_euro": 130
     },
     {
       "id": 377,
@@ -6403,7 +6479,8 @@
       "short_description_es": "Asientos extra cuando los necesitas. Pliégalas y apílalas cuando termines.",
       "short_description_it": "Sedute extra quando servono. Richiudile e impilale quando hai finito.",
       "short_description_por": "Lugares extra quando precisa deles. Dobre e empilhe quando terminar.",
-      "short_description_pt": "Lugares extra quando precisa deles. Dobre e empilhe quando terminar."
+      "short_description_pt": "Lugares extra quando precisa deles. Dobre e empilhe quando terminar.",
+      "price_euro": 130
     },
     {
       "id": 378,
@@ -6484,7 +6561,8 @@
       "short_description_es": "Asientos extra cuando los necesitas. Pliégalas y apílalas cuando termines.",
       "short_description_it": "Sedute extra quando servono. Richiudile e impilale quando hai finito.",
       "short_description_por": "Lugares extra quando precisa deles. Dobre e empilhe quando terminar.",
-      "short_description_pt": "Lugares extra quando precisa deles. Dobre e empilhe quando terminar."
+      "short_description_pt": "Lugares extra quando precisa deles. Dobre e empilhe quando terminar.",
+      "price_euro": 120
     },
     {
       "id": 379,
@@ -6555,7 +6633,8 @@
       "name_pt": "Vertex - Cadeira que poupa espaço – Cinzento-escuro, encosto e assento castanhos",
       "description_por": "A Vertex é uma cadeira que poupa espaço concebida para assentos práticos e flexíveis. Esta versão C3415P-2M apresenta acabamento em cinzento-escuro com encosto e assento castanhos. O seu formato compacto faz dela uma opção extremamente funcional para salas de jantar e espaços polivalentes.",
       "description_pt": "A Vertex é uma cadeira que poupa espaço concebida para assentos práticos e flexíveis. Esta versão C3415P-2M apresenta acabamento em cinzento-escuro com encosto e assento castanhos. O seu formato compacto faz dela uma opção extremamente funcional para salas de jantar e espaços polivalentes.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 150
     },
     {
       "id": 380,
@@ -6626,7 +6705,8 @@
       "name_pt": "Nebula - Mesa elevatória de centro que poupa espaço – Tampo branco brilhante / branco, estrutura prateada",
       "description_por": "A Nebula é uma mesa elevatória de centro que poupa espaço concebida para uma vida flexível no lar. Esta versão A1351HM apresenta acabamento com tampo branco brilhante / branco e estrutura prateada. A sua construção inclui um tampo em MDF. O seu formato versátil suporta momentos diários de lazer, trabalho ou refeições descontraídas.",
       "description_pt": "A Nebula é uma mesa elevatória de centro que poupa espaço concebida para uma vida flexível no lar. Esta versão A1351HM apresenta acabamento com tampo branco brilhante / branco e estrutura prateada. A sua construção inclui um tampo em MDF. O seu formato versátil suporta momentos diários de lazer, trabalho ou refeições descontraídas.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 480
     },
     {
       "id": 381,
@@ -6697,7 +6777,8 @@
       "name_pt": "Nebula - Mesa elevatória de centro que poupa espaço – Tampo natural, estrutura prateada",
       "description_por": "A Nebula é uma mesa elevatória de centro que poupa espaço concebida para uma vida flexível no lar. Esta versão A1351M apresenta acabamento com tampo natural e estrutura prateada. A sua construção inclui um tampo em MDF. O seu formato versátil suporta momentos diários de lazer, trabalho ou refeições descontraídas.",
       "description_pt": "A Nebula é uma mesa elevatória de centro que poupa espaço concebida para uma vida flexível no lar. Esta versão A1351M apresenta acabamento com tampo natural e estrutura prateada. A sua construção inclui um tampo em MDF. O seu formato versátil suporta momentos diários de lazer, trabalho ou refeições descontraídas.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 440
     },
     {
       "id": 382,
@@ -6779,7 +6860,8 @@
       "short_description_es": "Dos tableros que se elevan. Almacenaje debajo. Espacio para trabajar o comer desde el sofá.",
       "short_description_it": "Due piani sollevabili. Vano contenitore sottostante. Spazio per lavorare o mangiare dal divano.",
       "short_description_por": "Dois tampos que se elevam. Arrumação por baixo. Espaço para trabalhar ou comer a partir do sofá.",
-      "short_description_pt": "Dois tampos que se elevam. Arrumação por baixo. Espaço para trabalhar ou comer a partir do sofá."
+      "short_description_pt": "Dois tampos que se elevam. Arrumação por baixo. Espaço para trabalhar ou comer a partir do sofá.",
+      "price_euro": 480
     },
     {
       "id": 383,
@@ -6865,7 +6947,8 @@
       "short_description_it": "Le prolunghe si ripongono all'interno. Estendilo fino a 2,2 m e alzalo ad altezza pranzo.",
       "short_description_por": "As abas guardam-se no interior. Estenda até 2,2 m e eleve até à altura de jantar.",
       "short_description_pt": "As abas guardam-se no interior. Estenda até 2,2 m e eleve até à altura de jantar.",
-      "installation_video": "https://www.youtube.com/watch?v=w3cDeSObO-c"
+      "installation_video": "https://www.youtube.com/watch?v=w3cDeSObO-c",
+      "price_euro": 1040
     },
     {
       "id": 384,
@@ -6951,7 +7034,8 @@
       "short_description_it": "Le prolunghe si ripongono all'interno. Estendilo fino a 2,2 m e alzalo ad altezza pranzo.",
       "short_description_por": "As abas guardam-se no interior. Estenda até 2,2 m e eleve até à altura de jantar.",
       "short_description_pt": "As abas guardam-se no interior. Estenda até 2,2 m e eleve até à altura de jantar.",
-      "installation_video": "https://www.youtube.com/watch?v=w3cDeSObO-c"
+      "installation_video": "https://www.youtube.com/watch?v=w3cDeSObO-c",
+      "price_euro": 1040
     },
     {
       "id": 385,
@@ -7022,7 +7106,8 @@
       "name_pt": "Muse Bianca - Mesa de jantar que poupa espaço – Tampo em vidro branco, pernas prateadas",
       "description_por": "A Muse Bianca é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2293-2WM apresenta acabamento com tampo em vidro branco e pernas prateadas. O seu formato sóbrio e funcional ajuda a criar uma agradável zona de refeições mantendo a sensação de espaço e luminosidade na divisão.",
       "description_pt": "A Muse Bianca é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2293-2WM apresenta acabamento com tampo em vidro branco e pernas prateadas. O seu formato sóbrio e funcional ajuda a criar uma agradável zona de refeições mantendo a sensação de espaço e luminosidade na divisão.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 1230
     },
     {
       "id": 386,
@@ -7093,7 +7178,8 @@
       "name_pt": "Muse Forma - Mesa de jantar que poupa espaço – Tampo e pernas em madeira natural, estrutura prateada",
       "description_por": "A Muse Forma é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2307-6M apresenta acabamento com tampo e pernas em madeira natural e estrutura prateada. A sua construção inclui um tampo em MDF. O seu formato moderno e funcional ajuda a criar uma zona de refeições agradável mantendo o ambiente arejado.",
       "description_pt": "A Muse Forma é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2307-6M apresenta acabamento com tampo e pernas em madeira natural e estrutura prateada. A sua construção inclui um tampo em MDF. O seu formato moderno e funcional ajuda a criar uma zona de refeições agradável mantendo o ambiente arejado.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 1350
     },
     {
       "id": 387,
@@ -7164,7 +7250,8 @@
       "name_pt": "Muse Forma - Mesa de jantar que poupa espaço – Tampo e pernas em nogueira, estrutura preta",
       "description_por": "A Muse Forma é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2307-6M apresenta acabamento com tampo e pernas em nogueira e estrutura preta. A sua construção inclui elementos em madeira maciça. O seu formato moderno e funcional ajuda a criar uma zona de refeições acolhedora mantendo o ambiente arejado.",
       "description_pt": "A Muse Forma é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2307-6M apresenta acabamento com tampo e pernas em nogueira e estrutura preta. A sua construção inclui elementos em madeira maciça. O seu formato moderno e funcional ajuda a criar uma zona de refeições acolhedora mantendo o ambiente arejado.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 1770
     },
     {
       "id": 388,
@@ -7235,7 +7322,8 @@
       "name_pt": "Muse Terra - Mesa de jantar que poupa espaço – Tampo e pernas em carvalho, estrutura bege",
       "description_por": "A Muse Terra é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2307PV-6M apresenta acabamento com tampo e pernas em carvalho e estrutura bege. A sua construção inclui elementos em madeira maciça. O seu formato elegante e funcional permite criar uma zona de refeições convidativa sem sobrecarregar o espaço envolvente.",
       "description_pt": "A Muse Terra é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2307PV-6M apresenta acabamento com tampo e pernas em carvalho e estrutura bege. A sua construção inclui elementos em madeira maciça. O seu formato elegante e funcional permite criar uma zona de refeições convidativa sem sobrecarregar o espaço envolvente.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 1770
     },
     {
       "id": 389,
@@ -7306,7 +7394,8 @@
       "name_pt": "Muse Oliva - Mesa de jantar que poupa espaço – Tampo e pernas em carvalho, estrutura bege",
       "description_por": "A Muse Oliva é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2540M apresenta acabamento com tampo e pernas em carvalho e estrutura bege. A sua construção inclui elementos em madeira maciça. O seu perfil harmonioso e funcional ajuda a criar uma acolhedora área de refeições mantendo a sensação de espaço livre.",
       "description_pt": "A Muse Oliva é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2540M apresenta acabamento com tampo e pernas em carvalho e estrutura bege. A sua construção inclui elementos em madeira maciça. O seu perfil harmonioso e funcional ajuda a criar uma acolhedora área de refeições mantendo a sensação de espaço livre.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 2700
     },
     {
       "id": 390,
@@ -7377,7 +7466,8 @@
       "name_pt": "Muse Sabbia - Mesa de jantar que poupa espaço – Tampo e pernas beges, estrutura bege",
       "description_por": "A Muse Sabbia é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2552M apresenta acabamento com tampo e pernas em bege e estrutura bege. A sua construção inclui um tampo em MDF. O seu design depurado e prático ajuda a criar uma confortável área de refeições, mantendo a divisão leve e desafogada.",
       "description_pt": "A Muse Sabbia é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um uso eficiente do espaço. Esta versão B2552M apresenta acabamento com tampo e pernas em bege e estrutura bege. A sua construção inclui um tampo em MDF. O seu design depurado e prático ajuda a criar uma confortável área de refeições, mantendo a divisão leve e desafogada.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 2170
     },
     {
       "id": 391,
@@ -7449,7 +7539,8 @@
       "description_por": "A Muse Alba é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2501M apresenta acabamento com tampo em branco brilhante e pernas brancas. O seu formato sóbrio e luminoso proporciona uma área de refeições moderna e acolhedora mantendo a divisão ampla.",
       "description_pt": "A Muse Alba é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2501M apresenta acabamento com tampo em branco brilhante e pernas brancas. O seu formato sóbrio e luminoso proporciona uma área de refeições moderna e acolhedora mantendo a divisão ampla.",
       "is_visible": false,
-      "installation_video": "https://www.youtube.com/watch?v=RoFD8swMSjY"
+      "installation_video": "https://www.youtube.com/watch?v=RoFD8swMSjY",
+      "price_euro": 920
     },
     {
       "id": 392,
@@ -7521,7 +7612,8 @@
       "description_por": "A Muse Alba é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2501M apresenta acabamento com tampo branco e pernas brancas. O seu formato sóbrio e luminoso proporciona uma área de refeições moderna e acolhedora mantendo a divisão ampla.",
       "description_pt": "A Muse Alba é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2501M apresenta acabamento com tampo branco e pernas brancas. O seu formato sóbrio e luminoso proporciona uma área de refeições moderna e acolhedora mantendo a divisão ampla.",
       "is_visible": false,
-      "installation_video": "https://www.youtube.com/watch?v=RoFD8swMSjY"
+      "installation_video": "https://www.youtube.com/watch?v=RoFD8swMSjY",
+      "price_euro": 860
     },
     {
       "id": 393,
@@ -7603,7 +7695,8 @@
       "short_description_it": "Una consolle compatta con piano pieghevole e due altezze.",
       "short_description_por": "Uma consola compacta com tampo dobrável e duas alturas.",
       "short_description_pt": "Uma consola compacta com tampo dobrável e duas alturas.",
-      "installation_video": "https://www.youtube.com/watch?v=Dwxz-fDEKsg"
+      "installation_video": "https://www.youtube.com/watch?v=Dwxz-fDEKsg",
+      "price_euro": 490
     },
     {
       "id": 394,
@@ -7674,7 +7767,8 @@
       "name_pt": "Muse Linea - Banco que poupa espaço – Tampo e pernas em carvalho",
       "description_por": "O Muse Linea é um banco que poupa espaço concebido para assentos práticos e flexíveis. Esta versão C3499M apresenta acabamento com tampo e pernas em carvalho. A sua construção inclui elementos em madeira maciça. O seu perfil depurado combina perfeitamente com mesas de jantar contemporâneas e decorações de espaços compactos.",
       "description_pt": "O Muse Linea é um banco que poupa espaço concebido para assentos práticos e flexíveis. Esta versão C3499M apresenta acabamento com tampo e pernas em carvalho. A sua construção inclui elementos em madeira maciça. O seu perfil depurado combina perfeitamente com mesas de jantar contemporâneas e decorações de espaços compactos.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 1370
     },
     {
       "id": 395,
@@ -7745,7 +7839,8 @@
       "name_pt": "Muse Linea - Banco que poupa espaço – Tampo e pernas em nogueira",
       "description_por": "O Muse Linea é um banco que poupa espaço concebido para assentos práticos e flexíveis. Esta versão C3499M apresenta acabamento com tampo e pernas em nogueira. A sua construção inclui elementos em madeira maciça. O seu perfil depurado combina perfeitamente com mesas de jantar contemporâneas e decorações de espaços compactos.",
       "description_pt": "O Muse Linea é um banco que poupa espaço concebido para assentos práticos e flexíveis. Esta versão C3499M apresenta acabamento com tampo e pernas em nogueira. A sua construção inclui elementos em madeira maciça. O seu perfil depurado combina perfeitamente com mesas de jantar contemporâneas e decorações de espaços compactos.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 1370
     },
     {
       "id": 396,
@@ -7816,7 +7911,8 @@
       "name_pt": "Muse Vivace - Mesa de jantar que poupa espaço – Tampo natural, estrutura cinzento-escuro",
       "description_por": "A Muse Vivace é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2479-1M apresenta acabamento com tampo natural e estrutura cinzento-escuro. A sua construção inclui um tampo em MDF. O seu formato moderno e funcional ajuda a criar uma zona de refeições agradável mantendo o ambiente arejado.",
       "description_pt": "A Muse Vivace é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2479-1M apresenta acabamento com tampo natural e estrutura cinzento-escuro. A sua construção inclui um tampo em MDF. O seu formato moderno e funcional ajuda a criar uma zona de refeições agradável mantendo o ambiente arejado.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 1210
     },
     {
       "id": 397,
@@ -7887,7 +7983,8 @@
       "name_pt": "Muse Serena - Mesa de jantar que poupa espaço – Tampo bege, estrutura bege",
       "description_por": "A Muse Serena é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2539-1M apresenta acabamento com tampo bege e estrutura bege. A sua construção inclui elementos em MDF folheado. O seu formato sóbrio e prático ajuda a criar uma zona de refeições elegante mantendo a divisão desafogada.",
       "description_pt": "A Muse Serena é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2539-1M apresenta acabamento com tampo bege e estrutura bege. A sua construção inclui elementos em MDF folheado. O seu formato sóbrio e prático ajuda a criar uma zona de refeições elegante mantendo a divisão desafogada.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 1950
     },
     {
       "id": 398,
@@ -7958,7 +8055,8 @@
       "name_pt": "Muse Serenita - Mesa de jantar que poupa espaço – Tampo e pernas beges, estrutura bege",
       "description_por": "A Muse Serenita é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2538-3M apresenta acabamento com tampo e pernas em bege e estrutura bege. A sua construção inclui elementos em MDF folheado. O seu formato elegante e funcional permite criar uma zona de refeições acolhedora, preservando o espaço livre na divisão.",
       "description_pt": "A Muse Serenita é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2538-3M apresenta acabamento com tampo e pernas em bege e estrutura bege. A sua construção inclui elementos em MDF folheado. O seu formato elegante e funcional permite criar uma zona de refeições acolhedora, preservando o espaço livre na divisão.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 2760
     },
     {
       "id": 399,
@@ -8029,7 +8127,8 @@
       "name_pt": "Muse Serenita - Mesa de jantar que poupa espaço – Tampo e pernas brancos, estrutura branca",
       "description_por": "A Muse Serenita é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2538-3M apresenta acabamento com tampo e pernas brancos e estrutura branca. A sua construção inclui um tampo em MDF. O seu formato elegante e funcional permite criar uma zona de refeições acolhedora, preservando o espaço livre na divisão.",
       "description_pt": "A Muse Serenita é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2538-3M apresenta acabamento com tampo e pernas brancos e estrutura branca. A sua construção inclui um tampo em MDF. O seu formato elegante e funcional permite criar uma zona de refeições acolhedora, preservando o espaço livre na divisão.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 1590
     },
     {
       "id": 400,
@@ -8100,7 +8199,8 @@
       "name_pt": "Muse Serenita - Mesa de jantar que poupa espaço – Tampo e pernas em nogueira, estrutura preta",
       "description_por": "A Muse Serenita é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2538-3M apresenta acabamento com tampo e pernas em nogueira e estrutura preta. A sua construção inclui elementos em MDF folheado. O seu formato elegante e funcional permite criar uma zona de refeições acolhedora, preservando o espaço livre na divisão.",
       "description_pt": "A Muse Serenita é uma mesa de jantar que poupa espaço concebida para refeições flexíveis e um aproveitamento inteligente do espaço. Esta versão B2538-3M apresenta acabamento com tampo e pernas em nogueira e estrutura preta. A sua construção inclui elementos em MDF folheado. O seu formato elegante e funcional permite criar uma zona de refeições acolhedora, preservando o espaço livre na divisão.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 2800
     },
     {
       "id": 401,
@@ -8171,7 +8271,8 @@
       "name_pt": "Muse Linea - Banco que poupa espaço – Tampo e pernas beges, estrutura bege",
       "description_por": "O Muse Linea é um banco que poupa espaço concebido para assentos práticos e flexíveis. Esta versão C3499-1M apresenta acabamento com tampo e pernas em bege e estrutura bege. O seu perfil minimalista combina na perfeição com mesas de jantar contemporâneas e espaços compactos.",
       "description_pt": "O Muse Linea é um banco que poupa espaço concebido para assentos práticos e flexíveis. Esta versão C3499-1M apresenta acabamento com tampo e pernas em bege e estrutura bege. O seu perfil minimalista combina na perfeição com mesas de jantar contemporâneas e espaços compactos.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 1470
     },
     {
       "id": 402,
@@ -8242,7 +8343,8 @@
       "name_pt": "Muse Linea - Banco que poupa espaço – Tampo e pernas brancos, estrutura branca",
       "description_por": "O Muse Linea é um banco que poupa espaço concebido para assentos práticos e flexíveis. Esta versão C3499-2M apresenta acabamento com tampo e pernas brancos e estrutura branca. O seu perfil minimalista combina na perfeição com mesas de jantar contemporâneas e espaços compactos.",
       "description_pt": "O Muse Linea é um banco que poupa espaço concebido para assentos práticos e flexíveis. Esta versão C3499-2M apresenta acabamento com tampo e pernas brancos e estrutura branca. O seu perfil minimalista combina na perfeição com mesas de jantar contemporâneas e espaços compactos.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 950
     },
     {
       "id": 403,
@@ -8313,7 +8415,8 @@
       "name_pt": "Muse Linea - Banco que poupa espaço – Tampo e pernas em nogueira, estrutura preta",
       "description_por": "O Muse Linea é um banco que poupa espaço concebido para assentos práticos e flexíveis. Esta versão C3499-2M apresenta acabamento com tampo e pernas em nogueira e estrutura preta. O seu perfil minimalista combina na perfeição com mesas de jantar contemporâneas e espaços compactos.",
       "description_pt": "O Muse Linea é um banco que poupa espaço concebido para assentos práticos e flexíveis. Esta versão C3499-2M apresenta acabamento com tampo e pernas em nogueira e estrutura preta. O seu perfil minimalista combina na perfeição com mesas de jantar contemporâneas e espaços compactos.",
-      "is_visible": false
+      "is_visible": false,
+      "price_euro": 1530
     }
   ],
   "flagships": [
@@ -8451,7 +8554,8 @@
       "short_description_por": "Estante aberta no dia a dia. Uma mesa de jantar para oito pessoas quando recebe amigos.",
       "short_description_pt": "Estante aberta no dia a dia. Uma mesa de jantar para oito pessoas quando recebe amigos.",
       "description_us": "Your bookcase is about to host dinner.\n\nMuse Planiform gives you open shelving for books, plants and favourite things. Release the twist handle and lower the shelves to turn it into a dining table for up to eight. It makes room for dinner in a living room, study or studio.\n\nAt a glance\n• Shelving mode: 1370 mm high × 301 mm deep\n• Table mode: 1509 × 800 mm, 765 mm high\n• Materials: melamine-finished MDF top and carbon steel legs\n• Setup: attach the base to the pre-assembled unit\n• Finish: walnut top, dark grey frame\n\nCare\nWipe with a soft cloth and mild soap. Avoid abrasives, direct sunlight and placing it within 1 m of a heat source.",
-      "installation_video": "https://www.youtube.com/watch?v=S3pJGBMlj7I"
+      "installation_video": "https://www.youtube.com/watch?v=S3pJGBMlj7I",
+      "price_euro": 550
     },
     {
       "id": "flagship-table-folding-space-saving-round-table",
@@ -8565,7 +8669,8 @@
       "short_description_por": "Uma mesa redonda às refeições. Dobre-a e arrume-a quando precisar do espaço livre.",
       "short_description_pt": "Uma mesa redonda às refeições. Dobre-a e arrume-a quando precisar do espaço livre.",
       "description_us": "Round table, more room between meals.\n\nMuse Orbis gives you a round dining surface for everyday meals. Fold it down when you are finished and tuck it away to free up floor space in a kitchen or dining corner.\n\nAt a glance\n• Open: Ø900 mm, 750 mm high\n• Materials: MDF top and metal frame\n• Finish: natural wood top, khaki frame\n\nCare\nWipe with a soft cloth and mild soap or water. Avoid harsh cleaners.",
-      "installation_video": "https://www.youtube.com/watch?v=uJ6v2DMQAAc"
+      "installation_video": "https://www.youtube.com/watch?v=uJ6v2DMQAAc",
+      "price_euro": 280
     },
     {
       "id": "flagship-table-expanding-multi-use-convertible-dining-table",
@@ -8675,7 +8780,8 @@
       "short_description_por": "Um armário compacto quando termina. Uma superfície de trabalho de 1,3 m quando precisa dela.",
       "short_description_pt": "Um armário compacto quando termina. Uma superfície de trabalho de 1,3 m quando precisa dela.",
       "description_us": "Clock off by closing the desk.\n\nPull the handle to extend Aspera from a compact storage cabinet into a desk for working, studying or reading. Slide the top back in when you want the floor space back.\n\nAt a glance\n• Closed: 378 × 550 mm, 772 mm high\n• Extended desktop: 1300 × 550 mm\n• Materials: E0-grade MDF with a textured melamine finish and metal components\n• Setup: arrives fully assembled\n• Finish: light grey top\n\nCare\nWipe with mild soap, water and a soft cloth.",
-      "installation_video": "https://www.youtube.com/watch?v=phlWRgSzym4"
+      "installation_video": "https://www.youtube.com/watch?v=phlWRgSzym4",
+      "price_euro": 580
     },
     {
       "id": "flagship-table-luxury-with-backrest-dining-chair",
@@ -8780,7 +8886,8 @@
       "short_description_por": "Um cubo compacto. Cinco lugares quando chegam visitas.",
       "short_description_pt": "Um cubo compacto. Cinco lugares quando chegam visitas.",
       "description_us": "Guests arrived? The seating was here all along.\n\nTesseract rolls into place on castors. Pull out the nested seats and open the top cushion to turn the cube into a chair with a backrest. The centre section can also serve as a stool or a small side table.\n\nAt a glance\n• Cube size: 565 × 565 mm, 515 mm high\n• Capacity: five seats in total\n• Construction: padded seats and nesting metal bases\n• Finish: blue seat, dark grey frame\n\nCare\nWipe with a soft cloth and mild soap. Avoid abrasive cleaners.",
-      "installation_video": "https://www.youtube.com/watch?v=kS7SvsgdIEM"
+      "installation_video": "https://www.youtube.com/watch?v=kS7SvsgdIEM",
+      "price_euro": 820
     },
     {
       "id": "flagship-table-multi-function-5-in-1-removable-stool",
@@ -8905,7 +9012,8 @@
       "short_description_por": "Um banco à vista. Mais quatro guardados no interior.",
       "short_description_pt": "Um banco à vista. Mais quatro guardados no interior.",
       "description_us": "Five seats from one cube.\n\nHyperCube keeps extra seating within reach. Lift the lid to take out the four smaller stools. Once they are out, the largest stool can double as a small storage box.\n\nAt a glance\n• Cube size: 590 × 590 mm, 530 mm high\n• Includes: one outer stool and four nested stools\n• Setup: arrives ready to use\n• Finish: black seat, silver frame\n\nCare\nWipe with a damp cloth. Avoid abrasive detergents.",
-      "installation_video": "https://www.youtube.com/watch?v=8vSXuPUtQXs"
+      "installation_video": "https://www.youtube.com/watch?v=8vSXuPUtQXs",
+      "price_euro": 480
     },
     {
       "id": "flagship-table-smart-7-in-1-extendable-wooden-stool",
@@ -9017,7 +9125,8 @@
       "short_description_por": "Um assento compacto para o dia a dia. Um banco extensível para encontros e convívios.",
       "short_description_pt": "Um assento compacto para o dia a dia. Um banco extensível para encontros e convívios.",
       "description_us": "A seat for one becomes room for company.\n\nAuxa pulls out to give several people a place to sit around the table or in the hallway. Slide it back together when the guests leave. The loose cushion can be repositioned as you need it.\n\nAt a glance\n• Size: 720 mm long when closed and up to 3420 mm long when extended. Depth: 360 mm\n• Frame: wood\n• This variant: MDF top\n• Finish: white top, white seat\n\nCare\nWipe with a damp cloth. Avoid abrasive detergents.",
-      "installation_video": "https://www.youtube.com/watch?v=mWLFmL3yHjU"
+      "installation_video": "https://www.youtube.com/watch?v=mWLFmL3yHjU",
+      "price_euro": 670
     },
     {
       "id": "flagship-table-classical-wooden-extendable-console-table",
@@ -9149,7 +9258,8 @@
       "short_description_por": "Uma consola estreita no dia a dia. Uma mesa de jantar para seis pessoas quando chegam visitas.",
       "short_description_pt": "Uma consola estreita no dia a dia. Uma mesa de jantar para seis pessoas quando chegam visitas.",
       "description_us": "A console with room for dinner.\n\nMuse Elegia fits against the wall between meals. Add the extension panels when you need a dining table for family or guests. Two panels let you choose how much surface to open up.\n\nAt a glance\n• Closed top: 500 × 900 mm\n• Fully extended top: 1500 × 900 mm\n• Capacity: up to six\n• Finish: dark grey top and legs, dark grey frame",
-      "installation_video": "https://www.youtube.com/watch?v=h5zmsos5_oM"
+      "installation_video": "https://www.youtube.com/watch?v=h5zmsos5_oM",
+      "price_euro": 440
     },
     {
       "id": "flagship-table-modern-classic-spring-folding-dining-table",
@@ -9263,7 +9373,8 @@
       "short_description_it": "Basso per l'aperitivo. Alzalo e aprilo per la cena.",
       "short_description_por": "Baixa para bebidas. Eleve-a e abra o tampo para jantar.",
       "short_description_pt": "Baixa para bebidas. Eleve-a e abra o tampo para jantar.",
-      "description_us": "A table with a spring in its step.\n\nFantasia works as a low table between meals. When dinner is ready, raise it and unfold the top to double the available surface. It fits neatly into a living room or studio where the same space has several uses.\n\nAt a glance\n• Folded top: 1000 × 450 mm\n• Open top: 1000 × 900 mm\n• Adjustable height: 180–770 mm\n• Materials: MDF top and carbon steel frame\n• Finish: white gloss top, white legs"
+      "description_us": "A table with a spring in its step.\n\nFantasia works as a low table between meals. When dinner is ready, raise it and unfold the top to double the available surface. It fits neatly into a living room or studio where the same space has several uses.\n\nAt a glance\n• Folded top: 1000 × 450 mm\n• Open top: 1000 × 900 mm\n• Adjustable height: 180–770 mm\n• Materials: MDF top and carbon steel frame\n• Finish: white gloss top, white legs",
+      "price_euro": 430
     },
     {
       "id": "flagship-table-modern-design-lifting-dining-table",
@@ -9379,7 +9490,8 @@
       "short_description_por": "Baixa para o chá. Elevada e aberta para um jantar a quatro.",
       "short_description_pt": "Baixa para o chá. Elevada e aberta para um jantar a quatro.",
       "description_us": "From snacks to supper around the same table.\n\nMuse Genio lifts from coffee-table height to dining height. Open the folding top for more space when four are sitting down for dinner, or use it for work and games.\n\nAt a glance\n• Folded top: 1100 × 600 mm\n• Open top: 1100 × 1200 mm\n• Height: 400 mm at the lowest setting, adjustable to dining height\n• Materials: MDF top and metal frame\n• Setup: arrives ready to use\n• Finish: white gloss, silver painted legs\n\nCare\nWipe with a damp cloth and a non-abrasive detergent.",
-      "installation_video": "https://www.youtube.com/watch?v=PJSLeyvGNnY"
+      "installation_video": "https://www.youtube.com/watch?v=PJSLeyvGNnY",
+      "price_euro": 530
     },
     {
       "id": "flagship-table-adjustable-coffee-to-dining-table",
@@ -9490,7 +9602,8 @@
       "short_description_por": "Uma mesa de centro à hora do chá. Lugar para até dez pessoas ao jantar.",
       "short_description_pt": "Uma mesa de centro à hora do chá. Lugar para até dez pessoas ao jantar.",
       "description_us": "Tea for two. Dinner for ten.\n\nMuse Lumen is a folding, height-adjustable coffee-to-dining table. Keep it low for everyday use and raise and open it when the whole family comes round.\n\nAt a glance\n• Capacity: up to ten when opened\n• Materials: melamine-finished MDF top and carbon steel frame\n• Setup: arrives fully assembled\n• Finish: white gloss top, silver legs\n\nCare\nWipe with mild soap, water and a soft cloth. Avoid abrasive cleaners.",
-      "installation_video": "https://www.youtube.com/watch?v=kRssJr6zGOw"
+      "installation_video": "https://www.youtube.com/watch?v=kRssJr6zGOw",
+      "price_euro": 640
     },
     {
       "id": "flagship-table-transforming-coffee-bed-table",
@@ -9615,7 +9728,8 @@
       "short_description_por": "Mesa de centro, mesa de jantar, sofá e cama de hóspedes numa só peça.",
       "short_description_pt": "Mesa de centro, mesa de jantar, sofá e cama de hóspedes numa só peça.",
       "description_us": "Dinner at eight. Guest bed by eleven.\n\nSet Somnus low for coffee or raise it with the gas lift for meals. To make a guest bed, lower the table, unfold the corner legs and the top, then add the cushions. It also converts into a sofa, giving a small room more ways to work.\n\nAt a glance\n• Tabletop: 1060 × 850 mm\n• Bed: 2080 × 850 mm, 420 mm high\n• Materials: melamine-finished MDF top, powder-coated carbon steel frame and fabric-covered foam cushions\n• Finish: walnut top, dark grey legs\n\nCare\nWipe hard surfaces with a soft cloth and mild soap. Avoid abrasive cleaners.",
-      "installation_video": "https://www.youtube.com/watch?v=W0ElGy4aUFE"
+      "installation_video": "https://www.youtube.com/watch?v=W0ElGy4aUFE",
+      "price_euro": 1340
     },
     {
       "id": "flagship-table-minimalist-lifting-coffee-table",
@@ -9734,7 +9848,8 @@
       "short_description_it": "Solleva il piano per il portatile o per mangiare. Riponi gli oggetti di uso quotidiano al di sotto.",
       "short_description_por": "Eleve o tampo para o portátil ou para uma refeição. Guarde os objetos do dia a dia por baixo.",
       "short_description_pt": "Eleve o tampo para o portátil ou para uma refeição. Guarde os objetos do dia a dia por baixo.",
-      "description_us": "Dinner on the sofa, with a table at hand.\n\nGratia lifts from coffee-table height to bring the surface closer for meals or a laptop. Beneath the top there is space for books, games and remotes. Glass legs give the table a lighter look.\n\nAt a glance\n• Top: 1200 × 700 mm\n• Height: 330 mm lowered or 650 mm raised\n• Materials: MDF top, powder-coated carbon steel frame and glass legs\n• Setup: attach the glass legs\n• Finish: natural top, black frame\n\nCare\nWipe with a soft cloth and mild soap. Avoid abrasive cleaners."
+      "description_us": "Dinner on the sofa, with a table at hand.\n\nGratia lifts from coffee-table height to bring the surface closer for meals or a laptop. Beneath the top there is space for books, games and remotes. Glass legs give the table a lighter look.\n\nAt a glance\n• Top: 1200 × 700 mm\n• Height: 330 mm lowered or 650 mm raised\n• Materials: MDF top, powder-coated carbon steel frame and glass legs\n• Setup: attach the glass legs\n• Finish: natural top, black frame\n\nCare\nWipe with a soft cloth and mild soap. Avoid abrasive cleaners.",
+      "price_euro": 670
     },
     {
       "id": "flagship-table-classical-multi-use-expanding-console-table",
@@ -9844,7 +9959,8 @@
       "short_description_it": "Solo 220 mm di profondità da consolle. Un tavolo allungabile fino a otto posti.",
       "short_description_por": "Apenas 220 mm de profundidade como consola. Uma mesa extensível para até oito pessoas.",
       "short_description_pt": "Apenas 220 mm de profundidade como consola. Uma mesa extensível para até oito pessoas.",
-      "description_us": "Slim enough for a hallway. Big enough for dinner.\n\nMuse Miura 2 stores its extension panels inside the console. Pull out the sliding rails and add the panels you need for dinner. Afterwards, return them to the storage rack and slide the table closed.\n\nAt a glance\n• Closed: 220 × 900 mm, 755 mm high\n• Fully extended top: 1630 × 900 mm\n• Capacity: up to eight\n• Construction: MDF top and legs with a carbon steel frame and metal sliding rails\n• Finish: white gloss top, black frame"
+      "description_us": "Slim enough for a hallway. Big enough for dinner.\n\nMuse Miura 2 stores its extension panels inside the console. Pull out the sliding rails and add the panels you need for dinner. Afterwards, return them to the storage rack and slide the table closed.\n\nAt a glance\n• Closed: 220 × 900 mm, 755 mm high\n• Fully extended top: 1630 × 900 mm\n• Capacity: up to eight\n• Construction: MDF top and legs with a carbon steel frame and metal sliding rails\n• Finish: white gloss top, black frame",
+      "price_euro": 1010
     },
     {
       "id": "flagship-table-top-round-convertible-dining-table",
@@ -9960,7 +10076,8 @@
       "short_description_por": "Mesa de centro em vidro durante o dia. Mesa de jantar redonda quando recebe visitas.",
       "short_description_pt": "Mesa de centro em vidro durante o dia. Mesa de jantar redonda quando recebe visitas.",
       "description_us": "Coffee first. Dinner round the same table.\n\nMuse Calliope works at coffee-table or dining-table height. Open the top for a round dining surface when you need room for a meal, then fold it back down for smaller everyday use.\n\nAt a glance\n• Materials: glass top and metal legs\n• Finish: black glass top, silver legs\n\nCare\nWipe with a damp cloth. Avoid abrasive detergents.",
-      "installation_video": "https://www.youtube.com/watch?v=9o8wTLKIrjA"
+      "installation_video": "https://www.youtube.com/watch?v=9o8wTLKIrjA",
+      "price_euro": 770
     },
     {
       "id": "flagship-table-saving-space-expandable-dining-table",
@@ -10089,7 +10206,8 @@
       "short_description_it": "Tre dimensioni del piano. Altezza regolabile e spazio fino a otto persone.",
       "short_description_por": "Três tamanhos de tampo. Altura regulável e espaço para até oito pessoas.",
       "short_description_pt": "Três tamanhos de tampo. Altura regulável e espaço para até oito pessoas.",
-      "description_us": "From a quiet coffee to a full dinner table.\n\nMuse Manifold extends at the centre and the side to give you three tabletop sizes. Use the gas lift to adjust the height and the concealed wheels when you need to move the table.\n\nAt a glance\n• Top sizes: 1200 × 830 mm, 1200 × 1130 mm and 1550 × 1130 mm\n• Adjustable height: 455–760 mm\n• Capacity: up to eight\n• Materials: melamine-finished MDF top and powder-coated carbon steel legs\n• Setup: arrives ready to use\n• Finish: walnut top, dark grey frame\n\nCare\nWipe with mild soap and a soft cloth. Avoid abrasives, direct sunlight and placing it within 1 m of a heat source."
+      "description_us": "From a quiet coffee to a full dinner table.\n\nMuse Manifold extends at the centre and the side to give you three tabletop sizes. Use the gas lift to adjust the height and the concealed wheels when you need to move the table.\n\nAt a glance\n• Top sizes: 1200 × 830 mm, 1200 × 1130 mm and 1550 × 1130 mm\n• Adjustable height: 455–760 mm\n• Capacity: up to eight\n• Materials: melamine-finished MDF top and powder-coated carbon steel legs\n• Setup: arrives ready to use\n• Finish: walnut top, dark grey frame\n\nCare\nWipe with mild soap and a soft cloth. Avoid abrasives, direct sunlight and placing it within 1 m of a heat source.",
+      "price_euro": 1200
     },
     {
       "id": "flagship-table-classic-wooden-folding-chair",
@@ -10195,7 +10313,8 @@
       "short_description_it": "Sedute extra quando servono. Richiudile e impilale quando hai finito.",
       "short_description_por": "Lugares extra quando precisa deles. Dobre e empilhe quando terminar.",
       "short_description_pt": "Lugares extra quando precisa deles. Dobre e empilhe quando terminar.",
-      "description_us": "Bring out the chairs when friends arrive.\n\nPlanisquare is a lightweight folding chair for dining tables, home offices and gatherings. Fold it away after use to keep the floor clear.\n\nAt a glance\n• Size: 466 mm wide × 471 mm deep × 805 mm high\n• Construction: wood and metal\n• Finish: silver legs, brown back, brown seat"
+      "description_us": "Bring out the chairs when friends arrive.\n\nPlanisquare is a lightweight folding chair for dining tables, home offices and gatherings. Fold it away after use to keep the floor clear.\n\nAt a glance\n• Size: 466 mm wide × 471 mm deep × 805 mm high\n• Construction: wood and metal\n• Finish: silver legs, brown back, brown seat",
+      "price_euro": 120
     },
     {
       "id": "flagship-table-high-gloss-lifting-multi-use-coffee-table",
@@ -10304,7 +10423,8 @@
       "short_description_it": "Due piani sollevabili. Vano contenitore sottostante. Spazio per lavorare o mangiare dal divano.",
       "short_description_por": "Dois tampos que se elevam. Arrumação por baixo. Espaço para trabalhar ou comer a partir do sofá.",
       "short_description_pt": "Dois tampos que se elevam. Arrumação por baixo. Espaço para trabalhar ou comer a partir do sofá.",
-      "description_us": "Two ways to lift the top.\n\nApsis has two lift-up surfaces: one lifts towards you and the other opens to the side. Use them for a laptop or a meal, then put books, remotes and other essentials out of sight underneath.\n\nAt a glance\n• Top: 1200 × 600 mm\n• Height: 415–545 mm\n• Materials: high-gloss MDF top and chrome-plated carbon steel legs\n• Setup: attach the legs\n• Finish: white gloss / white top, silver frame\n\nCare\nWipe with mild soap, water and a soft cloth. Avoid abrasive cleaners."
+      "description_us": "Two ways to lift the top.\n\nApsis has two lift-up surfaces: one lifts towards you and the other opens to the side. Use them for a laptop or a meal, then put books, remotes and other essentials out of sight underneath.\n\nAt a glance\n• Top: 1200 × 600 mm\n• Height: 415–545 mm\n• Materials: high-gloss MDF top and chrome-plated carbon steel legs\n• Setup: attach the legs\n• Finish: white gloss / white top, silver frame\n\nCare\nWipe with mild soap, water and a soft cloth. Avoid abrasive cleaners.",
+      "price_euro": 480
     },
     {
       "id": "flagship-table-solid-wood-board-lifting-extension-dining-table",
@@ -10430,7 +10550,8 @@
       "short_description_por": "As abas guardam-se no interior. Estenda até 2,2 m e eleve até à altura de jantar.",
       "short_description_pt": "As abas guardam-se no interior. Estenda até 2,2 m e eleve até à altura de jantar.",
       "description_us": "The dinner table is tucked inside.\n\nMuse Fervore stores three extension leaves beneath the top. Fit them when you need a longer table and use the gas lift to set the height for coffee or dinner. Concealed wheels on one side help you move the table.\n\nAt a glance\n• Closed top: 1200 × 800 mm\n• Fully extended top: 2205 × 800 mm\n• Extension leaves: three, each 335 × 800 mm\n• Adjustable height: 355–795 mm\n• Capacity: eight or more\n• Setup: arrives fully assembled\n• Finish: natural wood top, silver legs\n\nCare\nWipe with a soft cloth and mild soap. Avoid abrasive cleaners.",
-      "installation_video": "https://www.youtube.com/watch?v=w3cDeSObO-c"
+      "installation_video": "https://www.youtube.com/watch?v=w3cDeSObO-c",
+      "price_euro": 1040
     },
     {
       "id": "flagship-table-adjustable-space-saving-console-table",
@@ -10535,7 +10656,8 @@
       "short_description_por": "Uma consola compacta com tampo dobrável e duas alturas.",
       "short_description_pt": "Uma consola compacta com tampo dobrável e duas alturas.",
       "description_us": "A table for one, until it's a table for company.\n\nMuse Afflatus folds down to coffee-table height or stands at dining height. Keep the top folded for a quick meal or a laptop, then open it up when you need more space.\n\nAt a glance\n• Folded top: 1200 × 580 mm\n• Open top: 1200 × 1160 mm\n• Height: 290 mm in coffee-table mode or 755 mm in dining mode\n• Setup: arrives ready to use\n• Finish: walnut top, dark grey frame",
-      "installation_video": "https://www.youtube.com/watch?v=Dwxz-fDEKsg"
+      "installation_video": "https://www.youtube.com/watch?v=Dwxz-fDEKsg",
+      "price_euro": 490
     },
     {
       "id": "flagship-table-space-saving-adjustable-coffee-dining-table",
@@ -10727,7 +10849,8 @@
       "short_description_por": "Café, trabalho e jantar à volta de uma única mesa regulável em altura.",
       "short_description_pt": "Café, trabalho e jantar à volta de uma única mesa regulável em altura.",
       "description_us": "Coffee now, dinner later.\n\nCalliope 2 moves between coffee-table and dining-table height, giving you a place for drinks, a laptop or dinner. It works especially well in rooms that double as living and dining spaces.\n\nAt a glance\n• Finish: white top, silver legs",
-      "installation_video": "https://www.youtube.com/watch?v=MxpATdh8kJs"
+      "installation_video": "https://www.youtube.com/watch?v=MxpATdh8kJs",
+      "price_euro": 440
     },
     {
       "id": "flagship-table-space-saving-desk-wall-table",
@@ -10841,7 +10964,8 @@
       "short_description_it": "Una postazione di lavoro pratica con sedia inclusa per gli spazi più piccoli.",
       "short_description_por": "Um espaço de trabalho prático e uma cadeira incluída para divisões mais pequenas.",
       "short_description_pt": "Um espaço de trabalho prático e uma cadeira incluída para divisões mais pequenas.",
-      "description_us": "Room for a desk, even in a room with other jobs.\n\nAstra combines a compact cabinet desk with its own chair. Set up a dedicated spot for a laptop, study or paperwork in a bedroom, guest room or shared living space.\n\nAt a glance\n• Includes: cabinet desk and chair\n• Finish: gloss white cabinet, gloss white chair"
+      "description_us": "Room for a desk, even in a room with other jobs.\n\nAstra combines a compact cabinet desk with its own chair. Set up a dedicated spot for a laptop, study or paperwork in a bedroom, guest room or shared living space.\n\nAt a glance\n• Includes: cabinet desk and chair\n• Finish: gloss white cabinet, gloss white chair",
+      "price_euro": 930
     },
     {
       "id": "flagship-table-convertible-lift-top-coffee-dining-table",
@@ -10964,7 +11088,8 @@
       "short_description_it": "Caffè, lavoro al portatile o un pasto informale intorno a un unico tavolo.",
       "short_description_por": "Café, trabalho no portátil ou uma refeição informal à volta da mesma mesa.",
       "short_description_pt": "Café, trabalho no portátil ou uma refeição informal à volta da mesma mesa.",
-      "description_us": "Sofa supper, with room to work too.\n\nApsis 2 gives a living room one surface for coffee, a laptop and informal meals. Lift the top when you want the surface closer, then lower it again for everyday use.\n\nAt a glance\n• Tabletop material: MDF\n• Finish: black gloss top, black frame, silver legs"
+      "description_us": "Sofa supper, with room to work too.\n\nApsis 2 gives a living room one surface for coffee, a laptop and informal meals. Lift the top when you want the surface closer, then lower it again for everyday use.\n\nAt a glance\n• Tabletop material: MDF\n• Finish: black gloss top, black frame, silver legs",
+      "price_euro": 580
     },
     {
       "id": "flagship-table-space-saving-glass-extending-dining-table",
@@ -11083,7 +11208,8 @@
       "short_description_it": "Un piano da pranzo in vetro per i pasti quotidiani, con spazio extra quando si estende.",
       "short_description_por": "Uma superfície de jantar em vidro para as refeições do dia a dia, com espaço extra quando se estende.",
       "short_description_pt": "Uma superfície de jantar em vidro para as refeições do dia a dia, com espaço extra quando se estende.",
-      "description_us": "A little more room around the table.\n\nAxial gives you a glass dining surface for everyday meals and extends when more people are coming round. Bring it back to its smaller size between gatherings to leave more room around the table.\n\nAt a glance\n• Finish: white glass"
+      "description_us": "A little more room around the table.\n\nAxial gives you a glass dining surface for everyday meals and extends when more people are coming round. Bring it back to its smaller size between gatherings to leave more room around the table.\n\nAt a glance\n• Finish: white glass",
+      "price_euro": 840
     },
     {
       "id": "flagship-table-luxury-ceramic-birch-extending-dining-table",
@@ -11200,7 +11326,8 @@
       "short_description_it": "Un piano in ceramica e betulla. Spazio extra quando aumentano gli invitati.",
       "short_description_por": "Um tampo em cerâmica e bétula. Espaço extra quando a lista de convidados cresce.",
       "short_description_pt": "Um tampo em cerâmica e bétula. Espaço extra quando a lista de convidados cresce.",
-      "description_us": "A dining table with room for a few more.\n\nThis Muse Vortex pairs ceramic and birch in an extending tabletop. Keep it at its everyday size for family meals and open it up for larger gatherings.\n\nAt a glance\n• Materials: ceramic and birch tabletop, plywood legs\n• Finish: ceramic and birch top, plywood legs"
+      "description_us": "A dining table with room for a few more.\n\nThis Muse Vortex pairs ceramic and birch in an extending tabletop. Keep it at its everyday size for family meals and open it up for larger gatherings.\n\nAt a glance\n• Materials: ceramic and birch tabletop, plywood legs\n• Finish: ceramic and birch top, plywood legs",
+      "price_euro": 4360
     },
     {
       "id": "flagship-table-luxury-birch-extending-dining-table",
@@ -11312,7 +11439,8 @@
       "short_description_it": "Betulla massello sul piano. Più spazio per pranzare ogni volta che ne hai bisogno.",
       "short_description_por": "Bétula maciça no tampo. Mais espaço para jantar sempre que precisar.",
       "short_description_pt": "Bétula maciça no tampo. Mais espaço para jantar sempre que precisar.",
-      "description_us": "Natural birch, with room to spare.\n\nThis Muse Vortex brings the warmth of natural birch to an extending dining table. Use its everyday setting for smaller meals and extend the top when you are hosting.\n\nAt a glance\n• Materials: solid birch tabletop, plywood legs\n• Finish: birch top, plywood legs"
+      "description_us": "Natural birch, with room to spare.\n\nThis Muse Vortex brings the warmth of natural birch to an extending dining table. Use its everyday setting for smaller meals and extend the top when you are hosting.\n\nAt a glance\n• Materials: solid birch tabletop, plywood legs\n• Finish: birch top, plywood legs",
+      "price_euro": 3940
     },
     {
       "id": "flagship-table-modern-ceramic-extending-dining-table",
@@ -11419,7 +11547,8 @@
       "short_description_it": "Un piano effetto ceramica grigio. I pannelli rotanti aprono spazio extra.",
       "short_description_por": "Um tampo cinzento com efeito cerâmica. Painéis rotativos abrem espaço extra.",
       "short_description_pt": "Um tampo cinzento com efeito cerâmica. Painéis rotativos abrem espaço extra.",
-      "description_us": "More room when guests arrive.\n\nThe sides of Axial 2 rotate out to extend the tabletop when you are hosting. The grey ceramic-effect surface and dark grey frame give it a coordinated finish for a dining room or open-plan kitchen.\n\nAt a glance\n• Fully extended top: 1750 × 800 mm\n• Finish: grey ceramic-effect top, dark grey frame"
+      "description_us": "More room when guests arrive.\n\nThe sides of Axial 2 rotate out to extend the tabletop when you are hosting. The grey ceramic-effect surface and dark grey frame give it a coordinated finish for a dining room or open-plan kitchen.\n\nAt a glance\n• Fully extended top: 1750 × 800 mm\n• Finish: grey ceramic-effect top, dark grey frame",
+      "price_euro": 1120
     }
   ]
 }

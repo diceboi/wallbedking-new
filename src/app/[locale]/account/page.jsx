@@ -45,6 +45,7 @@ export default function AccountPage() {
     user,
     session,
     loading,
+    isAdmin,
     signOut,
     openUserDrawer,
     updateProfile,
@@ -65,13 +66,17 @@ export default function AccountPage() {
   const [waitlistLoading, setWaitlistLoading] = useState(false);
   const [removingWaitlistId, setRemovingWaitlistId] = useState(null);
 
-  // Influencer Partner Portal state (only shown if user's email has linked influencer campaign(s))
+  // Influencer Partner Portal state (shown to linked influencers AND all Admins)
   const [influencerCampaigns, setInfluencerCampaigns] = useState([]);
+  const [canViewInfluencerPortal, setCanViewInfluencerPortal] = useState(false);
+  const [isAdminInfluencerView, setIsAdminInfluencerView] = useState(false);
 
   useEffect(() => {
     async function fetchInfluencerData() {
       if (!session?.access_token) {
         setInfluencerCampaigns([]);
+        setCanViewInfluencerPortal(false);
+        setIsAdminInfluencerView(false);
         return;
       }
       try {
@@ -82,11 +87,17 @@ export default function AccountPage() {
         const data = await res.json();
         if (data?.success && data?.isInfluencer && Array.isArray(data.campaigns)) {
           setInfluencerCampaigns(data.campaigns);
+          setCanViewInfluencerPortal(true);
+          setIsAdminInfluencerView(Boolean(data.isAdminView));
         } else {
           setInfluencerCampaigns([]);
+          setCanViewInfluencerPortal(false);
+          setIsAdminInfluencerView(false);
         }
       } catch {
         setInfluencerCampaigns([]);
+        setCanViewInfluencerPortal(false);
+        setIsAdminInfluencerView(false);
       }
     }
     fetchInfluencerData();
@@ -671,7 +682,7 @@ export default function AccountPage() {
                 <span>Account & Security</span>
               </button>
 
-              {influencerCampaigns.length > 0 && (
+              {(canViewInfluencerPortal || isAdmin || influencerCampaigns.length > 0) && (
                 <button
                   type="button"
                   onClick={() => setActiveTab("influencer")}
@@ -1493,9 +1504,13 @@ export default function AccountPage() {
             )}
 
             {/* ── TAB 6: INFLUENCER PARTNER PORTAL ── */}
-            {activeTab === "influencer" && influencerCampaigns.length > 0 && (
-              <InfluencerPortalTab campaigns={influencerCampaigns} />
-            )}
+            {activeTab === "influencer" &&
+              (canViewInfluencerPortal || isAdmin || influencerCampaigns.length > 0) && (
+                <InfluencerPortalTab
+                  campaigns={influencerCampaigns}
+                  isAdminView={isAdminInfluencerView || isAdmin}
+                />
+              )}
           </div>
         </div>
       </Container>

@@ -71,7 +71,17 @@
     "caseStudies": "Case Studies",
     "more": "More",
     "acousticBooths": "Acoustic Pods",
-    "moonchair": "Moonchair"
+    "moonchair": "Moonchair",
+    "allTables": "All Smart Tables & Chairs",
+    "allTablesTagline": "Multifunctional, expanding & folding space savers",
+    "tablesDining": "Dining Tables",
+    "tablesDiningTagline": "Expanding & Foldable",
+    "tablesCoffee": "Coffee & Lifting Tables",
+    "tablesCoffeeTagline": "Height-Adjustable Lift-Top",
+    "tablesConsole": "Console & Desk Tables",
+    "tablesConsoleTagline": "Console to Dining",
+    "tablesStools": "Cube Stools & Benches",
+    "tablesStoolsTagline": "5-in-1 Modular Seats"
   },
   "header": {
     "searchPlaceholder": "Search wall beds, sofas, mattresses...",
@@ -137,24 +147,24 @@
     "cabinetEnclosure": "+ Cabinet",
     "includeCabinet": "With Cabinet",
     "bedOnly": "Bed Only",
-    "exploreAll": "",
-    "allSizes": "",
-    "format": "",
-    "style": "",
-    "size": "",
-    "color": "",
-    "includeSofa": "",
-    "excludeSofa": "",
-    "download": "",
-    "currency": "",
-    "availableSizes": "",
-    "sizeAvailableSizes": "",
-    "sizes": "",
-    "selectColor": "",
-    "selectOrientation": "",
-    "tags": "",
-    "of": "",
-    "popularSearches": ""
+    "exploreAll": "Explore All Models",
+    "allSizes": "All Sizes",
+    "format": "Orientation",
+    "style": "Style",
+    "size": "Size",
+    "color": "Colour",
+    "includeSofa": "With Sofa",
+    "excludeSofa": "Without Sofa",
+    "download": "Download",
+    "currency": "£",
+    "availableSizes": "Available Sizes",
+    "sizeAvailableSizes": "Size / Available Sizes",
+    "sizes": "Sizes",
+    "selectColor": "Select Colour",
+    "selectOrientation": "Select Orientation",
+    "tags": "Tags",
+    "of": "of",
+    "popularSearches": "Popular Searches:"
   },
   "cart": {
     "title": "Shopping Cart",
@@ -309,13 +319,13 @@
     "acousticBooths": "Acoustic Pods",
     "allAcousticBooths": "All Acoustic Pods",
     "moonchair": "Moonchair",
-    "showing": "",
-    "item": "",
-    "items": "",
-    "allCategories": "",
-    "browseByCollection": "",
-    "exploreCategories": "",
-    "resetFilters": ""
+    "showing": "Showing",
+    "item": "item",
+    "items": "items",
+    "allCategories": "All Categories",
+    "browseByCollection": "Browse by Collection",
+    "exploreCategories": "Explore Categories",
+    "resetFilters": "Reset Filters"
   },
   "product": {
     "regionUnavailableBadge": "Regional Availability",
@@ -421,7 +431,8 @@
     "comingSoonPriceSub": "Pricing & ordering open in January",
     "notifyLaunchBtn": "Notify Me When Available",
     "requestCommercialQuote": "Request Early / B2B Quote",
-    "comingSoonNote": "Launching in January • Register for priority notification"
+    "comingSoonNote": "Launching in January • Register for priority notification",
+    "tableHeight": "Height / Adjustment"
   },
   "auth": {
     "recoveryBadge": "Password Recovery",
@@ -478,21 +489,21 @@
     "forgotPasswordDesc": "Enter the email associated with your account and we'll send you a password reset link to create a new password.",
     "sendingLink": "Sending Link...",
     "secureAuth": "Secure authentication powered by Supabase",
-    "customerAccount": "",
-    "welcomeBack": "",
-    "myOrders": "",
-    "savedConfigs": "",
-    "deliveryAddresses": "",
-    "accountSettings": "",
-    "signOut": "",
-    "fullNameLabel": "",
-    "forgotPassword": "",
-    "resetPasswordBtn": "",
-    "passwordLabel": "",
-    "viewDashboard": "",
-    "passwordRecoveryActive": "",
-    "setPassword": "",
-    "submitting": ""
+    "customerAccount": "My Account",
+    "welcomeBack": "Welcome Back",
+    "myOrders": "My Orders & Tracking",
+    "savedConfigs": "3D Bed Configurator",
+    "deliveryAddresses": "Delivery Addresses",
+    "accountSettings": "Account & Security",
+    "signOut": "Sign Out",
+    "fullNameLabel": "Full Name",
+    "forgotPassword": "Forgot password?",
+    "resetPasswordBtn": "Send Reset Link",
+    "passwordLabel": "Password",
+    "viewDashboard": "View Account Dashboard",
+    "passwordRecoveryActive": "Password recovery session active.",
+    "setPassword": "Set Password",
+    "submitting": "Submitting..."
   },
   "reviews": {
     "title": "Reviews",
@@ -536,10 +547,10 @@
     "allProductsReviews": "Wallbedking reviews (all products)",
     "badge": "Independent Verified Feedback",
     "basedOnGoogle": "Based on Google & Verified Customer Reviews",
-    "rangeLabel": "",
-    "loadMore": "",
-    "showAll": "",
-    "allReviewsCount": ""
+    "rangeLabel": "Range",
+    "loadMore": "Load More Reviews (+24)",
+    "showAll": "Show All",
+    "allReviewsCount": "reviews"
   },
   "morphy": {
     "featuresBadge": "System Innovations & Features",
@@ -790,7 +801,7 @@
     "harlowCollectTitle": "Collecting In Person from Harlow?",
     "harlowCollectDesc": "Our central warehouse is conveniently situated in Harlow, Essex (CM20 2HU) just off the M11, north of London. Please ensure you arrange an appointment at least 24 hours in advance so our warehouse team can have your order staged and ready for pickup.",
     "bookAppointmentBtn": "Book Collection Appointment",
-    "faqClearSearch": ""
+    "faqClearSearch": "Clear Search"
   },
   "footer": {
     "tagline": "The UK's leading manufacturer of high-quality modular wall bed mechanisms.",
@@ -931,7 +942,7 @@
     "noResults": "No products found matching your search.",
     "tryAdjusting": "Try checking the spelling or adjust your filters to see more results.",
     "clearFilters": "Clear all filters",
-    "searchResultsDesc": ""
+    "searchResultsDesc": "Browse all matching WallBedKing modular wall beds, smart tables, mattresses and storage cabinets."
   },
   "tradePage": {
     "heroBadge": "European Engineering & Commercial Partnerships",

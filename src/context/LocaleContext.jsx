@@ -58,16 +58,22 @@ export function LocaleProvider({ children, initialLocale = DEFAULT_LOCALE }) {
     (keyPath, fallback = "") => {
       if (!keyPath) return fallback;
       const parts = keyPath.split(".");
-      let val = dictionary;
-      for (const part of parts) {
-        if (val && typeof val === "object" && part in val) {
-          val = val[part];
-        } else {
-          val = undefined;
-          break;
+      const lookup = (dictObj) => {
+        let cur = dictObj;
+        for (const part of parts) {
+          if (cur && typeof cur === "object" && part in cur) {
+            cur = cur[part];
+          } else {
+            return undefined;
+          }
         }
-      }
-      return typeof val === "string" ? val : fallback || keyPath;
+        return typeof cur === "string" && cur.trim() !== "" ? cur : undefined;
+      };
+      const localized = lookup(dictionary);
+      if (localized !== undefined) return localized;
+      const english = dictionary !== DICTIONARIES.en ? lookup(DICTIONARIES.en) : undefined;
+      if (english !== undefined) return english;
+      return fallback || keyPath;
     },
     [dictionary]
   );

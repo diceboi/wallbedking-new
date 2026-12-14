@@ -711,6 +711,9 @@ function getProductFeatures(item, locale = "en") {
   if (item.href?.includes("tables")) {
     if (langKey === "de") return ["Multifunktionale Verwandlungsmechanik", "Kompakte platzsparende Klapptechnik", "Hochwertige Platten & stabile Metallbeschläge"];
     if (langKey === "fr") return ["Mécanismes transformables multifonctions", "Conception escamotable gain de place", "Matériaux robustes et ferrures métalliques"];
+    if (langKey === "es") return ["Mecanismos transformables multifunción", "Diseño plegable compacto que ahorra espacio", "Tableros sólidos y herrajes metálicos resistentes"];
+    if (langKey === "it") return ["Meccanismi trasformabili multifunzione", "Design pieghevole compatto salvaspazio", "Piani robusti e ferramenta in metallo ad alta resistenza"];
+    if (langKey === "por") return ["Mecanismos transformáveis multifuncionais", "Design dobrável compacto para poupança de espaço", "Tampos resistentes e ferragens metálicas robustas"];
     return ["Multi-functional transforming mechanisms", "Compact space-saving fold-away engineering", "Heavy-duty solid board & metal hardware"];
   }
 

@@ -71,7 +71,17 @@
     "caseStudies": "Études de cas",
     "more": "Plus",
     "acousticBooths": "Cabines Acoustiques",
-    "moonchair": "Moonchair"
+    "moonchair": "Moonchair",
+    "allTables": "Toutes les Tables & Chaises Intelligentes",
+    "allTablesTagline": "Meubles multifonctions, extensibles et pliants gain de place",
+    "tablesDining": "Tables à Manger",
+    "tablesDiningTagline": "Extensibles & Pliantes",
+    "tablesCoffee": "Tables Basses Relevables",
+    "tablesCoffeeTagline": "Hauteur réglable à plateau relevable",
+    "tablesConsole": "Tables Consoles & Bureaux",
+    "tablesConsoleTagline": "De console à table à manger",
+    "tablesStools": "Tabourets Cubes & Bancs",
+    "tablesStoolsTagline": "Assises modulaires 5-en-1"
   },
   "header": {
     "searchPlaceholder": "Rechercher lits escamotables, canapés, matelas...",
@@ -421,7 +431,8 @@
     "comingSoonPriceSub": "Tarifs et commandes ouverts en janvier",
     "notifyLaunchBtn": "Me prévenir dès disponibilité",
     "requestCommercialQuote": "Demander un devis B2B / anticipé",
-    "comingSoonNote": "Lancement en janvier • Inscrivez-vous pour être prévenu en priorité"
+    "comingSoonNote": "Lancement en janvier • Inscrivez-vous pour être prévenu en priorité",
+    "tableHeight": "Hauteur / Réglage"
   },
   "auth": {
     "recoveryBadge": "Récupération du mot de passe",
@@ -490,9 +501,9 @@
     "resetPasswordBtn": "Envoyer le lien de réinitialisation",
     "passwordLabel": "Mot de passe",
     "viewDashboard": "Tableau de bord",
-    "passwordRecoveryActive": "",
-    "setPassword": "",
-    "submitting": ""
+    "passwordRecoveryActive": "Session de récupération du mot de passe active.",
+    "setPassword": "Définir le mot de passe",
+    "submitting": "Envoi en cours..."
   },
   "reviews": {
     "title": "Avis",
