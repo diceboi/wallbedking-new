@@ -98,6 +98,7 @@ export const getStorefrontCategories = unstable_cache(
         {
           headers,
           next: { tags: ["categories"] },
+          signal: AbortSignal.timeout(3500),
         }
       );
 

@@ -46,6 +46,7 @@ export async function getCampaigns({ fresh = false } = {}) {
           apikey: key,
           Authorization: `Bearer ${key}`,
         },
+        signal: AbortSignal.timeout(3500),
       };
       if (fresh) {
         fetchOpts.cache = "no-store";
@@ -120,6 +121,7 @@ export async function getHeroSettings({ fresh = false } = {}) {
           apikey: key,
           Authorization: `Bearer ${key}`,
         },
+        signal: AbortSignal.timeout(3500),
       };
       if (fresh) {
         fetchOpts.cache = "no-store";
