@@ -16,6 +16,7 @@ export const DEFAULT_COUNTRY_BY_LOCALE = {
   it: "Italy",
   ie: "Ireland",
   hr: "Croatia",
+  se: "Sweden",
 };
 
 export function getDefaultCountry(locale) {
@@ -161,6 +162,21 @@ export const PERMITTED_EU_COUNTRIES = [
       pt: "Croácia (Croatia)",
       it: "Croazia (Croatia)",
       hr: "Hrvatska (Croatia)",
+    },
+  },
+  {
+    value: "Sweden",
+    code: "SE",
+    names: {
+      en: "Sweden",
+      fr: "Suède (Sweden)",
+      de: "Schweden (Sweden)",
+      es: "Suecia (Sweden)",
+      por: "Suécia (Sweden)",
+      pt: "Suécia (Sweden)",
+      it: "Svezia (Sweden)",
+      se: "Sverige (Sweden)",
+      sv: "Sverige (Sweden)",
     },
   },
 ];
@@ -320,6 +336,7 @@ export function getPostcodePlaceholder(locale, country) {
   if (c.includes("portugal")) return "ex. 1000-001";
   if (c.includes("ireland") || c.includes("irland") || c.includes("irlande") || c.includes("irlanda")) return "e.g. D02 X285 (Eircode)";
   if (c.includes("croat") || c.includes("kroat") || c.includes("croac") || c.includes("croaz") || c.includes("croác") || c.includes("hrvat")) return "e.g. 10000";
+  if (c.includes("swed") || c.includes("schwed") || c.includes("suèd") || c.includes("sued") || c.includes("suec") || c.includes("suéc") || c.includes("svezi") || c.includes("sverig")) return "e.g. 111 22";
 
   // Fallback to storefront locale
   if (loc === "en" || loc === "uk") return "e.g. SW1A 1AA";
@@ -352,6 +369,7 @@ export function getCityPlaceholder(locale, country) {
   if (c.includes("portugal")) return "ex. Lisboa";
   if (c.includes("ireland") || c.includes("irland") || c.includes("irlande") || c.includes("irlanda")) return "e.g. Dublin";
   if (c.includes("croat") || c.includes("kroat") || c.includes("croac") || c.includes("croaz") || c.includes("croác") || c.includes("hrvat")) return "e.g. Zagreb";
+  if (c.includes("swed") || c.includes("schwed") || c.includes("suèd") || c.includes("sued") || c.includes("suec") || c.includes("suéc") || c.includes("svezi") || c.includes("sverig")) return "e.g. Stockholm";
 
   // Fallback to storefront locale
   if (loc === "en" || loc === "uk") return "e.g. London";
@@ -458,6 +476,116 @@ export function getDeliveryBannerTitle(locale, destinationCountry, defaultText) 
     return "Free Delivery to Croatia";
   }
 
+  if (c.includes("swed") || c.includes("schwed") || c.includes("suèd") || c.includes("sued") || c.includes("suec") || c.includes("suéc") || c.includes("svezi") || c.includes("sverig")) {
+    if (loc === "de") return "Kostenlose Lieferung nach Schweden";
+    if (loc === "fr") return "Livraison Gratuite en Suède";
+    if (loc === "es") return "Envío Gratuito a Suecia";
+    if (loc === "por" || loc === "pt") return "Envio Gratuito para a Suécia";
+    if (loc === "it") return "Spedizione Gratuita in Svezia";
+    return "Free Delivery to Sweden";
+  }
+
   return defaultText || "Free EU Delivery";
+}
+
+const COUNTRY_FLAGS_BY_CODE = {
+  GB: "🇬🇧",
+  UK: "🇬🇧",
+  US: "🇺🇸",
+  DE: "🇩🇪",
+  FR: "🇫🇷",
+  IT: "🇮🇹",
+  ES: "🇪🇸",
+  PT: "🇵🇹",
+  IE: "🇮🇪",
+  BE: "🇧🇪",
+  AT: "🇦🇹",
+  NL: "🇳🇱",
+  HR: "🇭🇷",
+  SE: "🇸🇪",
+};
+
+/**
+ * Resolves a raw shipping country string or ISO 2-letter code (e.g. "SE", "Sweden", "Schweden (Sweden)")
+ * into a canonical destination object: { name, code, flag }.
+ * Used across Admin Orders, Order Emails, Stripe/PayPal fulfillment, and Thank-You pages.
+ */
+export function resolveDestinationCountryMeta(rawCountry, fallbackLocale = "") {
+  const allCountries = [...PERMITTED_EU_COUNTRIES, UK_COUNTRY, USA_COUNTRY];
+  const raw = String(rawCountry || "").trim();
+  const norm = raw.toLowerCase();
+
+  if (norm) {
+    // 1. Exact value or ISO code match
+    for (const item of allCountries) {
+      if (
+        item.value.toLowerCase() === norm ||
+        item.code.toLowerCase() === norm ||
+        (item.code === "GB" && (norm === "uk" || norm === "great britain" || norm === "england")) ||
+        (item.code === "US" && (norm === "usa" || norm === "united states of america"))
+      ) {
+        return {
+          name: item.value,
+          code: item.code,
+          flag: COUNTRY_FLAGS_BY_CODE[item.code] || "🌍",
+        };
+      }
+    }
+
+    // 2. Localized name / substring match
+    for (const item of allCountries) {
+      const namesList = Object.values(item.names || {}).map((n) => n.toLowerCase());
+      if (
+        (norm.length >= 3 && norm.includes(item.value.toLowerCase())) ||
+        namesList.some((n) => {
+          const base = n.split(" (")[0];
+          return (
+            n === norm ||
+            (norm.length >= 3 && n.includes(norm)) ||
+            (base.length >= 3 && norm.includes(base))
+          );
+        })
+      ) {
+        return {
+          name: item.value,
+          code: item.code,
+          flag: COUNTRY_FLAGS_BY_CODE[item.code] || "🌍",
+        };
+      }
+    }
+
+    // 3. Unknown country string — preserve verbatim
+    return {
+      name: raw,
+      code: raw.length === 2 ? raw.toUpperCase() : "",
+      flag: COUNTRY_FLAGS_BY_CODE[raw.toUpperCase()] || "🌍",
+    };
+  }
+
+  // Fallback to storefront locale only if no shipping country was provided
+  if (fallbackLocale) {
+    const defName = getDefaultCountry(fallbackLocale);
+    const match = allCountries.find((item) => item.value === defName);
+    if (match) {
+      return {
+        name: match.value,
+        code: match.code,
+        flag: COUNTRY_FLAGS_BY_CODE[match.code] || "🌍",
+      };
+    }
+  }
+
+  return { name: "Unknown", code: "", flag: "🌍" };
+}
+
+/**
+ * Normalizes a raw country string or ISO code (e.g. "SE" -> "Sweden", "HR" -> "Croatia")
+ * while preserving unknown non-empty country names verbatim.
+ */
+export function normalizeCountryName(rawCountry, fallbackLocale = "") {
+  const raw = String(rawCountry || "").trim();
+  if (!raw && !fallbackLocale) return "";
+  const meta = resolveDestinationCountryMeta(raw, fallbackLocale);
+  return meta.name === "Unknown" ? raw : meta.name;
 }
 

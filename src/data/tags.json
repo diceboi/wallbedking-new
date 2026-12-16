@@ -1,5 +1,13 @@
 [
   {
+    "id": "new",
+    "name": "New",
+    "slug": "new",
+    "icon": "sparkles",
+    "color": "#D2AA7C",
+    "description": "Newly launched products and transforming collections"
+  },
+  {
     "id": "best-seller",
     "name": "Best Seller",
     "slug": "best-seller",

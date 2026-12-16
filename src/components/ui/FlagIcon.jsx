@@ -131,5 +131,96 @@ export function FlagIcon({ country = "en", size = 18, className = "" }) {
     );
   }
 
+  if (code === "se" || code === "sv" || code === "sweden") {
+    return (
+      <svg
+        width={size}
+        height={Math.round(size * 0.75)}
+        viewBox="0 0 16 10"
+        className={`inline-block rounded-xs overflow-hidden shadow-2xs shrink-0 ${className}`}
+      >
+        <rect width="16" height="10" fill="#006AA7" />
+        <rect width="2" height="10" x="5" y="0" fill="#FECC00" />
+        <rect width="16" height="2" x="0" y="4" fill="#FECC00" />
+      </svg>
+    );
+  }
+
+  if (code === "at" || code === "austria") {
+    return (
+      <svg
+        width={size}
+        height={Math.round(size * 0.75)}
+        viewBox="0 0 3 2"
+        className={`inline-block rounded-xs overflow-hidden shadow-2xs shrink-0 ${className}`}
+      >
+        <rect width="3" height="0.67" y="0" fill="#ED2939" />
+        <rect width="3" height="0.67" y="0.67" fill="#fff" />
+        <rect width="3" height="0.67" y="1.33" fill="#ED2939" />
+      </svg>
+    );
+  }
+
+  if (code === "be" || code === "belgium") {
+    return (
+      <svg
+        width={size}
+        height={Math.round(size * 0.75)}
+        viewBox="0 0 3 2"
+        className={`inline-block rounded-xs overflow-hidden shadow-2xs shrink-0 ${className}`}
+      >
+        <rect width="1" height="2" x="0" fill="#000" />
+        <rect width="1" height="2" x="1" fill="#FAE042" />
+        <rect width="1" height="2" x="2" fill="#ED2939" />
+      </svg>
+    );
+  }
+
+  if (code === "nl" || code === "netherlands") {
+    return (
+      <svg
+        width={size}
+        height={Math.round(size * 0.75)}
+        viewBox="0 0 3 2"
+        className={`inline-block rounded-xs overflow-hidden shadow-2xs shrink-0 ${className}`}
+      >
+        <rect width="3" height="0.67" y="0" fill="#AE1C28" />
+        <rect width="3" height="0.67" y="0.67" fill="#fff" />
+        <rect width="3" height="0.67" y="1.33" fill="#21468B" />
+      </svg>
+    );
+  }
+
+  if (code === "ie" || code === "ireland") {
+    return (
+      <svg
+        width={size}
+        height={Math.round(size * 0.75)}
+        viewBox="0 0 3 2"
+        className={`inline-block rounded-xs overflow-hidden shadow-2xs shrink-0 ${className}`}
+      >
+        <rect width="1" height="2" x="0" fill="#169B62" />
+        <rect width="1" height="2" x="1" fill="#fff" />
+        <rect width="1" height="2" x="2" fill="#FF883E" />
+      </svg>
+    );
+  }
+
+  if (code === "hr" || code === "croatia") {
+    return (
+      <svg
+        width={size}
+        height={Math.round(size * 0.75)}
+        viewBox="0 0 3 2"
+        className={`inline-block rounded-xs overflow-hidden shadow-2xs shrink-0 ${className}`}
+      >
+        <rect width="3" height="0.67" y="0" fill="#FF0000" />
+        <rect width="3" height="0.67" y="0.67" fill="#fff" />
+        <rect width="3" height="0.67" y="1.33" fill="#171796" />
+        <rect width="0.55" height="0.65" x="1.225" y="0.68" fill="#FF0000" />
+      </svg>
+    );
+  }
+
   return <span>🌐</span>;
 }

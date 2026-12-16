@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import { validateOrderTotals, generateOrderNumber } from "@/lib/orders";
 import { getPaymentConfig } from "@/lib/payments";
-import { isCountryAllowedForLocale } from "@/lib/countries";
+import { isCountryAllowedForLocale, normalizeCountryName } from "@/lib/countries";
 import { isGiftCardItem } from "@/lib/gift-cards";
 import {
   extractMetaTrackingFromRequest,
@@ -120,7 +120,10 @@ export async function POST(request) {
 
     const safeShippingAddress =
       shippingAddress && typeof shippingAddress === "object"
-        ? { ...shippingAddress }
+        ? {
+            ...shippingAddress,
+            country: normalizeCountryName(shippingAddress.country, locale),
+          }
         : {};
     if (calculation.isDigitalOnlyCart) {
       if (!safeShippingAddress.address1)

@@ -1552,10 +1552,17 @@ export function getDynamicFlagshipTables(rawItems = RAW_CATALOG) {
       const usdPrices = matching.map((m) => Number(m.price_usd) || 0).filter((p) => p > 0);
       const minPrice = gbpPrices.length > 0 ? Math.min(...gbpPrices) : f.price_gbp;
       const first = matching[0];
+      const collectedTags = Array.from(
+        new Set([
+          ...(Array.isArray(f.tags) ? f.tags : []),
+          ...matching.flatMap((m) => (Array.isArray(m.tags) ? m.tags : [])),
+        ])
+      );
 
       return {
         ...first,
         ...f,
+        tags: collectedTags,
         price_gbp: minPrice,
         price_euro: eurPrices.length > 0 ? Math.min(...eurPrices) : first.price_euro || f.price_euro,
         price_usd: usdPrices.length > 0 ? Math.min(...usdPrices) : first.price_usd || f.price_usd,

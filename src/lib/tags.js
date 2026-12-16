@@ -90,6 +90,16 @@ export function getLocalizedTagName(tagIdOrSlug, locale = "en") {
 
   // Optional localized overrides for common marketing tags
   const LOCALIZED_NAMES = {
+    new: {
+      en: "New",
+      us: "New",
+      hu: "Új",
+      de: "Neu",
+      fr: "Nouveau",
+      es: "Nuevo",
+      it: "Novità",
+      por: "Novo",
+    },
     "best-seller": {
       hu: "Legnépszerűbb",
       de: "Bestseller",

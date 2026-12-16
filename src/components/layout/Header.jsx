@@ -316,23 +316,14 @@ export function Header() {
               className="shrink-0 flex items-center"
               aria-label="WallBedKing home"
             >
-              {/* Mobile compact logo */}
-              <Image
-                src="/logos/WBK-Logo-New-Gold-Black.webp"
-                alt="WallBedKing"
-                width={118}
-                height={48}
-                priority
-                className="h-8 sm:h-9 w-auto object-contain md:hidden"
-              />
-              {/* Desktop horizontal logo */}
+              {/* Horizontal WallBedKing logo (mobile & desktop) */}
               <Image
                 src="/logos/WBK-Logo-Desktop-Gold-Black.webp"
                 alt="WallBedKing"
                 width={422}
                 height={60}
                 priority
-                className="hidden md:block h-[24px] lg:h-[26px] 2xl:h-[30px] w-auto object-contain"
+                className="h-[24px] sm:h-[26px] md:h-[24px] lg:h-[26px] 2xl:h-[30px] w-auto max-w-[215px] sm:max-w-none object-contain object-left"
               />
             </Link>
             <ContactInfo />

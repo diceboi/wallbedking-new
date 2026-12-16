@@ -29,7 +29,10 @@ import {
   IconBriefcase,
 } from "@tabler/icons-react";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { AdminPagination } from "@/components/admin/AdminPagination";
 import { AdminTradeApplicationsTab } from "@/components/admin/AdminTradeApplicationsTab";
+
+const USERS_PAGE_SIZE = 20;
 import {
   WHOLESALE_MARKETS,
   WHOLESALE_TIER_TYPES,
@@ -38,11 +41,26 @@ import {
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState([]);
+  const [userStats, setUserStats] = useState({
+    totalCount: 0,
+    adminCount: 0,
+    wholesaleCount: 0,
+    customerCount: 0,
+    verifiedCount: 0,
+  });
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pageSize: USERS_PAGE_SIZE,
+    total: 0,
+    totalPages: 1,
+  });
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("users"); // 'users' | 'trade_applications'
   const [tradeStats, setTradeStats] = useState({ total: 0, pending: 0 });
   const [search, setSearch] = useState("");
-  const [roleFilter, setRoleFilter] = useState("all"); // 'all' | 'admin' | 'customer'
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState("all"); // 'all' | 'admin' | 'wholesale' | 'customer'
   const [hasProfilesTable, setHasProfilesTable] = useState(false);
   const [updatingUserId, setUpdatingUserId] = useState(null);
   const [message, setMessage] = useState(null);
@@ -147,8 +165,16 @@ export default function AdminUsersPage() {
     }
   };
 
+  // Debounce search input before triggering server-side user query
   useEffect(() => {
-    fetchUsers();
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setPage(1);
+    }, 260);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
     fetch("/api/admin/trade-applications", { cache: "no-store" })
       .then((r) => r.json())
       .then((data) => {
@@ -159,15 +185,36 @@ export default function AdminUsersPage() {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    fetchUsers();
+  }, [page, roleFilter, debouncedSearch]);
+
   const fetchUsers = async () => {
     setLoading(true);
     setMessage(null);
     try {
-      const res = await fetch("/api/admin/users");
+      const url = new URL("/api/admin/users", window.location.origin);
+      url.searchParams.set("page", String(page));
+      url.searchParams.set("pageSize", String(USERS_PAGE_SIZE));
+      if (roleFilter !== "all") url.searchParams.set("role", roleFilter);
+      if (debouncedSearch) url.searchParams.set("search", debouncedSearch);
+
+      const res = await fetch(url.toString(), { cache: "no-store" });
       const data = await res.json();
       if (data.success && Array.isArray(data.users)) {
         setUsers(data.users);
         setHasProfilesTable(!!data.hasProfilesTable);
+        if (data.stats) setUserStats(data.stats);
+        if (data.pagination) {
+          setPagination(data.pagination);
+        } else {
+          setPagination({
+            page,
+            pageSize: USERS_PAGE_SIZE,
+            total: data.users.length,
+            totalPages: 1,
+          });
+        }
       } else {
         setMessage({ type: "error", text: data.error || "Failed to load users." });
       }
@@ -373,32 +420,11 @@ export default function AdminUsersPage() {
     }
   };
 
-  // Filtered users
-  const filteredUsers = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return users.filter((u) => {
-      const matchesSearch =
-        !q ||
-        (u.email && u.email.toLowerCase().includes(q)) ||
-        (u.fullName && u.fullName.toLowerCase().includes(q)) ||
-        (u.id && u.id.toLowerCase().includes(q));
+  // Server returns the filtered & paginated 20 users for the current page
+  const filteredUsers = users;
 
-      const matchesRole =
-        roleFilter === "all" ||
-        (roleFilter === "admin" && u.role === "admin") ||
-        (roleFilter === "wholesale" && (u.role === "wholesale" || Boolean(u.wholesaleTier))) ||
-        (roleFilter === "customer" && u.role === "customer" && !u.wholesaleTier);
-
-      return matchesSearch && matchesRole;
-    });
-  }, [users, search, roleFilter]);
-
-  // Summary counts
-  const totalCount = users.length;
-  const adminCount = users.filter((u) => u.role === "admin").length;
-  const wholesaleCount = users.filter((u) => u.role === "wholesale" || Boolean(u.wholesaleTier)).length;
-  const customerCount = users.filter((u) => u.role === "customer" && !u.wholesaleTier).length;
-  const verifiedCount = users.filter((u) => u.emailConfirmed).length;
+  // True full-database summary counts
+  const { totalCount, adminCount, wholesaleCount, customerCount, verifiedCount } = userStats;
 
   const sqlSchema = `-- ============================================================
 -- WALLBEDKING SUPABASE RBAC & USER ROLES SCHEMA
@@ -702,7 +728,10 @@ CREATE POLICY "Service role full access on trade_applications"
         <div className="flex items-center gap-1.5 bg-[#F4F2F0] p-1 border border-wbk-lightgrey/80">
           <button
             type="button"
-            onClick={() => setRoleFilter("all")}
+            onClick={() => {
+              setRoleFilter("all");
+              setPage(1);
+            }}
             className={`px-3 py-1.5 text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer ${
               roleFilter === "all"
                 ? "bg-white text-wbk-black shadow-2xs"
@@ -713,7 +742,10 @@ CREATE POLICY "Service role full access on trade_applications"
           </button>
           <button
             type="button"
-            onClick={() => setRoleFilter("admin")}
+            onClick={() => {
+              setRoleFilter("admin");
+              setPage(1);
+            }}
             className={`px-3 py-1.5 text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer ${
               roleFilter === "admin"
                 ? "bg-white text-wbk-black shadow-2xs"
@@ -724,7 +756,10 @@ CREATE POLICY "Service role full access on trade_applications"
           </button>
           <button
             type="button"
-            onClick={() => setRoleFilter("wholesale")}
+            onClick={() => {
+              setRoleFilter("wholesale");
+              setPage(1);
+            }}
             className={`px-3 py-1.5 text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer ${
               roleFilter === "wholesale"
                 ? "bg-white text-wbk-black shadow-2xs"
@@ -735,7 +770,10 @@ CREATE POLICY "Service role full access on trade_applications"
           </button>
           <button
             type="button"
-            onClick={() => setRoleFilter("customer")}
+            onClick={() => {
+              setRoleFilter("customer");
+              setPage(1);
+            }}
             className={`px-3 py-1.5 text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer ${
               roleFilter === "customer"
                 ? "bg-white text-wbk-black shadow-2xs"
@@ -950,6 +988,18 @@ CREATE POLICY "Service role full access on trade_applications"
             </table>
           </div>
         )}
+        <AdminPagination
+          page={pagination.page}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.total}
+          pageSize={USERS_PAGE_SIZE}
+          itemLabel="users"
+          loading={loading}
+          onPageChange={(nextPage) => {
+            setPage(nextPage);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
       </div>
 
       {/* Supabase Status Banner */}

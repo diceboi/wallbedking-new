@@ -7,6 +7,10 @@
  */
 
 import { getBankDetails, getBankI18n } from "./bank-details.js";
+import {
+  normalizeCountryName,
+  resolveDestinationCountryMeta,
+} from "./countries.js";
 import { RAW_CATALOG } from "@/data/products";
 
 export const DEFAULT_FROM = process.env.EMAIL_FROM || "Wall Bed King <orders@notifications.wallbedking.com>";
@@ -285,7 +289,7 @@ export function formatAddressField(rawAddress) {
     .join(", ");
   const city = s.city || "";
   const post = s.postcode || s.postal_code || s.zip || "";
-  const country = s.country || "";
+  const country = normalizeCountryName(s.country || "");
 
   const parts = [];
   if (street) parts.push(street);
@@ -670,7 +674,7 @@ export function getOrderConfirmationHtml(order = SAMPLE_ORDER, requestedLocale =
                 </tr>
                 <tr>
                   <td style="padding: 4px 0; color: #666;"><strong>${t.deliveryTo}</strong></td>
-                  <td style="padding: 4px 0; text-align: right; color: #111;">${formatOrderShippingAddress(order) || (order.shipping_address?.city ? `${order.shipping_address.city}, ${order.shipping_address.country || "UK"}` : "Standard Delivery")}</td>
+                  <td style="padding: 4px 0; text-align: right; color: #111;">${formatOrderShippingAddress(order) || (order.shipping_address?.city ? `${order.shipping_address.city}, ${normalizeCountryName(order.shipping_address.country || "", loc) || "UK"}` : "Standard Delivery")}</td>
                 </tr>
                 <tr>
                   <td style="padding: 4px 0; color: #666;"><strong>${t.paymentMethod}</strong></td>
@@ -756,6 +760,18 @@ export function getAdminOrderAlertHtml(order = SAMPLE_ORDER) {
   const paymentMethodLabel = formatPaymentMethod(order);
   const orderTime = formatAdminOrderDateTime(order.created_at || order.updated_at);
   const resolvedLocale = resolveOrderLocale(order).toUpperCase();
+  let parsedShipAddr = order.shipping_address;
+  if (typeof parsedShipAddr === "string") {
+    try {
+      parsedShipAddr = JSON.parse(parsedShipAddr);
+    } catch {
+      parsedShipAddr = null;
+    }
+  }
+  const destCountry = resolveDestinationCountryMeta(
+    parsedShipAddr?.country || "",
+    resolvedLocale.toLowerCase(),
+  );
   const adminBankDetails = getBankDetails(resolvedLocale, currencyCode);
   const entityMatch =
     typeof order.admin_notes === "string"
@@ -867,7 +883,7 @@ export function getAdminOrderAlertHtml(order = SAMPLE_ORDER) {
               ${isWholesaleOrder ? "🏢 B2B Wholesale Order" : isBank && !isPaid ? "🏦 Bank Transfer Request" : "🚨 New Order Received"}: ${order.id}
             </h2>
             <div style="margin-top: 8px; font-size: 12px; color: #e5e5e5; font-family: monospace;">
-              🕒 Placed: <strong>${orderTime.datePart}</strong> at <strong>${orderTime.ukTime}</strong> (${orderTime.cetTime}) &nbsp;•&nbsp; 🌍 ${resolvedLocale} (${companyEntity} / ${currencyCode})
+              🕒 Placed: <strong>${orderTime.datePart}</strong> at <strong>${orderTime.ukTime}</strong> (${orderTime.cetTime}) &nbsp;•&nbsp; 🌍 ${resolvedLocale} (${companyEntity} / ${currencyCode}) &nbsp;•&nbsp; 📍 Ship to: <strong>${destCountry.flag} ${destCountry.name}</strong>
             </div>
           </div>
 
@@ -1019,7 +1035,13 @@ export function getAdminOrderAlertHtml(order = SAMPLE_ORDER) {
                 <tr>
                   <td style="padding: 10px 14px; border-bottom: 1px solid #eee; color: #666;"><strong>Delivery Address:</strong></td>
                   <td style="padding: 10px 14px; border-bottom: 1px solid #eee; font-weight: 500;">
-                    ${formattedAddress || (order.shipping_address?.city ? `${order.shipping_address.city}, ${order.shipping_address.country || "UK"}` : "Address provided via checkout")}
+                    ${formattedAddress || (parsedShipAddr?.city ? `${parsedShipAddr.city}, ${destCountry.name}` : "Address provided via checkout")}
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px 14px; border-bottom: 1px solid #eee; color: #666;"><strong>Destination Country:</strong></td>
+                  <td style="padding: 10px 14px; border-bottom: 1px solid #eee; font-weight: 700; color: #111;">
+                    ${destCountry.flag} ${destCountry.name}${destCountry.code ? ` (${destCountry.code})` : ""}
                   </td>
                 </tr>
                 <tr>
@@ -1047,7 +1069,7 @@ export function getAdminOrderAlertHtml(order = SAMPLE_ORDER) {
                 <tr>
                   <td style="padding: 10px 14px; color: #666;"><strong>Storefront / Market:</strong></td>
                   <td style="padding: 10px 14px; color: #444; font-size: 12px;">
-                    <strong>${resolvedLocale}</strong> • Entity: <strong>${companyEntity}</strong> • Currency: <strong>${currencyCode}</strong>
+                    Storefront: <strong>${resolvedLocale}</strong> • Destination: <strong>${destCountry.flag} ${destCountry.name}</strong> • Entity: <strong>${companyEntity}</strong> • Currency: <strong>${currencyCode}</strong>
                     ${order.admin_notes ? `<div style="color:#888; font-size:11px; margin-top:2px;">${order.admin_notes}</div>` : ""}
                   </td>
                 </tr>
@@ -1576,10 +1598,26 @@ export async function sendAdminOrderAlert(order) {
     const isPaid = (order.payment_status || "").toLowerCase() === "paid";
 
     const recipient = "support@wallbedking.com";
+    let alertShipAddr = order.shipping_address;
+    if (typeof alertShipAddr === "string") {
+      try {
+        alertShipAddr = JSON.parse(alertShipAddr);
+      } catch {
+        alertShipAddr = null;
+      }
+    }
+    const alertDestCountry = resolveDestinationCountryMeta(
+      alertShipAddr?.country || "",
+      resolveOrderLocale(order),
+    );
+    const destTag =
+      alertDestCountry?.name && alertDestCountry.name !== "Unknown"
+        ? ` [${alertDestCountry.flag} ${alertDestCountry.name}]`
+        : "";
 
     const subject = isBank && !isPaid
-      ? `🏦 BANK TRANSFER REQUEST: ${order.id} (${adminSymbol}${Number(order.total_amount || 0).toFixed(2)}) - ${order.customer_name || "Customer"}`
-      : `🚨 NEW ORDER RECEIVED: ${order.id} (${adminSymbol}${Number(order.total_amount || 0).toFixed(2)}) - ${order.customer_name || "Customer"}`;
+      ? `🏦 BANK TRANSFER REQUEST${destTag}: ${order.id} (${adminSymbol}${Number(order.total_amount || 0).toFixed(2)}) - ${order.customer_name || "Customer"}`
+      : `🚨 NEW ORDER RECEIVED${destTag}: ${order.id} (${adminSymbol}${Number(order.total_amount || 0).toFixed(2)}) - ${order.customer_name || "Customer"}`;
 
     const res = await resend.emails.send({
       from: DEFAULT_FROM,

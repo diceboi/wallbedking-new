@@ -42,56 +42,247 @@ const NUMERIC_COLUMNS = new Set([
   "sale_price_gbp", "sale_price_euro", "sale_price_usd",
 ]);
 
-export async function GET(request) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const category = searchParams.get("category");
-    const orientation = searchParams.get("orientation");
-    const search = searchParams.get("search");
-    const limit = parseInt(searchParams.get("limit") || "1000", 10);
-    const offset = parseInt(searchParams.get("offset") || "0", 10);
+/**
+ * Fetch ALL products from Supabase in chunks of 1,000 so PostgREST's 1,000-row cap never truncates the catalog.
+ */
+async function fetchAllProductsFromSupabase() {
+  const allRows = [];
+  const CHUNK = 1000;
+  let offset = 0;
 
-    let queryUrl = `${SUPABASE_URL}/rest/v1/products?select=*&order=id.asc&limit=${limit}&offset=${offset}`;
-
-    if (category && category !== "all") {
-      if (category === "beds") {
-        queryUrl += `&parent_category=in.(beds,morphy-beds,traditional-beds)`;
-      } else {
-        queryUrl += `&parent_category=eq.${encodeURIComponent(category)}`;
-      }
-    }
-    if (orientation && orientation !== "all") {
-      queryUrl += `&orientation=eq.${encodeURIComponent(orientation)}`;
-    }
-    if (search && search.trim()) {
-      queryUrl += `&name=ilike.*${encodeURIComponent(search.trim())}*`;
-    }
-
-    const res = await fetch(queryUrl, {
-      headers,
-      cache: "no-store",
-    });
+  while (true) {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/products?select=*&order=id.asc&limit=${CHUNK}&offset=${offset}`,
+      { headers, cache: "no-store" }
+    );
 
     if (!res.ok) {
       const err = await res.text();
-      return NextResponse.json({ success: false, error: err }, { status: res.status });
+      throw new Error(err || `Supabase products query failed (${res.status})`);
     }
 
-    const products = await res.json();
-    const formattedProducts = products.map((item) => ({
-      ...item,
-      hoverImage: item.hoverImage || item.hover_image,
-      available_locales:
-        Array.isArray(item.available_locales) && item.available_locales.length > 0
-          ? item.available_locales
-          : ["en", "us", "de", "fr", "es", "por", "it"],
-      tags: Array.isArray(item.tags) ? item.tags : [],
-    }));
+    const batch = await res.json();
+    if (!Array.isArray(batch) || batch.length === 0) break;
+    allRows.push(...batch);
+    if (batch.length < CHUNK) break;
+    offset += CHUNK;
+  }
+
+  return allRows.map((item) => ({
+    ...item,
+    hoverImage: item.hoverImage || item.hover_image,
+    available_locales:
+      Array.isArray(item.available_locales) && item.available_locales.length > 0
+        ? item.available_locales
+        : ["en", "us", "de", "fr", "es", "por", "it"],
+    tags: Array.isArray(item.tags) ? item.tags : [],
+  }));
+}
+
+export async function GET(request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const category = searchParams.get("category") || "all";
+    const orientation = searchParams.get("orientation") || "all";
+    const tag = searchParams.get("tag") || "all";
+    const market = searchParams.get("market") || "all";
+    const search = (searchParams.get("search") || "").trim().toLowerCase();
+    const sortKey = searchParams.get("sortKey") || "";
+    const sortDir = searchParams.get("sortDir") === "desc" ? "desc" : "asc";
+    const returnAll = searchParams.get("all") === "1";
+
+    const hasPageParam = searchParams.has("page") || searchParams.has("pageSize");
+    const pageParam = parseInt(searchParams.get("page") || "1", 10);
+    const pageSizeParam = parseInt(searchParams.get("pageSize") || "20", 10);
+    const legacyLimit = parseInt(searchParams.get("limit") || "1000", 10);
+    const legacyOffset = parseInt(searchParams.get("offset") || "0", 10);
+
+    const allProducts = await fetchAllProductsFromSupabase();
+    const totalProducts = allProducts.length;
+
+    // 1. Apply rich multi-field filters
+    const filtered = allProducts.filter((p) => {
+      const matchesCategory =
+        category === "all" ||
+        p.parent_category === category ||
+        (p.parent_category &&
+          p.parent_category.toLowerCase() === category.toLowerCase()) ||
+        (category === "beds" &&
+          (p.parent_category === "beds" ||
+            p.parent_category === "morphy-beds" ||
+            p.parent_category === "traditional-beds")) ||
+        (p.category && p.category.toLowerCase().includes(category.toLowerCase()));
+
+      const matchesOrientation =
+        orientation === "all" || p.orientation === orientation;
+
+      const matchesTag =
+        tag === "all" || (Array.isArray(p.tags) && p.tags.includes(tag));
+
+      const matchesMarket =
+        market === "all" ||
+        (Array.isArray(p.available_locales) && p.available_locales.length > 0
+          ? p.available_locales.includes(market)
+          : true);
+
+      if (!matchesCategory || !matchesOrientation || !matchesTag || !matchesMarket) {
+        return false;
+      }
+
+      if (!search) return true;
+
+      return (
+        String(p.id).includes(search) ||
+        (p.sku && p.sku.toLowerCase().includes(search)) ||
+        (p.name && p.name.toLowerCase().includes(search)) ||
+        (p.name_en && p.name_en.toLowerCase().includes(search)) ||
+        (p.name_us && p.name_us.toLowerCase().includes(search)) ||
+        (p.name_de && p.name_de.toLowerCase().includes(search)) ||
+        (p.name_fr && p.name_fr.toLowerCase().includes(search)) ||
+        (p.name_es && p.name_es.toLowerCase().includes(search)) ||
+        (p.name_por && p.name_por.toLowerCase().includes(search)) ||
+        (p.name_it && p.name_it.toLowerCase().includes(search)) ||
+        (p.slug && p.slug.toLowerCase().includes(search)) ||
+        (p.gtin_en && p.gtin_en.toLowerCase().includes(search)) ||
+        (p.gtin_us && p.gtin_us.toLowerCase().includes(search)) ||
+        (p.gtin_de && p.gtin_de.toLowerCase().includes(search)) ||
+        (p.gtin_fr && p.gtin_fr.toLowerCase().includes(search)) ||
+        (p.gtin_es && p.gtin_es.toLowerCase().includes(search)) ||
+        (p.gtin_por && p.gtin_por.toLowerCase().includes(search)) ||
+        (p.gtin_it && p.gtin_it.toLowerCase().includes(search)) ||
+        (p.ean && p.ean.toLowerCase().includes(search)) ||
+        (p.ean_uk && p.ean_uk.toLowerCase().includes(search)) ||
+        (p.ean_us && p.ean_us.toLowerCase().includes(search)) ||
+        (p.ean_de && p.ean_de.toLowerCase().includes(search)) ||
+        (p.ean_fr && p.ean_fr.toLowerCase().includes(search)) ||
+        (p.ean_es && p.ean_es.toLowerCase().includes(search)) ||
+        (p.ean_it && p.ean_it.toLowerCase().includes(search)) ||
+        (p.ean_pt && p.ean_pt.toLowerCase().includes(search)) ||
+        (Array.isArray(p.tags) && p.tags.some((t) => t.toLowerCase().includes(search)))
+      );
+    });
+
+    // 2. Apply column sorting
+    if (sortKey) {
+      const mult = sortDir === "asc" ? 1 : -1;
+      filtered.sort((a, b) => {
+        if (sortKey === "id") {
+          return ((Number(a.id) || 0) - (Number(b.id) || 0)) * mult;
+        }
+        if (sortKey === "name") {
+          const cmp = (a.name || "").localeCompare(b.name || "", undefined, {
+            sensitivity: "base",
+          });
+          return (cmp !== 0 ? cmp : (Number(a.id) || 0) - (Number(b.id) || 0)) * mult;
+        }
+        if (sortKey === "category") {
+          const catA =
+            category !== "all"
+              ? a.sub_category || a.category || a.name || ""
+              : a.parent_category || "";
+          const catB =
+            category !== "all"
+              ? b.sub_category || b.category || b.name || ""
+              : b.parent_category || "";
+          const cmp = catA.localeCompare(catB, undefined, { sensitivity: "base" });
+          return (cmp !== 0 ? cmp : (Number(a.id) || 0) - (Number(b.id) || 0)) * mult;
+        }
+        if (sortKey === "size") {
+          const areaA = (Number(a.width) || 0) * (Number(a.length) || 0);
+          const areaB = (Number(b.width) || 0) * (Number(b.length) || 0);
+          if (areaA !== areaB) return (areaA - areaB) * mult;
+          if ((Number(a.width) || 0) !== (Number(b.width) || 0)) {
+            return ((Number(a.width) || 0) - (Number(b.width) || 0)) * mult;
+          }
+          return ((Number(a.id) || 0) - (Number(b.id) || 0)) * mult;
+        }
+        if (sortKey === "price_gbp") {
+          const pA = Number(a.sale_price_gbp || a.price_gbp || 0);
+          const pB = Number(b.sale_price_gbp || b.price_gbp || 0);
+          if (pA !== pB) return (pA - pB) * mult;
+          return ((Number(a.id) || 0) - (Number(b.id) || 0)) * mult;
+        }
+        if (sortKey === "price_euro") {
+          const pA = Number(a.sale_price_euro || a.price_euro || 0);
+          const pB = Number(b.sale_price_euro || b.price_euro || 0);
+          if (pA !== pB) return (pA - pB) * mult;
+          return ((Number(a.id) || 0) - (Number(b.id) || 0)) * mult;
+        }
+        if (sortKey === "price_usd") {
+          const pA = Number(a.sale_price_usd || a.price_usd || 0);
+          const pB = Number(b.sale_price_usd || b.price_usd || 0);
+          if (pA !== pB) return (pA - pB) * mult;
+          return ((Number(a.id) || 0) - (Number(b.id) || 0)) * mult;
+        }
+        if (sortKey === "stock") {
+          const sA = a.stock != null ? Number(a.stock) : 100;
+          const sB = b.stock != null ? Number(b.stock) : 100;
+          if (sA !== sB) return (sA - sB) * mult;
+          return ((Number(a.id) || 0) - (Number(b.id) || 0)) * mult;
+        }
+        if (sortKey === "visibility") {
+          const vA = a.visibility || "Visible";
+          const vB = b.visibility || "Visible";
+          const cmp = vA.localeCompare(vB);
+          return (cmp !== 0 ? cmp : (Number(a.id) || 0) - (Number(b.id) || 0)) * mult;
+        }
+        return 0;
+      });
+    }
+
+    const filteredTotal = filtered.length;
+
+    // 3. Slice requested page (default 20/page when paginated; backwards-compatible when legacy limit or all=1)
+    if (returnAll) {
+      return NextResponse.json({
+        success: true,
+        count: filteredTotal,
+        totalProducts,
+        products: filtered,
+        pagination: { page: 1, pageSize: filteredTotal, total: filteredTotal, totalPages: 1 },
+      });
+    }
+
+    if (hasPageParam) {
+      const page = Number.isFinite(pageParam) && pageParam > 0 ? pageParam : 1;
+      const pageSize =
+        Number.isFinite(pageSizeParam) && pageSizeParam > 0
+          ? Math.min(pageSizeParam, 100)
+          : 20;
+      const totalPages = Math.max(1, Math.ceil(filteredTotal / pageSize));
+      const safePage = Math.min(page, totalPages);
+      const sliced = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+      return NextResponse.json({
+        success: true,
+        count: sliced.length,
+        totalProducts,
+        products: sliced,
+        pagination: {
+          page: safePage,
+          pageSize,
+          total: filteredTotal,
+          totalPages,
+        },
+      });
+    }
+
+    // Backwards-compatible legacy limit/offset slice
+    const safeOffset = Number.isFinite(legacyOffset) && legacyOffset >= 0 ? legacyOffset : 0;
+    const safeLimit = Number.isFinite(legacyLimit) && legacyLimit > 0 ? legacyLimit : 1000;
+    const sliced = filtered.slice(safeOffset, safeOffset + safeLimit);
 
     return NextResponse.json({
       success: true,
-      count: formattedProducts.length,
-      products: formattedProducts,
+      count: sliced.length,
+      totalProducts,
+      products: sliced,
+      pagination: {
+        page: 1,
+        pageSize: safeLimit,
+        total: filteredTotal,
+        totalPages: Math.max(1, Math.ceil(filteredTotal / safeLimit)),
+      },
     });
   } catch (error) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

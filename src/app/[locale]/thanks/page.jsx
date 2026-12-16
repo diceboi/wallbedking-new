@@ -18,6 +18,7 @@ import {
 } from "@tabler/icons-react";
 import { useCart } from "@/context/CartContext";
 import { useLocale } from "@/context/LocaleContext";
+import { normalizeCountryName } from "@/lib/countries";
 import {
   trackPurchase,
   getMetaTrackingData,
@@ -171,14 +172,20 @@ function ThanksContent() {
         line2: a.line2 || "",
         city: a.city,
         zip: a.postal_code || a.zip,
-        country: a.country || country,
+        country: normalizeCountryName(a.country || country, locale),
       };
     }
     if (street) {
-      return { line1: street, line2: "", city, zip, country };
+      return {
+        line1: street,
+        line2: "",
+        city,
+        zip,
+        country: normalizeCountryName(country, locale),
+      };
     }
     return null;
-  }, [confirmedOrder, street, city, zip, country]);
+  }, [confirmedOrder, street, city, zip, country, locale]);
 
   // Fire Ecommerce & Marketing Purchase Conversion (Once per order)
   const hasTrackedPurchaseRef = useRef(false);

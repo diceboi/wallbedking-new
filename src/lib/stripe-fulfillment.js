@@ -4,6 +4,7 @@ import { sendOrderConfirmationEmail } from "@/lib/email";
 import { getPaymentConfig } from "@/lib/payments";
 import { sendMetaCapiPurchaseForOrder } from "@/lib/meta-capi";
 import { generateOrderNumber } from "@/lib/orders";
+import { normalizeCountryName } from "@/lib/countries";
 import catalogProducts from "@/data/products-catalog.json";
 
 /**
@@ -554,7 +555,10 @@ export async function fulfillPaidStripeSession({
       existingShipping.postcode ||
       stripeAddr.postal_code ||
       "",
-    country: existingShipping.country || stripeAddr.country || "",
+    country: normalizeCountryName(
+      existingShipping.country || stripeAddr.country || "",
+      effectiveLocale,
+    ),
     locale: existingShipping.locale || effectiveLocale,
     company_entity: existingShipping.company_entity || entityLabel,
     notifications_sent: {

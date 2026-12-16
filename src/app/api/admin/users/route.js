@@ -5,9 +5,10 @@ export const dynamic = "force-dynamic";
 
 /**
  * GET /api/admin/users
- * Lists all registered users from Supabase Auth & public.profiles
+ * Lists registered users from Supabase Auth & public.profiles with true full-DB stats
+ * and server-side pagination (default 20/page). Pass ?all=1 to retrieve the full unpaginated list.
  */
-export async function GET() {
+export async function GET(request) {
   try {
     if (!supabaseAdmin) {
       return NextResponse.json(
@@ -16,127 +17,74 @@ export async function GET() {
       );
     }
 
-    // 1. Fetch all users from Supabase Auth
-    const { data: authData, error: authError } = await supabaseAdmin.auth.admin.listUsers();
-    if (authError) {
-      console.error("[Admin Users] Auth listUsers error:", authError);
-      return NextResponse.json(
-        { success: false, error: authError.message },
-        { status: 500 }
-      );
+    const { searchParams } = new URL(request.url);
+    const returnAll = searchParams.get("all") === "1";
+    const roleFilter = (searchParams.get("role") || "all").toLowerCase();
+    const search = (searchParams.get("search") || "").trim().toLowerCase();
+    const pageParam = parseInt(searchParams.get("page") || "1", 10);
+    const pageSizeParam = parseInt(searchParams.get("pageSize") || "20", 10);
+    const page = Number.isFinite(pageParam) && pageParam > 0 ? pageParam : 1;
+    const pageSize =
+      Number.isFinite(pageSizeParam) && pageSizeParam > 0
+        ? Math.min(pageSizeParam, 100)
+        : 20;
+
+    // 1. Fetch ALL users from Supabase Auth (looping past the default 50-user page cap)
+    const authUsers = [];
+    let authPage = 1;
+    const AUTH_PER_PAGE = 1000;
+    while (true) {
+      const { data: authData, error: authError } =
+        await supabaseAdmin.auth.admin.listUsers({
+          page: authPage,
+          perPage: AUTH_PER_PAGE,
+        });
+      if (authError) {
+        console.error("[Admin Users] Auth listUsers error:", authError);
+        return NextResponse.json(
+          { success: false, error: authError.message },
+          { status: 500 }
+        );
+      }
+      const batch = authData?.users || [];
+      authUsers.push(...batch);
+      if (batch.length < AUTH_PER_PAGE) break;
+      authPage++;
     }
 
-    const authUsers = authData?.users || [];
-
-    // 2. Try fetching from public.profiles if table exists
-    let profilesMap = {};
+    // 2. Fetch ALL rows from public.profiles in chunks of 1,000 if table exists
+    const profilesMap = {};
     let hasProfilesTable = false;
 
     try {
-      const { data: profiles, error: pError } = await supabaseAdmin
-        .from("profiles")
-        .select("*");
+      let from = 0;
+      const CHUNK = 1000;
+      while (true) {
+        const { data: profiles, error: pError } = await supabaseAdmin
+          .from("profiles")
+          .select("*")
+          .range(from, from + CHUNK - 1);
 
-      if (!pError && Array.isArray(profiles)) {
+        if (pError || !Array.isArray(profiles)) break;
         hasProfilesTable = true;
         for (const p of profiles) {
           if (p.id) profilesMap[p.id] = p;
         }
+        if (profiles.length < CHUNK) break;
+        from += CHUNK;
       }
     } catch {
-      // profiles table does not exist yet; gracefully fallback
       hasProfilesTable = false;
     }
 
-    // 3. Fetch past orders to associate delivery addresses with customers
-    let ordersByEmail = {};
-    try {
-      const { data: ordersData } = await supabaseAdmin
-        .from("orders")
-        .select("customer_email, customer_name, customer_phone, shipping_address, created_at");
-
-      if (Array.isArray(ordersData)) {
-        for (const ord of ordersData) {
-          const email = ord.customer_email?.toLowerCase();
-          if (email && ord.shipping_address) {
-            if (!ordersByEmail[email]) ordersByEmail[email] = [];
-            ordersByEmail[email].push(ord);
-          }
-        }
-      }
-    } catch {
-      // orders table not queried or empty
-    }
-
-    // 4. Format unified user list
-    const users = authUsers.map((u) => {
+    // 3. Build unified lightweight list & compute TRUE full-DB stats before slicing page
+    const allFormatted = authUsers.map((u) => {
       const profile = profilesMap[u.id];
       const isPredefinedAdmin = u.email?.toLowerCase() === "diceboii13@gmail.com";
-      const role =
+      const rawRole =
         profile?.role ||
         u.user_metadata?.role ||
         (isPredefinedAdmin ? "admin" : "customer");
-
-      const fullName =
-        profile?.full_name ||
-        u.user_metadata?.full_name ||
-        u.email?.split("@")[0] ||
-        "User";
-
-      const userOrders = ordersByEmail[u.email?.toLowerCase()] || [];
-      const orderPhone = userOrders.find((o) => o.customer_phone)?.customer_phone || "";
-
-      const phone =
-        profile?.phone ||
-        u.user_metadata?.phone ||
-        orderPhone ||
-        "";
-
-      const rawAddresses = Array.isArray(u.user_metadata?.addresses)
-        ? u.user_metadata.addresses
-        : Array.isArray(profile?.addresses)
-        ? profile.addresses
-        : [];
-
-      // Extract distinct delivery addresses from customer's orders
-      const orderAddresses = [];
-      userOrders.forEach((ord, i) => {
-        const addr = ord.shipping_address;
-        if (addr && (addr.address || addr.street || addr.city)) {
-          orderAddresses.push({
-            id: `order-shipping-${i}`,
-            name: `Order Delivery Address`,
-            recipient: addr.name || ord.customer_name || fullName,
-            street: addr.address || addr.street || "",
-            apartment: addr.apartment || "",
-            city: addr.city || "",
-            postcode: addr.postal_code || addr.postcode || "",
-            country: addr.country || "United Kingdom",
-            phone: addr.phone || ord.customer_phone || phone,
-            isDefault: rawAddresses.length === 0 && i === 0,
-            source: "order",
-          });
-        }
-      });
-
-      // Deduplicate addresses based on street or postcode
-      const addresses = [...rawAddresses];
-      for (const ordAddr of orderAddresses) {
-        const exists = addresses.some((a) => {
-          const aStreet = (a.street || a.address || "").toLowerCase().trim();
-          const ordStreet = (ordAddr.street || ordAddr.address || "").toLowerCase().trim();
-          return aStreet && ordStreet && aStreet === ordStreet;
-        });
-        if (!exists) {
-          addresses.push(ordAddr);
-        }
-      }
-
-      const savedConfigs =
-        u.user_metadata?.saved_configs ||
-        profile?.saved_configs ||
-        [];
-
       const meta = u.user_metadata || {};
       const wholesaleTier = profile?.wholesale_tier || meta.wholesale_tier || null;
       const wholesaleMarket = profile?.wholesale_market || meta.wholesale_market || null;
@@ -145,23 +93,39 @@ export async function GET() {
       const companyName = profile?.company_name || meta.company_name || "";
       const vatNumber = profile?.vat_number || meta.vat_number || "";
 
+      const normalizedRole =
+        rawRole.toLowerCase() === "admin"
+          ? "admin"
+          : rawRole.toLowerCase() === "wholesale" || wholesaleTier
+          ? "wholesale"
+          : "customer";
+
+      const fullName =
+        profile?.full_name ||
+        meta.full_name ||
+        u.email?.split("@")[0] ||
+        "User";
+
+      const rawAddresses = Array.isArray(meta.addresses)
+        ? meta.addresses
+        : Array.isArray(profile?.addresses)
+        ? profile.addresses
+        : [];
+
+      const savedConfigs = meta.saved_configs || profile?.saved_configs || [];
+
       return {
         id: u.id,
         email: u.email,
         fullName,
-        role:
-          role.toLowerCase() === "admin"
-            ? "admin"
-            : role.toLowerCase() === "wholesale" || wholesaleTier
-            ? "wholesale"
-            : "customer",
+        role: normalizedRole,
         wholesaleTier,
         wholesaleMarket,
         wholesaleDiscountOverride,
         companyName,
         vatNumber,
-        phone,
-        addresses,
+        phone: profile?.phone || meta.phone || "",
+        addresses: rawAddresses,
         savedConfigs,
         emailConfirmed: !!u.email_confirmed_at,
         createdAt: u.created_at,
@@ -170,18 +134,133 @@ export async function GET() {
       };
     });
 
+    // True full-database KPI stats
+    const stats = {
+      totalCount: allFormatted.length,
+      adminCount: allFormatted.filter((u) => u.role === "admin").length,
+      wholesaleCount: allFormatted.filter(
+        (u) => u.role === "wholesale" || Boolean(u.wholesaleTier)
+      ).length,
+      customerCount: allFormatted.filter(
+        (u) => u.role === "customer" && !u.wholesaleTier
+      ).length,
+      verifiedCount: allFormatted.filter((u) => u.emailConfirmed).length,
+    };
+
     // Sort users: admins first, then newest registered first
-    users.sort((a, b) => {
+    allFormatted.sort((a, b) => {
       if (a.role === "admin" && b.role !== "admin") return -1;
       if (b.role === "admin" && a.role !== "admin") return 1;
       return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
     });
 
+    // Apply role & search filters across ALL users
+    const filteredUsers = allFormatted.filter((u) => {
+      const matchesSearch =
+        !search ||
+        (u.email && u.email.toLowerCase().includes(search)) ||
+        (u.fullName && u.fullName.toLowerCase().includes(search)) ||
+        (u.companyName && u.companyName.toLowerCase().includes(search)) ||
+        (u.id && u.id.toLowerCase().includes(search));
+
+      const matchesRole =
+        roleFilter === "all" ||
+        (roleFilter === "admin" && u.role === "admin") ||
+        (roleFilter === "wholesale" &&
+          (u.role === "wholesale" || Boolean(u.wholesaleTier))) ||
+        (roleFilter === "customer" && u.role === "customer" && !u.wholesaleTier);
+
+      return matchesSearch && matchesRole;
+    });
+
+    const filteredTotal = filteredUsers.length;
+    const totalPages = returnAll
+      ? 1
+      : Math.max(1, Math.ceil(filteredTotal / pageSize));
+    const safePage = Math.min(page, totalPages);
+    const pageUsers = returnAll
+      ? filteredUsers
+      : filteredUsers.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+    // 4. Fetch order delivery addresses ONLY for the emails on this page (fast & lightweight!)
+    const pageEmails = Array.from(
+      new Set(
+        pageUsers
+          .map((u) => u.email?.toLowerCase())
+          .filter(Boolean)
+      )
+    );
+
+    const ordersByEmail = {};
+    if (pageEmails.length > 0) {
+      try {
+        const { data: ordersData } = await supabaseAdmin
+          .from("orders")
+          .select("customer_email, customer_name, customer_phone, shipping_address, created_at")
+          .in("customer_email", pageEmails);
+
+        if (Array.isArray(ordersData)) {
+          for (const ord of ordersData) {
+            const email = ord.customer_email?.toLowerCase();
+            if (email && ord.shipping_address) {
+              if (!ordersByEmail[email]) ordersByEmail[email] = [];
+              ordersByEmail[email].push(ord);
+            }
+          }
+        }
+      } catch {
+        // orders table not queried or empty
+      }
+    }
+
+    // Merge order phones & deduplicated delivery addresses into pageUsers
+    const hydratedUsers = pageUsers.map((u) => {
+      const userOrders = ordersByEmail[u.email?.toLowerCase()] || [];
+      const orderPhone =
+        userOrders.find((o) => o.customer_phone)?.customer_phone || "";
+      const phone = u.phone || orderPhone || "";
+
+      const addresses = [...(u.addresses || [])];
+      userOrders.forEach((ord, i) => {
+        const addr = ord.shipping_address;
+        if (addr && (addr.address || addr.street || addr.city)) {
+          const ordAddr = {
+            id: `order-shipping-${i}`,
+            name: `Order Delivery Address`,
+            recipient: addr.name || ord.customer_name || u.fullName,
+            street: addr.address || addr.street || "",
+            apartment: addr.apartment || "",
+            city: addr.city || "",
+            postcode: addr.postal_code || addr.postcode || "",
+            country: addr.country || "United Kingdom",
+            phone: addr.phone || ord.customer_phone || phone,
+            isDefault: addresses.length === 0 && i === 0,
+            source: "order",
+          };
+          const ordStreet = (ordAddr.street || "").toLowerCase().trim();
+          const exists = addresses.some((a) => {
+            const aStreet = (a.street || a.address || "").toLowerCase().trim();
+            return aStreet && ordStreet && aStreet === ordStreet;
+          });
+          if (!exists) addresses.push(ordAddr);
+        }
+      });
+
+      return { ...u, phone, addresses };
+    });
+
     return NextResponse.json({
       success: true,
-      count: users.length,
-      users,
+      count: filteredTotal,
+      users: hydratedUsers,
       hasProfilesTable,
+      stats,
+      pagination: {
+        page: safePage,
+        pageSize: returnAll ? filteredTotal : pageSize,
+        total: filteredTotal,
+        totalPages,
+      },
     });
   } catch (err) {
     console.error("[Admin Users] Exception:", err);

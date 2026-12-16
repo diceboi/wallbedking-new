@@ -132,7 +132,7 @@ function ProductsSearchContent() {
 
     const tag = searchParams?.get("tag");
     if (tag) {
-      setSelectedTag(tag);
+      setSelectedTag(tag.trim().toLowerCase());
     } else {
       setSelectedTag("All");
     }
@@ -468,10 +468,14 @@ function ProductsSearchContent() {
       });
     }
 
-    // 7. Tag Filter
+    // 7. Tag Filter (case-insensitive)
     if (selectedTag !== "All") {
+      const cleanSelectedTag = String(selectedTag).toLowerCase().trim();
       list = list.filter((item) => {
-        return Array.isArray(item.tags) && item.tags.includes(selectedTag);
+        return (
+          Array.isArray(item.tags) &&
+          item.tags.some((tg) => String(tg).toLowerCase().trim() === cleanSelectedTag)
+        );
       });
     }
 
@@ -813,6 +817,45 @@ function ProductsSearchContent() {
                     {t("common.filters", "Filters")}
                   </span>
                 </div>
+              </SwiperSlide>
+
+              {/* Quick Toggle Button: "New" Tag */}
+              <SwiperSlide className="!w-auto !h-full flex items-center !overflow-visible">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextTag =
+                      String(selectedTag).toLowerCase() === "new" ? "All" : "new";
+                    setSelectedTag(nextTag);
+                    updateUrlParams(
+                      activeQuery,
+                      selectedCategory,
+                      selectedOrientation,
+                      selectedType,
+                      selectedPrice,
+                      selectedStock,
+                      nextTag,
+                    );
+                    setActiveDropdown(null);
+                    scrollToProducts();
+                  }}
+                  className={`flex items-center justify-center gap-1.5 px-4 h-9 border text-xs font-semibold transition-all rounded-full cursor-pointer whitespace-nowrap select-none shadow-2xs ${
+                    String(selectedTag).toLowerCase() === "new"
+                      ? "border-wbk-black bg-wbk-black text-white"
+                      : "border-wbk-gold/60 bg-[#FAF5EA]/70 text-wbk-black hover:border-wbk-black hover:bg-[#FAF5EA]"
+                  }`}
+                >
+                  <TagIcon
+                    tagIdOrSlug="new"
+                    size={13}
+                    className={
+                      String(selectedTag).toLowerCase() === "new"
+                        ? "text-wbk-gold"
+                        : "text-wbk-gold"
+                    }
+                  />
+                  <span>{getLocalizedTagName("new", locale)}</span>
+                </button>
               </SwiperSlide>
 
               {/* 1. Category Filter */}

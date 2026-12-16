@@ -6,6 +6,7 @@ import { useCart } from "@/context/CartContext";
 import { useLocale } from "@/context/LocaleContext";
 import { useAuth } from "@/context/AuthContext";
 import { getPaymentConfig } from "@/lib/payments";
+import { normalizeCountryName } from "@/lib/countries";
 import { getMetaTrackingData, saveLastPurchaseItems } from "@/lib/analytics";
 
 export function PayPalCheckoutButton({
@@ -557,9 +558,12 @@ export function PayPalCheckoutButton({
                   current.customerDetails?.postcode ||
                   shipping.address?.postal_code ||
                   "N/A",
-                country:
+                country: normalizeCountryName(
                   current.customerDetails?.country ||
-                  shipping.address?.country_code ||
+                    shipping.address?.country_code ||
+                    "",
+                  current.locale,
+                ) ||
                   (current.locale === "en"
                     ? "United Kingdom"
                     : current.locale === "us"

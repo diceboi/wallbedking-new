@@ -23,7 +23,15 @@ import {
   IconReceiptRefund,
 } from "@tabler/icons-react";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { AdminPagination } from "@/components/admin/AdminPagination";
+import { FlagIcon } from "@/components/ui/FlagIcon";
 import { getBankDetails } from "@/lib/bank-details";
+import {
+  getDefaultCountry,
+  resolveDestinationCountryMeta,
+} from "@/lib/countries";
+
+const ORDERS_PAGE_SIZE = 20;
 
 const STATUS_BADGES = {
   pending: { label: "Pending Payment", bg: "bg-amber-100 text-amber-900 border-amber-200" },
@@ -67,21 +75,47 @@ function formatOrderDateParts(isoString) {
 }
 
 function extractOrderMarketMeta(order) {
-  if (!order) return { locale: "EN", entity: "UK", currency: "GBP" };
+  if (!order) {
+    return {
+      locale: "EN",
+      entity: "UK",
+      currency: "GBP",
+      destinationCountry: { name: "United Kingdom", code: "GB", flag: "🇬🇧" },
+      isCrossBorder: false,
+    };
+  }
   const notes = typeof order.admin_notes === "string" ? order.admin_notes : "";
   const locMatch = notes.match(/\[Locale:\s*([^\]]+)\]/i);
   const entMatch = notes.match(/\[Entity:\s*([^\]]+)\]/i);
+  let shipObj = order.shipping_address;
+  if (typeof shipObj === "string") {
+    try {
+      shipObj = JSON.parse(shipObj);
+    } catch {
+      shipObj = null;
+    }
+  }
   const locale = String(
     order.locale ||
-      order.shipping_address?.locale ||
+      shipObj?.locale ||
       (locMatch ? locMatch[1].trim() : "en")
   ).toUpperCase();
   const entity = String(
-    order.shipping_address?.company_entity ||
+    shipObj?.company_entity ||
       (entMatch ? entMatch[1].trim() : locale === "EN" || locale === "US" ? "UK" : "INTERNATIONAL")
   );
   const currency = String(order.currency || "GBP").toUpperCase();
-  return { locale, entity, currency };
+  const destinationCountry = resolveDestinationCountryMeta(
+    shipObj?.country || "",
+    locale.toLowerCase()
+  );
+  const defaultCountryForLocale = getDefaultCountry(locale.toLowerCase());
+  const isCrossBorder = Boolean(
+    destinationCountry.name &&
+      destinationCountry.name !== "Unknown" &&
+      destinationCountry.name.toLowerCase() !== defaultCountryForLocale.toLowerCase()
+  );
+  return { locale, entity, currency, destinationCountry, isCrossBorder };
 }
 
 function normalizeAddressLines(rawAddr) {
@@ -99,18 +133,29 @@ function normalizeAddressLines(rawAddr) {
   const line2 = addr.address2 || addr.line2 || "";
   const city = addr.city || "";
   const postcode = addr.postcode || addr.postal_code || addr.zip || "";
-  const country = addr.country || "United Kingdom";
+  const resolvedCountry = addr.country
+    ? resolveDestinationCountryMeta(addr.country, addr.locale || "")
+    : resolveDestinationCountryMeta("", addr.locale || "en");
+  const country = resolvedCountry.name !== "Unknown" ? resolvedCountry.name : addr.country || "United Kingdom";
   if (!line1 && !city && !postcode) return null;
-  return { line1, line2, city, postcode, country };
+  return { line1, line2, city, postcode, country, countryCode: resolvedCountry.code };
 }
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState([]);
   const [stats, setStats] = useState({ total: 0, revenue: 0, pending: 0, paid: 0, shipped: 0 });
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pageSize: ORDERS_PAGE_SIZE,
+    total: 0,
+    totalPages: 1,
+  });
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState("all");
   const [filterOrderType, setFilterOrderType] = useState("all"); // "all" | "retail" | "wholesale"
   const [searchQuery, setSearchQuery] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [isUpdating, setIsUpdating] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
@@ -123,20 +168,43 @@ export default function AdminOrdersPage() {
   const [sendUpdateEmail, setSendUpdateEmail] = useState(false);
   const [resendingEmailType, setResendingEmailType] = useState(null);
 
-  const loadOrders = async (overrideSearch = null, autoOpenExact = false) => {
+  const loadOrders = async ({
+    overridePage = null,
+    overrideSearch = null,
+    overrideStatus = null,
+    overrideOrderType = null,
+    autoOpenExact = false,
+  } = {}) => {
     setLoading(true);
     try {
-      const effectiveSearch = overrideSearch !== null ? overrideSearch : searchQuery;
+      const targetPage = overridePage !== null ? overridePage : page;
+      const effectiveSearch = overrideSearch !== null ? overrideSearch : appliedSearch;
+      const effectiveStatus = overrideStatus !== null ? overrideStatus : filterStatus;
+      const effectiveOrderType = overrideOrderType !== null ? overrideOrderType : filterOrderType;
+
       const url = new URL("/api/admin/orders", window.location.origin);
-      if (filterStatus !== "all") url.searchParams.set("status", filterStatus);
+      url.searchParams.set("page", String(targetPage));
+      url.searchParams.set("pageSize", String(ORDERS_PAGE_SIZE));
+      if (effectiveStatus !== "all") url.searchParams.set("status", effectiveStatus);
+      if (effectiveOrderType !== "all") url.searchParams.set("orderType", effectiveOrderType);
       if (effectiveSearch.trim()) url.searchParams.set("search", effectiveSearch.trim());
 
-      const res = await fetch(url.toString());
+      const res = await fetch(url.toString(), { cache: "no-store" });
       const data = await res.json();
       if (data.success) {
         const list = data.orders || [];
         setOrders(list);
         if (data.stats) setStats(data.stats);
+        if (data.pagination) {
+          setPagination(data.pagination);
+        } else {
+          setPagination({
+            page: targetPage,
+            pageSize: ORDERS_PAGE_SIZE,
+            total: list.length,
+            totalPages: 1,
+          });
+        }
         if (autoOpenExact && effectiveSearch.trim() && list.length > 0) {
           const exact =
             list.find((o) => String(o.id).toLowerCase() === effectiveSearch.trim().toLowerCase()) ||
@@ -156,17 +224,23 @@ export default function AdminOrdersPage() {
   useEffect(() => {
     const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
     const urlSearch = params?.get("search") || "";
-    if (urlSearch && !searchQuery && filterStatus === "all") {
+    if (urlSearch && !appliedSearch && filterStatus === "all" && filterOrderType === "all" && page === 1) {
       setSearchQuery(urlSearch);
-      loadOrders(urlSearch, true);
+      setAppliedSearch(urlSearch);
+      loadOrders({ overridePage: 1, overrideSearch: urlSearch, autoOpenExact: true });
     } else {
       loadOrders();
     }
-  }, [filterStatus]);
+  }, [filterStatus, filterOrderType, page]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    loadOrders();
+    const trimmed = searchQuery.trim();
+    setAppliedSearch(trimmed);
+    if (page !== 1) {
+      setPage(1);
+    }
+    loadOrders({ overridePage: 1, overrideSearch: trimmed });
   };
 
   const handleOpenDrawer = (order) => {
@@ -342,12 +416,12 @@ export default function AdminOrdersPage() {
       <AdminPageHeader
         badge="Fulfillment & Dispatch"
         title="Orders Management"
-        count={orders.length}
+        count={stats.total}
         description="Monitor incoming customer purchases, review delivery addresses, update manufacturing statuses, and assign tracking numbers for precision logistics."
         actions={
           <button
             type="button"
-            onClick={loadOrders}
+            onClick={() => loadOrders()}
             className="flex items-center gap-2 px-4 py-2 bg-white border border-wbk-lightgrey hover:border-wbk-black text-wbk-black text-xs font-semibold uppercase tracking-wider rounded-full transition-colors shadow-2xs cursor-pointer"
           >
             <IconRefresh size={15} className={loading ? "animate-spin" : ""} />
@@ -356,8 +430,19 @@ export default function AdminOrdersPage() {
         }
       />
 
-      {/* Metric Tiles */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Metric Tiles (True Full-Database Totals) */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="bg-white p-5 border border-wbk-lightgrey/60 shadow-2xs">
+          <div className="flex items-center justify-between text-wbk-brown mb-2">
+            <span className="text-xs uppercase tracking-wider font-semibold">Total Orders</span>
+            <IconPackage size={18} className="text-wbk-black" />
+          </div>
+          <div className="text-2xl sm:text-3xl font-bold text-wbk-black">
+            {stats.total.toLocaleString()}
+          </div>
+          <span className="text-[11px] text-wbk-brown mt-1 block">All orders in database</span>
+        </div>
+
         <div className="bg-white p-5 border border-wbk-lightgrey/60 shadow-2xs">
           <div className="flex items-center justify-between text-wbk-brown mb-2">
             <span className="text-xs uppercase tracking-wider font-semibold">Total Revenue</span>
@@ -410,7 +495,10 @@ export default function AdminOrdersPage() {
               <button
                 key={ot.id}
                 type="button"
-                onClick={() => setFilterOrderType(ot.id)}
+                onClick={() => {
+                  setFilterOrderType(ot.id);
+                  setPage(1);
+                }}
                 className={`px-2.5 py-1 rounded-full font-semibold transition-colors cursor-pointer ${
                   filterOrderType === ot.id
                     ? ot.id === "wholesale"
@@ -428,7 +516,10 @@ export default function AdminOrdersPage() {
               <button
                 key={st}
                 type="button"
-                onClick={() => setFilterStatus(st)}
+                onClick={() => {
+                  setFilterStatus(st);
+                  setPage(1);
+                }}
                 className={`px-3 py-1.5 rounded-full capitalize font-medium transition-colors shrink-0 ${
                   filterStatus === st
                     ? "bg-wbk-black text-white"
@@ -493,17 +584,7 @@ export default function AdminOrdersPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-wbk-lightgrey/60">
-                {orders
-                  .filter((ord) => {
-                    const isWholesaleOrder =
-                      ord.order_type === "wholesale" ||
-                      ord.shipping_address?.order_type === "wholesale" ||
-                      String(ord.admin_notes || "").includes("[WHOLESALE]");
-                    if (filterOrderType === "wholesale") return isWholesaleOrder;
-                    if (filterOrderType === "retail") return !isWholesaleOrder;
-                    return true;
-                  })
-                  .map((ord) => {
+                {orders.map((ord) => {
                   const badge = STATUS_BADGES[ord.status] || STATUS_BADGES.pending;
                   const firstItem = ord.items?.[0];
                   const dateParts = formatOrderDateParts(ord.created_at);
@@ -576,7 +657,24 @@ export default function AdminOrdersPage() {
                         </div>
                       </td>
                       <td className="p-4 text-wbk-brown whitespace-nowrap">
-                        {ord.delivery_label || "Standard"}
+                        <span className="block">{ord.delivery_label || "Standard"}</span>
+                        {ordMarket.destinationCountry?.name &&
+                          ordMarket.destinationCountry.name !== "Unknown" && (
+                            <span
+                              className={`inline-flex items-center gap-1.5 mt-1 px-2 py-0.5 text-[10px] font-semibold rounded-xs border ${
+                                ordMarket.isCrossBorder
+                                  ? "bg-sky-50 text-sky-900 border-sky-200"
+                                  : "bg-[#FAF8F5] text-wbk-black border-wbk-lightgrey/80"
+                              }`}
+                              title={`Shipping destination: ${ordMarket.destinationCountry.name}`}
+                            >
+                              <FlagIcon
+                                country={ordMarket.destinationCountry.code || ordMarket.locale}
+                                size={13}
+                              />
+                              <span>{ordMarket.destinationCountry.name}</span>
+                            </span>
+                          )}
                       </td>
                       <td className="p-4 whitespace-nowrap">
                         <span
@@ -623,6 +721,18 @@ export default function AdminOrdersPage() {
             </table>
           </div>
         )}
+        <AdminPagination
+          page={pagination.page}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.total}
+          pageSize={ORDERS_PAGE_SIZE}
+          itemLabel="orders"
+          loading={loading}
+          onPageChange={(nextPage) => {
+            setPage(nextPage);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
       </div>
 
       {/* Order Details Drawer / Modal */}
@@ -666,6 +776,21 @@ export default function AdminOrdersPage() {
                       <span>
                         {headerMarket.locale} ({headerMarket.entity} / {headerMarket.currency})
                       </span>
+                      {headerMarket.destinationCountry?.name &&
+                        headerMarket.destinationCountry.name !== "Unknown" && (
+                          <>
+                            <span className="text-white/30">•</span>
+                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-white/10 border border-white/15 text-white font-sans font-semibold">
+                              <FlagIcon
+                                country={
+                                  headerMarket.destinationCountry.code || headerMarket.locale
+                                }
+                                size={13}
+                              />
+                              <span>Ship to: {headerMarket.destinationCountry.name}</span>
+                            </span>
+                          </>
+                        )}
                     </div>
                   </div>
                 );
@@ -729,8 +854,22 @@ export default function AdminOrdersPage() {
                           <IconClock size={14} className="text-wbk-gold" />
                           <span>Order Timestamps &amp; Metadata</span>
                         </span>
-                        <span className="text-[10px] font-mono font-semibold px-2 py-0.5 bg-[#FAF8F5] border border-wbk-lightgrey text-wbk-black">
-                          {marketMeta.locale} • {marketMeta.entity} • {marketMeta.currency}
+                        <span className="inline-flex items-center gap-2 text-[10px] font-mono font-semibold px-2 py-0.5 bg-[#FAF8F5] border border-wbk-lightgrey text-wbk-black">
+                          <span>
+                            {marketMeta.locale} • {marketMeta.entity} • {marketMeta.currency}
+                          </span>
+                          {marketMeta.destinationCountry?.name &&
+                            marketMeta.destinationCountry.name !== "Unknown" && (
+                              <span className="inline-flex items-center gap-1 pl-2 border-l border-wbk-lightgrey font-sans font-semibold text-wbk-black">
+                                <FlagIcon
+                                  country={
+                                    marketMeta.destinationCountry.code || marketMeta.locale
+                                  }
+                                  size={12}
+                                />
+                                <span>{marketMeta.destinationCountry.name}</span>
+                              </span>
+                            )}
                         </span>
                       </div>
 
@@ -1463,7 +1602,18 @@ export default function AdminOrdersPage() {
                                 {[shipAddr.city, shipAddr.postcode].filter(Boolean).join(", ")}
                               </p>
                             )}
-                            {shipAddr.country && <p>{shipAddr.country}</p>}
+                            {shipAddr.country && (
+                              <p className="inline-flex items-center gap-1.5 font-semibold text-wbk-black mt-1">
+                                <FlagIcon
+                                  country={shipAddr.countryCode || marketMeta.destinationCountry?.code || marketMeta.locale}
+                                  size={14}
+                                />
+                                <span>
+                                  {shipAddr.country}
+                                  {shipAddr.countryCode ? ` (${shipAddr.countryCode})` : ""}
+                                </span>
+                              </p>
+                            )}
                           </div>
                         ) : (
                           <p className="text-xs text-wbk-brown italic">Address provided via checkout</p>

@@ -29,7 +29,10 @@ import {
 import { ProductEditDrawer } from "@/components/admin/ProductEditDrawer";
 import { BulkProductEditModal } from "@/components/admin/BulkProductEditModal";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { AdminPagination } from "@/components/admin/AdminPagination";
 import { PRODUCT_EXPORT_COLUMNS, generateCsvContent, generateTsvContent } from "@/lib/product-export";
+
+const PRODUCTS_PAGE_SIZE = 20;
 import { getStorefrontProductUrl } from "@/lib/products";
 import { resolveFactorySize } from "@/lib/sizes";
 
@@ -62,14 +65,24 @@ const TARGET_MARKETS = [
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState([]);
+  const [totalProducts, setTotalProducts] = useState(0);
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pageSize: PRODUCTS_PAGE_SIZE,
+    total: 0,
+    totalPages: 1,
+  });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedOrientation, setSelectedOrientation] = useState("all");
   const [selectedTag, setSelectedTag] = useState("all");
   const [selectedMarket, setSelectedMarket] = useState("all");
   const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [exporting, setExporting] = useState(false);
 
   // Export state
   const [isExportOpen, setIsExportOpen] = useState(false);
@@ -97,8 +110,16 @@ export default function AdminProductsPage() {
   const [adding, setAdding] = useState(false);
   const [message, setMessage] = useState(null);
 
+  // Debounce search input for smooth server-side pagination
   useEffect(() => {
-    fetchProducts();
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setPage(1);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
     fetchTaxonomy();
 
     if (typeof window !== "undefined") {
@@ -112,6 +133,19 @@ export default function AdminProductsPage() {
       }
     }
   }, []);
+
+  useEffect(() => {
+    fetchProducts();
+  }, [
+    page,
+    selectedCategory,
+    selectedOrientation,
+    selectedTag,
+    selectedMarket,
+    debouncedSearch,
+    sortConfig.key,
+    sortConfig.direction,
+  ]);
 
   const fetchTaxonomy = async () => {
     try {
@@ -132,13 +166,51 @@ export default function AdminProductsPage() {
     }
   };
 
+  const buildProductsQueryParams = ({ forExportAll = false, includePage = true } = {}) => {
+    const params = new URLSearchParams();
+    if (forExportAll) {
+      params.set("all", "1");
+    } else if (includePage) {
+      params.set("page", String(page));
+      params.set("pageSize", String(PRODUCTS_PAGE_SIZE));
+    }
+    if (!forExportAll) {
+      if (selectedCategory !== "all") params.set("category", selectedCategory);
+      if (selectedOrientation !== "all") params.set("orientation", selectedOrientation);
+      if (selectedTag !== "all") params.set("tag", selectedTag);
+      if (selectedMarket !== "all") params.set("market", selectedMarket);
+      if (debouncedSearch) params.set("search", debouncedSearch);
+      if (sortConfig.key) {
+        params.set("sortKey", sortConfig.key);
+        params.set("sortDir", sortConfig.direction);
+      }
+    }
+    return params;
+  };
+
   const fetchProducts = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/products?limit=1000");
+      const params = buildProductsQueryParams({ includePage: true });
+      const res = await fetch(`/api/admin/products?${params.toString()}`, {
+        cache: "no-store",
+      });
       const data = await res.json();
       if (data.success && Array.isArray(data.products)) {
         setProducts(data.products);
+        if (typeof data.totalProducts === "number") {
+          setTotalProducts(data.totalProducts);
+        }
+        if (data.pagination) {
+          setPagination(data.pagination);
+        } else {
+          setPagination({
+            page,
+            pageSize: PRODUCTS_PAGE_SIZE,
+            total: data.products.length,
+            totalPages: 1,
+          });
+        }
       }
     } catch (err) {
       setMessage({ type: "error", text: "Failed to load products from database." });
@@ -150,6 +222,7 @@ export default function AdminProductsPage() {
 
   // Sorting handlers
   const handleSort = (key) => {
+    setPage(1);
     setSortConfig((prev) => {
       if (prev.key !== key) {
         return { key, direction: "asc" };
@@ -162,6 +235,7 @@ export default function AdminProductsPage() {
   };
 
   const handleResetSort = () => {
+    setPage(1);
     setSortConfig({ key: null, direction: "asc" });
   };
 
@@ -180,174 +254,72 @@ export default function AdminProductsPage() {
     }
   };
 
-  const filteredProducts = useMemo(() => {
-    return products.filter((p) => {
-      const matchesCategory =
-        selectedCategory === "all" ||
-        p.parent_category === selectedCategory ||
-        (p.parent_category && p.parent_category.toLowerCase() === selectedCategory.toLowerCase()) ||
-        (selectedCategory === "beds" && (p.parent_category === "beds" || p.parent_category === "morphy-beds" || p.parent_category === "traditional-beds")) ||
-        (p.category && p.category.toLowerCase().includes(selectedCategory.toLowerCase()));
-      const matchesOrientation =
-        selectedOrientation === "all" || p.orientation === selectedOrientation;
-      const matchesTag =
-        selectedTag === "all" ||
-        (Array.isArray(p.tags) && p.tags.includes(selectedTag));
-      const matchesMarket =
-        selectedMarket === "all" ||
-        (Array.isArray(p.available_locales) && p.available_locales.length > 0
-          ? p.available_locales.includes(selectedMarket)
-          : true);
+  // Server returns the exact filtered, sorted 20-item slice for the current page
+  const sortedProducts = products;
 
-      const q = search.trim().toLowerCase();
-      if (!q) return matchesCategory && matchesOrientation && matchesTag && matchesMarket;
-
-      const matchesSearch =
-        String(p.id).includes(q) ||
-        (p.sku && p.sku.toLowerCase().includes(q)) ||
-        (p.name && p.name.toLowerCase().includes(q)) ||
-        (p.name_en && p.name_en.toLowerCase().includes(q)) ||
-        (p.name_us && p.name_us.toLowerCase().includes(q)) ||
-        (p.name_de && p.name_de.toLowerCase().includes(q)) ||
-        (p.name_fr && p.name_fr.toLowerCase().includes(q)) ||
-        (p.name_es && p.name_es.toLowerCase().includes(q)) ||
-        (p.name_por && p.name_por.toLowerCase().includes(q)) ||
-        (p.name_it && p.name_it.toLowerCase().includes(q)) ||
-        (p.slug && p.slug.toLowerCase().includes(q)) ||
-        (p.gtin_en && p.gtin_en.toLowerCase().includes(q)) ||
-        (p.gtin_us && p.gtin_us.toLowerCase().includes(q)) ||
-        (p.gtin_de && p.gtin_de.toLowerCase().includes(q)) ||
-        (p.gtin_fr && p.gtin_fr.toLowerCase().includes(q)) ||
-        (p.gtin_es && p.gtin_es.toLowerCase().includes(q)) ||
-        (p.gtin_por && p.gtin_por.toLowerCase().includes(q)) ||
-        (p.gtin_it && p.gtin_it.toLowerCase().includes(q)) ||
-        (p.ean && p.ean.toLowerCase().includes(q)) ||
-        (p.ean_uk && p.ean_uk.toLowerCase().includes(q)) ||
-        (p.ean_us && p.ean_us.toLowerCase().includes(q)) ||
-        (p.ean_de && p.ean_de.toLowerCase().includes(q)) ||
-        (p.ean_fr && p.ean_fr.toLowerCase().includes(q)) ||
-        (p.ean_es && p.ean_es.toLowerCase().includes(q)) ||
-        (p.ean_it && p.ean_it.toLowerCase().includes(q)) ||
-        (p.ean_pt && p.ean_pt.toLowerCase().includes(q)) ||
-        (Array.isArray(p.tags) && p.tags.some((t) => t.toLowerCase().includes(q)));
-
-      return matchesCategory && matchesOrientation && matchesTag && matchesMarket && matchesSearch;
-    });
-  }, [products, selectedCategory, selectedOrientation, selectedTag, selectedMarket, search]);
-
-  // Apply column sorting to filtered products
-  const sortedProducts = useMemo(() => {
-    let result = [...filteredProducts];
-    if (!sortConfig.key) return result;
-
-    const { key, direction } = sortConfig;
-    const mult = direction === "asc" ? 1 : -1;
-
-    result.sort((a, b) => {
-      if (key === "id") {
-        return ((Number(a.id) || 0) - (Number(b.id) || 0)) * mult;
-      }
-      if (key === "name") {
-        const cmp = (a.name || "").localeCompare(b.name || "", undefined, { sensitivity: "base" });
-        return (cmp !== 0 ? cmp : ((Number(a.id) || 0) - (Number(b.id) || 0))) * mult;
-      }
-      if (key === "category") {
-        // If already filtered to a category, sort by subcategory / type / model name
-        const catA = (selectedCategory !== "all" ? (a.sub_category || a.category || a.name || "") : (a.parent_category || ""));
-        const catB = (selectedCategory !== "all" ? (b.sub_category || b.category || b.name || "") : (b.parent_category || ""));
-        const cmp = catA.localeCompare(catB, undefined, { sensitivity: "base" });
-        return (cmp !== 0 ? cmp : ((Number(a.id) || 0) - (Number(b.id) || 0))) * mult;
-      }
-      if (key === "size") {
-        const areaA = (Number(a.width) || 0) * (Number(a.length) || 0);
-        const areaB = (Number(b.width) || 0) * (Number(b.length) || 0);
-        if (areaA !== areaB) return (areaA - areaB) * mult;
-        if ((Number(a.width) || 0) !== (Number(b.width) || 0)) {
-          return ((Number(a.width) || 0) - (Number(b.width) || 0)) * mult;
-        }
-        return ((Number(a.id) || 0) - (Number(b.id) || 0)) * mult;
-      }
-      if (key === "price_gbp") {
-        const pA = Number(a.sale_price_gbp || a.price_gbp || 0);
-        const pB = Number(b.sale_price_gbp || b.price_gbp || 0);
-        if (pA !== pB) return (pA - pB) * mult;
-        return ((Number(a.id) || 0) - (Number(b.id) || 0)) * mult;
-      }
-      if (key === "price_euro") {
-        const pA = Number(a.sale_price_euro || a.price_euro || 0);
-        const pB = Number(b.sale_price_euro || b.price_euro || 0);
-        if (pA !== pB) return (pA - pB) * mult;
-        return ((Number(a.id) || 0) - (Number(b.id) || 0)) * mult;
-      }
-      if (key === "price_usd") {
-        const pA = Number(a.sale_price_usd || a.price_usd || 0);
-        const pB = Number(b.sale_price_usd || b.price_usd || 0);
-        if (pA !== pB) return (pA - pB) * mult;
-        return ((Number(a.id) || 0) - (Number(b.id) || 0)) * mult;
-      }
-      if (key === "stock") {
-        const sA = Number(a.stock) ?? 100;
-        const sB = Number(b.stock) ?? 100;
-        if (sA !== sB) return (sA - sB) * mult;
-        return ((Number(a.id) || 0) - (Number(b.id) || 0)) * mult;
-      }
-      if (key === "visibility") {
-        const vA = a.visibility || "Visible";
-        const vB = b.visibility || "Visible";
-        const cmp = vA.localeCompare(vB);
-        return (cmp !== 0 ? cmp : ((Number(a.id) || 0) - (Number(b.id) || 0))) * mult;
-      }
-      return 0;
-    });
-
-    return result;
-  }, [filteredProducts, sortConfig, selectedCategory]);
-
-  // Export handlers
-  const handleExportCSV = (target = "filtered") => {
-    let exportItems = [];
+  // Fetch full list on-demand only when exporting CSV / Google Sheets
+  const resolveExportItems = async (target = "filtered") => {
     if (target === "selected" && selectedIds.length > 0) {
-      exportItems = products.filter((p) => selectedIds.includes(p.id));
-    } else if (target === "all") {
-      exportItems = [...products];
-    } else {
-      exportItems = [...sortedProducts];
+      const onPage = products.filter((p) => selectedIds.includes(p.id));
+      if (onPage.length === selectedIds.length) return onPage;
+      const res = await fetch("/api/admin/products?all=1", { cache: "no-store" });
+      const data = await res.json();
+      return (data.products || []).filter((p) => selectedIds.includes(p.id));
     }
 
-    if (exportItems.length === 0) {
-      alert("No products to export.");
-      return;
-    }
-
-    const csvContent = generateCsvContent(exportItems, PRODUCT_EXPORT_COLUMNS);
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    const dateStr = new Date().toISOString().split("T")[0];
-    link.setAttribute("download", `wallbedking-products-${target}-${dateStr}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    setMessage({
-      type: "success",
-      text: `Exported ${exportItems.length} products to CSV with all ${PRODUCT_EXPORT_COLUMNS.length} columns (Excel & Google Sheets compatible)!`,
+    const params =
+      target === "all"
+        ? new URLSearchParams({ all: "1" })
+        : (() => {
+            const p = buildProductsQueryParams({ includePage: false });
+            p.set("all", "1");
+            return p;
+          })();
+    const res = await fetch(`/api/admin/products?${params.toString()}`, {
+      cache: "no-store",
     });
-    setIsExportOpen(false);
-    setTimeout(() => setMessage(null), 4000);
+    const data = await res.json();
+    return data.success && Array.isArray(data.products) ? data.products : [];
   };
 
-  const handleCopyForGoogleSheets = (target = "filtered") => {
-    let exportItems = [];
-    if (target === "selected" && selectedIds.length > 0) {
-      exportItems = products.filter((p) => selectedIds.includes(p.id));
-    } else if (target === "all") {
-      exportItems = [...products];
-    } else {
-      exportItems = [...sortedProducts];
+  // Export handlers
+  const handleExportCSV = async (target = "filtered") => {
+    setExporting(true);
+    try {
+      const exportItems = await resolveExportItems(target);
+
+      if (exportItems.length === 0) {
+        alert("No products to export.");
+        return;
+      }
+
+      const csvContent = generateCsvContent(exportItems, PRODUCT_EXPORT_COLUMNS);
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      const dateStr = new Date().toISOString().split("T")[0];
+      link.setAttribute("download", `wallbedking-products-${target}-${dateStr}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      setMessage({
+        type: "success",
+        text: `Exported ${exportItems.length} products to CSV with all ${PRODUCT_EXPORT_COLUMNS.length} columns (Excel & Google Sheets compatible)!`,
+      });
+      setIsExportOpen(false);
+      setTimeout(() => setMessage(null), 4000);
+    } finally {
+      setExporting(false);
     }
+  };
+
+  const handleCopyForGoogleSheets = async (target = "filtered") => {
+    setExporting(true);
+    const exportItems = await resolveExportItems(target);
+    setExporting(false);
 
     if (exportItems.length === 0) {
       alert("No products to copy.");
@@ -598,7 +570,7 @@ export default function AdminProductsPage() {
       <AdminPageHeader
         badge="Catalog & Inventory"
         title="Product Management"
-        count={products.length}
+        count={totalProducts}
         description="Live catalog and inventory management directly from Supabase database"
         actions={
           <>
@@ -671,7 +643,10 @@ export default function AdminProductsPage() {
                 <button
                   key={c.id}
                   type="button"
-                  onClick={() => setSelectedCategory(c.id)}
+                  onClick={() => {
+                    setSelectedCategory(c.id);
+                    setPage(1);
+                  }}
                   className={`px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider rounded-full transition-all shrink-0 cursor-pointer ${
                     isSelected
                       ? "bg-wbk-black text-white"
@@ -696,7 +671,10 @@ export default function AdminProductsPage() {
                   <button
                     key={o.id}
                     type="button"
-                    onClick={() => setSelectedOrientation(o.id)}
+                    onClick={() => {
+                      setSelectedOrientation(o.id);
+                      setPage(1);
+                    }}
                     className={`px-3 py-1 text-xs rounded-none border transition-colors cursor-pointer ${
                       selectedOrientation === o.id
                         ? "border-wbk-black bg-wbk-black text-white font-medium"
@@ -717,7 +695,10 @@ export default function AdminProductsPage() {
               </span>
               <select
                 value={selectedTag}
-                onChange={(e) => setSelectedTag(e.target.value)}
+                onChange={(e) => {
+                  setSelectedTag(e.target.value);
+                  setPage(1);
+                }}
                 className="text-xs bg-[#FBF9F8] border border-wbk-lightgrey px-2.5 py-1 text-wbk-black rounded-none focus:outline-none"
               >
                 <option value="all">All Tags ({tagsList.length})</option>
@@ -737,7 +718,10 @@ export default function AdminProductsPage() {
               </span>
               <select
                 value={selectedMarket}
-                onChange={(e) => setSelectedMarket(e.target.value)}
+                onChange={(e) => {
+                  setSelectedMarket(e.target.value);
+                  setPage(1);
+                }}
                 className="text-xs bg-[#FBF9F8] border border-wbk-lightgrey px-2.5 py-1 text-wbk-black rounded-none focus:outline-none"
               >
                 {TARGET_MARKETS.map((m) => (
@@ -769,8 +753,9 @@ export default function AdminProductsPage() {
       <div className="flex items-center justify-between text-xs text-wbk-brown px-1">
         <div className="flex items-center gap-3">
           <span>
-            Showing <strong>{sortedProducts.length}</strong> of{" "}
-            <strong>{products.length}</strong> products.
+            Showing <strong>{sortedProducts.length}</strong> on this page &bull;{" "}
+            <strong>{pagination.total.toLocaleString()}</strong> matching of{" "}
+            <strong>{totalProducts.toLocaleString()}</strong> total products.
           </span>
           {selectedIds.length > 0 && (
             <span className="px-2 py-0.5 rounded-full bg-wbk-gold text-wbk-black font-semibold text-[11px]">
@@ -950,12 +935,15 @@ export default function AdminProductsPage() {
                   {/* Category Filter selector in column header */}
                   <select
                     value={selectedCategory}
-                    onChange={(e) => setSelectedCategory(e.target.value)}
+                    onChange={(e) => {
+                      setSelectedCategory(e.target.value);
+                      setPage(1);
+                    }}
                     onClick={(e) => e.stopPropagation()}
                     className="text-[9px] py-0.5 px-1 bg-white border border-wbk-lightgrey font-normal normal-case cursor-pointer focus:outline-none focus:border-wbk-black max-w-[110px]"
                     title="Filter list by Category"
                   >
-                    <option value="all">All ({products.length})</option>
+                    <option value="all">All ({totalProducts})</option>
                     {(categoriesList.length > 0 ? categoriesList : CATEGORIES.slice(1)).map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name || c.title || c.label}
@@ -1273,7 +1261,10 @@ export default function AdminProductsPage() {
                     <td className="py-3 px-3">
                       <button
                         type="button"
-                        onClick={() => setSelectedCategory(p.parent_category || "beds")}
+                        onClick={() => {
+                          setSelectedCategory(p.parent_category || "beds");
+                          setPage(1);
+                        }}
                         title={`Filter list by category: ${p.parent_category || "beds"}`}
                         className={`px-2 py-0.5 text-[10px] uppercase font-semibold transition-colors cursor-pointer ${
                           selectedCategory === (p.parent_category || "beds")
@@ -1442,6 +1433,18 @@ export default function AdminProductsPage() {
             )}
           </tbody>
         </table>
+        <AdminPagination
+          page={pagination.page}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.total}
+          pageSize={PRODUCTS_PAGE_SIZE}
+          itemLabel="products"
+          loading={loading}
+          onPageChange={(nextPage) => {
+            setPage(nextPage);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
       </div>
 
       {/* Floating Bulk Action Bar */}
@@ -1815,12 +1818,12 @@ export default function AdminProductsPage() {
                         Currently Filtered Products
                       </div>
                       <div className="text-[11px] text-wbk-brown">
-                        {sortedProducts.length} products (matching active search, category, and sort)
+                        {pagination.total} products (matching active search, category, and sort)
                       </div>
                     </div>
                   </div>
                   <span className="text-xs font-mono font-semibold px-2 py-0.5 bg-white border border-wbk-lightgrey">
-                    {sortedProducts.length} items
+                    {pagination.total} items
                   </span>
                 </label>
 
@@ -1868,7 +1871,7 @@ export default function AdminProductsPage() {
                     </div>
                   </div>
                   <span className="text-xs font-mono font-semibold px-2 py-0.5 bg-white border border-wbk-lightgrey">
-                    {products.length} items
+                    {totalProducts} items
                   </span>
                 </label>
               </div>

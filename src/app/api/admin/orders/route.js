@@ -12,9 +12,69 @@ import {
 
 export const dynamic = "force-dynamic";
 
+function isOrderWholesale(ord) {
+  return (
+    ord?.order_type === "wholesale" ||
+    ord?.shipping_address?.order_type === "wholesale" ||
+    String(ord?.admin_notes || "").includes("[WHOLESALE]")
+  );
+}
+
+/**
+ * Fetches lightweight stat columns across ALL orders in chunks of 1,000
+ * so KPI summary tiles always reflect true database totals (never capped at 100 or 1,000).
+ */
+async function computeAllOrderStats() {
+  const stats = {
+    total: 0,
+    revenue: 0,
+    pending: 0,
+    paid: 0,
+    shipped: 0,
+    completed: 0,
+    cancelled: 0,
+    refunded: 0,
+  };
+
+  const CHUNK = 1000;
+  let from = 0;
+
+  while (true) {
+    const { data, error } = await supabaseAdmin
+      .from("orders")
+      .select("status, payment_status, total_amount")
+      .order("created_at", { ascending: false })
+      .range(from, from + CHUNK - 1);
+
+    if (error || !Array.isArray(data) || data.length === 0) break;
+
+    for (const o of data) {
+      stats.total++;
+      if (
+        ["paid", "processing", "shipped", "completed"].includes(o.status) ||
+        o.payment_status === "paid"
+      ) {
+        stats.revenue += Number(o.total_amount || 0);
+      }
+      if (o.status === "pending" || o.payment_status === "unpaid") stats.pending++;
+      if (o.status === "paid" || o.status === "processing") stats.paid++;
+      if (o.status === "shipped") stats.shipped++;
+      if (o.status === "completed") stats.completed++;
+      if (o.status === "cancelled") stats.cancelled++;
+      if (o.status === "refunded") stats.refunded++;
+    }
+
+    if (data.length < CHUNK) break;
+    from += CHUNK;
+  }
+
+  stats.revenue = Math.round(stats.revenue * 100) / 100;
+  return stats;
+}
+
 /**
  * GET /api/admin/orders
- * Returns list of orders and aggregate stats
+ * Returns paginated orders (default 20/page) and true full-database aggregate stats.
  */
 export async function GET(request) {
   try {
@@ -27,62 +87,115 @@ export async function GET(request) {
 
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status") || "all";
-    const search = searchParams.get("search") || "";
-    const limit = parseInt(searchParams.get("limit") || "100", 10);
+    const orderType = searchParams.get("orderType") || "all"; // "all" | "retail" | "wholesale"
+    const search = (searchParams.get("search") || "").trim();
+    const pageParam = parseInt(searchParams.get("page") || "1", 10);
+    const pageSizeParam = parseInt(
+      searchParams.get("pageSize") || searchParams.get("limit") || "20",
+      10
+    );
 
-    let query = supabaseAdmin
-      .from("orders")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(limit);
+    const page = Number.isFinite(pageParam) && pageParam > 0 ? pageParam : 1;
+    const pageSize =
+      Number.isFinite(pageSizeParam) && pageSizeParam > 0
+        ? Math.min(pageSizeParam, 100)
+        : 20;
+    const from = (page - 1) * pageSize;
+    const to = from + pageSize - 1;
 
-    if (status !== "all") {
-      query = query.eq("status", status);
-    }
+    // 1. Always compute true full-database KPI stats in parallel
+    const statsPromise = computeAllOrderStats();
 
-    if (search.trim()) {
-      const s = search.trim();
-      query = query.or(`id.ilike.%${s}%,customer_name.ilike.%${s}%,customer_email.ilike.%${s}%`);
-    }
+    // 2. Fetch paginated orders for the requested page
+    let orderList = [];
+    let filteredTotal = 0;
 
-    const { data: orders, error } = await query;
+    if (orderType === "all") {
+      let query = supabaseAdmin
+        .from("orders")
+        .select("*", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .range(from, to);
 
-    if (error) {
-      console.warn("[Admin Orders] Fetch warning:", error.message);
-      return NextResponse.json({
-        success: true,
-        orders: [],
-        stats: { total: 0, revenue: 0, pending: 0, paid: 0, shipped: 0 },
-        message: "Orders table empty or initializing",
-      });
-    }
-
-    const orderList = orders || [];
-
-    // Calculate stats
-    let totalRevenue = 0;
-    let pendingCount = 0;
-    let paidCount = 0;
-    let shippedCount = 0;
-
-    for (const o of orderList) {
-      if (["paid", "processing", "shipped", "completed"].includes(o.status) || o.payment_status === "paid") {
-        totalRevenue += Number(o.total_amount || 0);
+      if (status !== "all") {
+        query = query.eq("status", status);
       }
-      if (o.status === "pending" || o.payment_status === "unpaid") pendingCount++;
-      if (o.status === "paid" || o.status === "processing") paidCount++;
-      if (o.status === "shipped") shippedCount++;
+
+      if (search) {
+        query = query.or(
+          `id.ilike.%${search}%,customer_name.ilike.%${search}%,customer_email.ilike.%${search}%`
+        );
+      }
+
+      const { data: orders, count, error } = await query;
+
+      if (error) {
+        console.warn("[Admin Orders] Fetch warning:", error.message);
+        const stats = await statsPromise;
+        return NextResponse.json({
+          success: true,
+          orders: [],
+          stats,
+          pagination: { page: 1, pageSize, total: 0, totalPages: 1 },
+          message: "Orders table empty or initializing",
+        });
+      }
+
+      orderList = orders || [];
+      filteredTotal = typeof count === "number" ? count : orderList.length;
+    } else {
+      // Legacy wholesale orders may be marked in shipping_address JSON or admin_notes,
+      // so filter accurately across matching rows in chunks and slice the exact page.
+      const matched = [];
+      const CHUNK = 1000;
+      let offset = 0;
+
+      while (true) {
+        let q = supabaseAdmin
+          .from("orders")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .range(offset, offset + CHUNK - 1);
+
+        if (status !== "all") {
+          q = q.eq("status", status);
+        }
+        if (search) {
+          q = q.or(
+            `id.ilike.%${search}%,customer_name.ilike.%${search}%,customer_email.ilike.%${search}%`
+          );
+        }
+
+        const { data, error } = await q;
+        if (error || !Array.isArray(data) || data.length === 0) break;
+
+        for (const ord of data) {
+          const isW = isOrderWholesale(ord);
+          if (orderType === "wholesale" ? isW : !isW) {
+            matched.push(ord);
+          }
+        }
+
+        if (data.length < CHUNK) break;
+        offset += CHUNK;
+      }
+
+      filteredTotal = matched.length;
+      orderList = matched.slice(from, from + pageSize);
     }
+
+    const stats = await statsPromise;
+    const totalPages = Math.max(1, Math.ceil(filteredTotal / pageSize));
 
     return NextResponse.json({
       success: true,
       orders: orderList,
-      stats: {
-        total: orderList.length,
-        revenue: Math.round(totalRevenue * 100) / 100,
-        pending: pendingCount,
-        paid: paidCount,
-        shipped: shippedCount,
+      stats,
+      pagination: {
+        page: Math.min(page, totalPages),
+        pageSize,
+        total: filteredTotal,
+        totalPages,
       },
     });
   } catch (err) {
