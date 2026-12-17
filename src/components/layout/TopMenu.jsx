@@ -75,6 +75,13 @@ export function TopMenu() {
           </Link>
           <span className="text-white/20">|</span>
           <Link
+            href={localizedHref("/creators")}
+            className="text-[#A5988E] hover:text-wbk-white transition-colors duration-150 cursor-pointer"
+          >
+            {t("topbar.influencers", "For Influencers")}
+          </Link>
+          <span className="text-white/20">|</span>
+          <Link
             href={localizedHref("/case-studies")}
             className="text-[#A5988E] hover:text-wbk-white transition-colors duration-150 cursor-pointer"
           >

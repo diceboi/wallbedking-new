@@ -36,7 +36,8 @@
     "contact": "Contacto",
     "trade": "Profesionales",
     "tradeFull": "Clientes Profesionales",
-    "caseStudies": "Casos de estudio"
+    "caseStudies": "Casos de estudio",
+    "influencers": "Para Influencers"
   },
   "nav": {
     "beds": "Camas Abatibles",
@@ -819,7 +820,10 @@
     "delivery": "Entrega y Envío",
     "about": "Sobre Nosotros",
     "contact": "Contacto",
-    "reviews": "Opiniones"
+    "reviews": "Opiniones",
+    "influencers": "Para Influencers",
+    "trade": "Clientes Profesionales",
+    "caseStudies": "Casos de estudio"
   },
   "configurator": {
     "underDevelopment": "En desarrollo",

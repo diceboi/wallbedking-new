@@ -12,7 +12,8 @@ import {
 import { IconArrowDown } from "@tabler/icons-react";
 import { Container } from "@/components/ui/Container";
 import { useLocale } from "@/context/LocaleContext";
-import { HERO_PILLARS, MANIFESTO_LINES } from "./creatorsData";
+import { getCreatorsContent } from "@/data/creators-i18n";
+import { HERO_PILLARS } from "./creatorsData";
 
 const HERO_CARD_LAYOUT = [
   {
@@ -130,7 +131,13 @@ function FloatingHeroBackdropCard({ item, index, scrollYProgress, localizedHref 
 }
 
 export function HeroAndManifesto() {
-  const { localizedHref } = useLocale();
+  const { localizedHref, locale } = useLocale();
+  const content = getCreatorsContent(locale);
+  const heroPillars = HERO_PILLARS.map((item) => ({
+    ...item,
+    ...(content.hero?.pillars?.[item.id] || {}),
+  }));
+  const manifestoLines = content.manifesto?.lines || [];
 
   // Chapter 1 full-screen hero
   const heroRef = useRef(null);
@@ -181,7 +188,7 @@ export function HeroAndManifesto() {
         />
 
         <div className="pointer-events-none absolute inset-0 z-10 mx-auto max-w-[1480px]">
-          {HERO_PILLARS.map((item, idx) => (
+          {heroPillars.map((item, idx) => (
             <FloatingHeroBackdropCard
               key={item.id}
               item={item}
@@ -214,7 +221,7 @@ export function HeroAndManifesto() {
             >
               <span className="h-1.5 w-1.5 rounded-full bg-[#D2AA7C]" />
               <span className="font-poppins text-[10px] font-semibold tracking-[0.26em] text-[#090A0A] uppercase sm:text-[11px]">
-                Wall Bed King · Creator Partnership
+                {content.hero.badge}
               </span>
             </motion.div>
 
@@ -229,7 +236,7 @@ export function HeroAndManifesto() {
                 }}
                 className="block"
               >
-                Rethink Furniture.
+                {content.hero.titleLine1}
               </motion.span>
               <motion.span
                 initial={{ opacity: 0, y: 34 }}
@@ -241,7 +248,7 @@ export function HeroAndManifesto() {
                 }}
                 className="mt-1 block italic text-[#A5988E]"
               >
-                Reinvent Space.
+                {content.hero.titleLine2}
               </motion.span>
             </h1>
 
@@ -255,7 +262,7 @@ export function HeroAndManifesto() {
                 href="#manifesto"
                 className="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 font-poppins text-[11px] font-medium tracking-[0.24em] text-[#A5988E] uppercase backdrop-blur-sm transition-colors hover:text-[#090A0A]"
               >
-                <span>Scroll to explore</span>
+                <span>{content.hero.scrollCta}</span>
                 <IconArrowDown size={14} stroke={1.8} className="animate-bounce" />
               </a>
             </motion.div>
@@ -275,15 +282,15 @@ export function HeroAndManifesto() {
         <div className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden px-4">
           <Container className="flex flex-col items-center justify-center">
             <span className="mb-10 font-poppins text-[11px] font-semibold tracking-[0.28em] text-[#A5988E] uppercase">
-              Our Philosophy
+              {content.manifesto.eyebrow}
             </span>
 
             <div className="w-full max-w-5xl space-y-6 sm:space-y-9">
-              {MANIFESTO_LINES.map((line, idx) => {
+              {manifestoLines.map((line, idx) => {
                 const visible = idx < revealedCount;
                 return (
                   <motion.div
-                    key={line.emphasis}
+                    key={idx}
                     initial={{ opacity: 0, y: 36 }}
                     animate={
                       visible

@@ -36,7 +36,8 @@
     "contact": "Contatti",
     "trade": "Rivenditori",
     "tradeFull": "Clienti Business",
-    "caseStudies": "Casi studio"
+    "caseStudies": "Casi studio",
+    "influencers": "Per Influencer"
   },
   "nav": {
     "beds": "Letti a Scomparsa",
@@ -819,7 +820,10 @@
     "delivery": "Spedizione e consegna",
     "about": "Chi siamo",
     "contact": "Contatti e Showroom",
-    "reviews": "Recensioni dei clienti"
+    "reviews": "Recensioni dei clienti",
+    "influencers": "Per Influencer",
+    "trade": "Clienti Business",
+    "caseStudies": "Casi studio"
   },
   "configurator": {
     "underDevelopment": "In sviluppo",

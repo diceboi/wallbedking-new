@@ -151,6 +151,7 @@ export const MORE_MENU_LINKS = [
   { id: "delivery", href: "/support/delivery", label: "Delivery & Shipping", labelKey: "topbar.delivery" },
   { id: "faq", href: "/support/faq", label: "FAQ", labelKey: "topbar.faq" },
   { id: "trade", href: "/trade", label: "Trade Customers", labelKey: "topbar.tradeFull" },
+  { id: "influencers", href: "/creators", label: "For Influencers", labelKey: "topbar.influencers" },
   { id: "caseStudies", href: "/case-studies", label: "Case Studies", labelKey: "topbar.caseStudies" },
   { id: "reviews", href: "/reviews", label: "Reviews", labelKey: "topbar.reviews" },
   { id: "about", href: "/about", label: "About Us", labelKey: "topbar.about" },

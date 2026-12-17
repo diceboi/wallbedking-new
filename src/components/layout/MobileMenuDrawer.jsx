@@ -321,6 +321,11 @@ export function MobileMenuDrawer() {
                             label: t("topbar.tradeFull", "Trade Customers"),
                           },
                           {
+                            id: "influencers",
+                            href: "/creators",
+                            label: t("topbar.influencers", "For Influencers"),
+                          },
+                          {
                             id: "caseStudies",
                             href: "/case-studies",
                             label: t("topbar.caseStudies", "Case Studies"),

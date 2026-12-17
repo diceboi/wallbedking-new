@@ -36,7 +36,8 @@
     "contact": "Contact",
     "trade": "Professionnels",
     "tradeFull": "Professionnels",
-    "caseStudies": "Études de cas"
+    "caseStudies": "Études de cas",
+    "influencers": "Pour les Influenceurs"
   },
   "nav": {
     "beds": "Lits Escamotables",
@@ -819,7 +820,10 @@
     "delivery": "Livraison et expédition",
     "about": "À propos",
     "contact": "Contact",
-    "reviews": "Avis clients"
+    "reviews": "Avis clients",
+    "influencers": "Pour les Influenceurs",
+    "trade": "Professionnels",
+    "caseStudies": "Études de cas"
   },
   "configurator": {
     "underDevelopment": "En cours de développement",

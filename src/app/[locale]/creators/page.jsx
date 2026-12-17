@@ -1,15 +1,27 @@
 import { CreatorsLandingClient } from "@/components/creators/CreatorsLandingClient";
+import { getCreatorsContent } from "@/data/creators-i18n";
 
-export const metadata = {
-  title: "Creator Partnership | Wall Bed King — Rethink Furniture. Reinvent Space.",
-  description:
-    "Partner with Wall Bed King. Explore Morphy Wall Beds, Smart Tables, Sileopod and Moonchair — flexible creator collaborations with free products, affiliate commissions, fixed fees, or a mix.",
-  openGraph: {
-    title: "Wall Bed King — Creator Partnership",
+export async function generateMetadata({ params }) {
+  const resolved = await params;
+  const locale = resolved?.locale || "en";
+  const content = getCreatorsContent(locale);
+  const meta = content.metadata || {};
+
+  return {
+    title:
+      meta.title ||
+      "For Influencers & Creators | Wall Bed King — Rethink Furniture. Reinvent Space.",
     description:
-      "Rethink Furniture. Reinvent Space. Interactive creator partnership showcase for Morphy Wall Beds, Smart Tables, Sileopod & Moonchair.",
-  },
-};
+      meta.description ||
+      "Partner with Wall Bed King. Explore Morphy Wall Beds, Smart Tables, Sileopod and Moonchair.",
+    openGraph: {
+      title: meta.ogTitle || "Wall Bed King — Creator Partnership",
+      description:
+        meta.ogDescription ||
+        "Rethink Furniture. Reinvent Space. Interactive creator partnership showcase.",
+    },
+  };
+}
 
 export default async function CreatorsLandingPage() {
   return <CreatorsLandingClient />;

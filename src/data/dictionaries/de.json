@@ -36,7 +36,8 @@
     "contact": "Kontakt",
     "trade": "Gewerbe",
     "tradeFull": "Gewerbekunden",
-    "caseStudies": "Fallbeispiele"
+    "caseStudies": "Fallbeispiele",
+    "influencers": "Für Influencer"
   },
   "nav": {
     "beds": "Schrankbetten",
@@ -819,7 +820,10 @@
     "delivery": "Lieferung & Versand",
     "about": "Über uns",
     "contact": "Kontakt & Showroom",
-    "reviews": "Kundenbewertungen"
+    "reviews": "Kundenbewertungen",
+    "influencers": "Für Influencer",
+    "trade": "Gewerbekunden",
+    "caseStudies": "Fallbeispiele"
   },
   "configurator": {
     "underDevelopment": "In Entwicklung",

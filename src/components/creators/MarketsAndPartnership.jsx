@@ -10,11 +10,9 @@ import {
   IconFileDescription,
 } from "@tabler/icons-react";
 import { Container } from "@/components/ui/Container";
-import {
-  MARKETPLACES,
-  PARTNERSHIP_MODELS,
-  PARTNERSHIP_EXTRAS,
-} from "./creatorsData";
+import { useLocale } from "@/context/LocaleContext";
+import { getCreatorsContent } from "@/data/creators-i18n";
+import { MARKETPLACES, PARTNERSHIP_MODELS } from "./creatorsData";
 import {
   WORLD_MAP_VIEWBOX,
   MAP_PINS,
@@ -120,9 +118,15 @@ const PATH_DOTS_UK_EU = buildDotsPath(MAP_DOTS_UK_EU);
  * - Hovering any pin or region pops a crisp small white card right next to the dot
  * - Zero extra info boxes above or below the map
  */
-function FullBleedDottedWorldMap() {
+function FullBleedDottedWorldMap({ tMarkets }) {
   const [hoveredPinId, setHoveredPinId] = useState(null);
-  const activeTooltip = hoveredPinId ? PIN_TOOLTIPS[hoveredPinId] : null;
+  const localizedPins = Object.fromEntries(
+    Object.entries(PIN_TOOLTIPS).map(([k, pin]) => [
+      k,
+      { ...pin, ...(tMarkets?.pins?.[k] || {}) },
+    ])
+  );
+  const activeTooltip = hoveredPinId ? localizedPins[hoveredPinId] : null;
   const activeGroup = activeTooltip ? activeTooltip.regionGroup : null;
 
   const getOpacity = (groupId) => {
@@ -150,7 +154,7 @@ function FullBleedDottedWorldMap() {
           viewBox={`-1 -1 ${WORLD_MAP_VIEWBOX.width + 2} ${WORLD_MAP_VIEWBOX.height + 2}`}
           className="h-auto w-full select-none"
           role="img"
-          aria-label="Full-width dotted world map showing UK, Germany/EU, USA, and Rest of the World"
+          aria-label={tMarkets.mapAriaLabel}
         >
           {/* REST OF THE WORLD DOTS (Coming Soon — Warm Stone) */}
           <g
@@ -200,7 +204,7 @@ function FullBleedDottedWorldMap() {
           </g>
 
           {/* PULSING INTERACTIVE PINS: UK (England), Germany (EU), USA, Rest of World */}
-          {Object.values(PIN_TOOLTIPS).map((pin) => {
+          {Object.values(localizedPins).map((pin) => {
             const [px, py] = pin.coords;
             const isHovered = hoveredPinId === pin.id;
             return (
@@ -304,7 +308,18 @@ function FullBleedDottedWorldMap() {
 const EXTRA_ICONS = [IconTool, IconUsers, IconFileDescription];
 
 export function MarketsAndPartnership() {
+  const { locale } = useLocale();
+  const content = getCreatorsContent(locale);
   const [selectedModel, setSelectedModel] = useState(PARTNERSHIP_MODELS[3].id);
+
+  const marketplaces = MARKETPLACES.map((mp) =>
+    mp === "Own webstores" ? content.markets.ownWebstores : mp
+  );
+  const partnershipModels = PARTNERSHIP_MODELS.map((m) => ({
+    ...m,
+    ...(content.partnership?.models?.[m.id] || {}),
+  }));
+  const partnershipExtras = content.partnership?.extras || [];
 
   return (
     <>
@@ -325,26 +340,28 @@ export function MarketsAndPartnership() {
             className="mx-auto max-w-3xl text-center"
           >
             <span className="font-poppins text-[11px] font-semibold tracking-[0.26em] text-[#A5988E] uppercase">
-              Distribution &amp; Reach
+              {content.markets.eyebrow}
             </span>
             <h2 className="mt-4 font-new-york text-4xl leading-[1.06] font-normal tracking-tight text-[#090A0A] sm:text-5xl lg:text-6xl">
-              Where your audience{" "}
-              <span className="italic text-[#A5988E]">can buy.</span>
+              {content.markets.titlePrefix}{" "}
+              <span className="italic text-[#A5988E]">
+                {content.markets.titleAccent}
+              </span>
             </h2>
           </motion.div>
         </Container>
 
         {/* Full-Width Borderless Vector Dotted Map with Pin Hover Boxes */}
-        <FullBleedDottedWorldMap />
+        <FullBleedDottedWorldMap tMarkets={content.markets} />
 
         {/* Centered Sold Through Marketplaces Strip */}
         <Container>
           <div className="mx-auto mt-10 max-w-5xl text-center">
             <p className="font-poppins text-[11px] font-semibold tracking-[0.24em] text-[#A5988E] uppercase">
-              Sold Through
+              {content.markets.soldThrough}
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              {MARKETPLACES.map((mp) => (
+              {marketplaces.map((mp) => (
                 <span
                   key={mp}
                   className="rounded-full border border-[#E4E0DE] bg-white px-4 py-1.5 font-poppins text-xs font-medium text-[#090A0A]"
@@ -353,7 +370,7 @@ export function MarketsAndPartnership() {
                 </span>
               ))}
               <span className="px-2 font-poppins text-xs italic text-[#A5988E]">
-                and other marketplaces.
+                {content.markets.andOtherMarketplaces}
               </span>
             </div>
           </div>
@@ -376,16 +393,16 @@ export function MarketsAndPartnership() {
               className="lg:col-span-7"
             >
               <span className="font-poppins text-[11px] font-semibold tracking-[0.26em] text-[#A5988E] uppercase">
-                Momentum &amp; Growth
+                {content.nextChapter.eyebrow}
               </span>
               <h2 className="mt-4 font-new-york text-4xl leading-[1.06] font-normal tracking-tight text-[#090A0A] sm:text-5xl lg:text-6xl">
-                The next chapter{" "}
-                <span className="italic text-[#A5988E]">needs creators.</span>
+                {content.nextChapter.titlePrefix}{" "}
+                <span className="italic text-[#A5988E]">
+                  {content.nextChapter.titleAccent}
+                </span>
               </h2>
               <p className="mt-6 max-w-xl font-poppins text-base leading-relaxed text-[#090A0A]/75 sm:text-lg">
-                We&apos;re ramping up production to open new markets and expand
-                our range, and we&apos;re looking for content creators to grow
-                with us.
+                {content.nextChapter.body}
               </p>
             </motion.div>
 
@@ -412,11 +429,11 @@ export function MarketsAndPartnership() {
                   <AnimatedCreatorCount />
                 </p>
                 <p className="mt-4 font-poppins text-sm font-medium tracking-wide text-[#090A0A] sm:text-base">
-                  creators have already applied.
+                  {content.nextChapter.counterCaption}
                 </p>
                 <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#E4E0DE] bg-[#FBF9F8] px-4 py-1.5 font-poppins text-[11px] text-[#090A0A]/75">
                   <span className="h-2 w-2 rounded-full bg-[#A3A48C]" />
-                  Expanding across UK, EU &amp; US
+                  {content.nextChapter.counterBadge}
                 </div>
               </motion.div>
             </div>
@@ -435,15 +452,17 @@ export function MarketsAndPartnership() {
           <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-7">
               <span className="font-poppins text-[11px] font-semibold tracking-[0.24em] text-[#A5988E] uppercase">
-                Flexible Collaboration
+                {content.partnership.eyebrow}
               </span>
               <h2 className="mt-4 font-new-york text-4xl leading-[1.06] font-normal tracking-tight text-[#090A0A] sm:text-5xl lg:text-6xl">
-                What you get.{" "}
-                <span className="italic text-[#A5988E]">Your way.</span>
+                {content.partnership.titlePrefix}{" "}
+                <span className="italic text-[#A5988E]">
+                  {content.partnership.titleAccent}
+                </span>
               </h2>
 
               <div className="mt-10 grid gap-4 sm:grid-cols-2">
-                {PARTNERSHIP_MODELS.map((model, idx) => {
+                {partnershipModels.map((model, idx) => {
                   const active = selectedModel === model.id;
                   return (
                     <motion.button
@@ -495,7 +514,7 @@ export function MarketsAndPartnership() {
               </div>
 
               <div className="mt-8 space-y-3 rounded-3xl border border-[#E4E0DE] bg-white p-6 sm:p-7">
-                {PARTNERSHIP_EXTRAS.map((extra, idx) => {
+                {partnershipExtras.map((extra, idx) => {
                   const Icon = EXTRA_ICONS[idx] || IconCheck;
                   return (
                     <div
@@ -522,17 +541,17 @@ export function MarketsAndPartnership() {
                 <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-[#F4F2F0]">
                   <Image
                     src="/images/trade-pro/14.webp"
-                    alt="Wall Bed King modern living room wall bed installation"
+                    alt={content.partnership.imageAlt}
                     fill
                     sizes="(max-width: 1024px) 100vw, 40vw"
                     className="object-cover object-center"
                   />
                   <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/60 bg-white/92 p-4 text-[#090A0A] backdrop-blur-md">
                     <p className="font-poppins text-[10px] font-semibold tracking-[0.2em] text-[#D2AA7C] uppercase">
-                      Tailored To You
+                      {content.partnership.cardBadge}
                     </p>
                     <p className="mt-1 font-new-york text-lg leading-snug font-normal text-[#090A0A]">
-                      Pick the model that fits your channel, schedule, and room.
+                      {content.partnership.cardCaption}
                     </p>
                   </div>
                 </div>

@@ -12,10 +12,17 @@ import {
 import { IconArrowUpRight, IconSparkles } from "@tabler/icons-react";
 import { Container } from "@/components/ui/Container";
 import { useLocale } from "@/context/LocaleContext";
-import { FILM_IDEAS, RANGE_STORIES } from "./creatorsData";
+import { getCreatorsContent } from "@/data/creators-i18n";
+import { RANGE_STORIES } from "./creatorsData";
 
 export function ContentAndRange() {
-  const { localizedHref } = useLocale();
+  const { localizedHref, locale } = useLocale();
+  const content = getCreatorsContent(locale);
+  const filmIdeas = content.contentSection?.filmIdeas || [];
+  const rangeStories = RANGE_STORIES.map((story) => ({
+    ...story,
+    ...(content.rangeSection?.stories?.[story.number] || {}),
+  }));
 
   // Chapter 5: One-way latched scroll reveals (NEVER fade out!) + dwell pause
   const contentRef = useRef(null);
@@ -65,7 +72,7 @@ export function ContentAndRange() {
     return () => observer.disconnect();
   }, []);
 
-  const currentStory = RANGE_STORIES[activeProduct] || RANGE_STORIES[0];
+  const currentStory = rangeStories[activeProduct] || rangeStories[0];
 
   return (
     <>
@@ -91,21 +98,22 @@ export function ContentAndRange() {
               className="mx-auto max-w-4xl text-center"
             >
               <span className="font-poppins text-[11px] font-semibold tracking-[0.26em] text-[#A5988E] uppercase">
-                Ideas to film
+                {content.contentSection.eyebrow}
               </span>
               <h2 className="mt-4 font-new-york text-4xl leading-[1.02] font-normal tracking-tight text-[#090A0A] sm:text-6xl md:text-7xl lg:text-[5rem]">
-                Transformation{" "}
-                <span className="italic text-[#A5988E]">is content.</span>
+                {content.contentSection.titlePrefix}{" "}
+                <span className="italic text-[#A5988E]">
+                  {content.contentSection.titleAccent}
+                </span>
               </h2>
               <p className="mx-auto mt-5 max-w-xl font-poppins text-base leading-relaxed text-[#090A0A]/70">
-                Every Morphy piece has a before and an after. That&apos;s a
-                story your audience can watch.
+                {content.contentSection.subtitle}
               </p>
             </motion.div>
 
             {/* 4 Scroll-Animated Blocks (latched: stay 100% solid once revealed!) */}
             <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {FILM_IDEAS.map((idea, idx) => {
+              {filmIdeas.map((idea, idx) => {
                 const visible = contentStep >= idx + 2;
                 return (
                   <motion.div
@@ -151,23 +159,25 @@ export function ContentAndRange() {
           <div className="flex flex-col justify-between gap-6 pb-10 lg:flex-row lg:items-end">
             <div>
               <p className="font-poppins text-[11px] font-semibold tracking-[0.24em] text-[#A5988E] uppercase">
-                Wall Bed King / Creator Partnership
+                {content.rangeSection.eyebrow}
               </p>
               <h2 className="mt-3 font-new-york text-4xl leading-[1.06] font-normal tracking-tight text-[#090A0A] sm:text-5xl lg:text-6xl">
-                One range.{" "}
-                <span className="italic text-[#A5988E]">Endless stories.</span>
+                {content.rangeSection.titlePrefix}{" "}
+                <span className="italic text-[#A5988E]">
+                  {content.rangeSection.titleAccent}
+                </span>
               </h2>
               <p className="mt-4 max-w-xl font-poppins text-base text-[#090A0A]/70">
-                Content inspiration tailored to each Wall Bed King product.
+                {content.rangeSection.subtitle}
               </p>
             </div>
 
             <div className="flex flex-wrap gap-2">
               <span className="rounded-full border border-[#D2AA7C]/50 bg-[#FAF5EA] px-4 py-1.5 font-poppins text-[10px] font-semibold tracking-[0.2em] text-[#090A0A] uppercase">
-                Content Inspiration
+                {content.rangeSection.badgeInspiration}
               </span>
               <span className="rounded-full border border-[#E4E0DE] bg-white px-4 py-1.5 font-poppins text-[10px] font-semibold tracking-[0.2em] text-[#090A0A]/70 uppercase">
-                Not Required Deliverables
+                {content.rangeSection.badgeFlexible}
               </span>
             </div>
           </div>
@@ -212,14 +222,15 @@ export function ContentAndRange() {
                       {currentStory.name}
                     </p>
                     <p className="font-poppins text-xs text-[#A5988E]">
-                      {currentStory.ideas.length} story angles to spark concepts
+                      {currentStory.ideas.length}{" "}
+                      {content.rangeSection.storyAnglesSuffix}
                     </p>
                   </div>
                   <Link
                     href={localizedHref(currentStory.href)}
                     className="inline-flex items-center gap-1.5 rounded-full border border-[#D2AA7C]/60 bg-[#FBF9F8] px-4 py-2 font-poppins text-[11px] font-semibold tracking-[0.14em] text-[#090A0A] uppercase transition-all hover:bg-[#FAF5EA]"
                   >
-                    Explore Range
+                    {content.rangeSection.exploreRange}
                     <IconArrowUpRight size={14} />
                   </Link>
                 </div>
@@ -228,7 +239,7 @@ export function ContentAndRange() {
 
             {/* Right: 4 Scroll-Activated Story Cards */}
             <div className="space-y-5 lg:col-span-6">
-              {RANGE_STORIES.map((story, idx) => {
+              {rangeStories.map((story, idx) => {
                 const isActive = activeProduct === idx;
                 return (
                   <div
@@ -272,7 +283,7 @@ export function ContentAndRange() {
 
                       <Link
                         href={localizedHref(story.href)}
-                        aria-label={`View ${story.name}`}
+                        aria-label={`${content.rangeSection.viewPrefix} ${story.name}`}
                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-all ${
                           isActive
                             ? "border-[#D2AA7C] bg-[#FAF5EA] text-[#090A0A]"
@@ -302,8 +313,7 @@ export function ContentAndRange() {
               })}
 
               <p className="pt-2 font-poppins text-xs italic text-[#A5988E]">
-                Ideas to spark concepts - final deliverables remain flexible and
-                are agreed for each partnership.
+                {content.rangeSection.disclaimer}
               </p>
             </div>
           </div>

@@ -1,0 +1,442 @@
+{
+  "metadata": {
+    "title": "For Influencers & Creators | Wall Bed King — Rethink Furniture. Reinvent Space.",
+    "description": "Partner with Wall Bed King. Explore Morphy Wall Beds, Smart Tables, Sileopod and Moonchair — flexible creator collaborations with free products, affiliate commissions, fixed fees, or a mix.",
+    "ogTitle": "Wall Bed King — Creator Partnership",
+    "ogDescription": "Rethink Furniture. Reinvent Space. Interactive creator partnership showcase for Morphy Wall Beds, Smart Tables, Sileopod & Moonchair."
+  },
+  "chapterAriaLabel": "Creator story chapters",
+  "chapters": {
+    "intro": "Intro",
+    "manifesto": "Philosophy",
+    "origin": "2012",
+    "morphy": "Morphy",
+    "content": "Content",
+    "range": "The Range",
+    "markets": "Markets",
+    "partnership": "Partnership",
+    "dashboard": "Dashboard",
+    "audience": "Audience",
+    "creators": "Creators",
+    "apply": "Connect"
+  },
+  "hero": {
+    "badge": "Wall Bed King · Creator Partnership",
+    "titleLine1": "Rethink Furniture.",
+    "titleLine2": "Reinvent Space.",
+    "scrollCta": "Scroll to explore",
+    "pillars": {
+      "eat": {
+        "tag": "EAT",
+        "title": "Smart Tables",
+        "subtitle": "Shelf-to-dining transformation"
+      },
+      "sleep": {
+        "tag": "SLEEP",
+        "title": "Morphy Wall Beds",
+        "subtitle": "Daytime living, full-size comfort"
+      },
+      "meet": {
+        "tag": "MEET",
+        "title": "Sileopod",
+        "subtitle": "Acoustic workspace pods"
+      },
+      "retreat": {
+        "tag": "RETREAT",
+        "title": "Moonchair",
+        "subtitle": "Acoustic cocoon lounge chair"
+      }
+    }
+  },
+  "manifesto": {
+    "eyebrow": "Our Philosophy",
+    "lines": [
+      { "prefix": "we don't sell", "emphasis": "FURNITURE", "accent": false },
+      { "prefix": "many others do", "emphasis": "THAT", "accent": false },
+      { "prefix": "we make them", "emphasis": "TRANSFORM", "accent": true },
+      { "prefix": "to give back your", "emphasis": "SPACE", "accent": true }
+    ]
+  },
+  "origin": {
+    "badge": "Est. 2012 · Near London",
+    "titlePrefix": "It started with a",
+    "titleAccent": "mechanism.",
+    "body": "Founded in 2012 near London, we started with one thing: the wall bed mechanism. Then we designed the furniture around it. Today, a whole range of multifunctional, transforming furniture.",
+    "imageAlt": "Wall Bed King engineered steel frame and Stabilus gas piston mechanism"
+  },
+  "sizeFlex": {
+    "eyebrow": "SizeFlex · Modular Scaling",
+    "patentBadge": "PATENT PENDING: PCT/GB2026/05203",
+    "titlePrefix": "Meet Morphy.",
+    "titleAccent": "Built to transform.",
+    "subtitle": "One frame, many forms. From the same parts and components, Morphy becomes a wall bed in any size or orientation (SizeFlex) or any type of bed or sofa (TypeFlex).",
+    "explodedAlt": "Morphy SizeFlex exploded diagram showing fixed black core corners and modular interchangeable parts",
+    "legendStaysSameLabel": "Stays the same:",
+    "legendStaysSameExploded": "4 corners & side mechanisms",
+    "legendStaysSameDiagram": "4 corners & mechanisms",
+    "legendSwapsLabel": "Swaps modularly:",
+    "legendSwapsExploded": "rails, centre bars & slats",
+    "legendSwapsDiagram": "width rails, connectors & slats",
+    "svgTwinHeader": "TWO JOINED FRAMES · 180–200 CM (2 × 90 / 2 × 100)",
+    "svgFrameA": "FRAME A (90–100 CM)",
+    "svgFrameB": "FRAME B (90–100 CM)",
+    "svgTwinFooter": "LOCKED SIDE-BY-SIDE WITH TT MODULAR CONNECTORS",
+    "svgDoubleHeader": "DOUBLE / QUEEN · 135–160 CM (T)",
+    "svgSingleHeader": "SINGLE · 90–120 CM (STRAIGHT)",
+    "svgDoubleFooter": "SAME 4 BLACK CORNERS · WIDER GOLD RAILS + T-BAR",
+    "svgSingleFooter": "SAME 4 BLACK CORNERS · STRAIGHT GOLD RAILS",
+    "steps": {
+      "anatomy": {
+        "code": "MODULAR CORE",
+        "title": "Same corners & mechanisms. Swap only the rails.",
+        "subtitle": "90 cm to 200 cm · Vertical or Horizontal",
+        "description": "The 4 steel corner brackets, legs, and gas-piston pivot mechanisms always stay identical (shown in black). Only the modular perimeter rails and slats change to scale to any bed size."
+      },
+      "straight": {
+        "code": "STRAIGHT · SINGLE",
+        "title": "Single & Small Double (90–120 cm)",
+        "subtitle": "1 single frame · Vertical or Horizontal orientation",
+        "description": "The same fixed black corners and side mechanisms connect directly via modular gold side and width rails for compact single rooms and studios."
+      },
+      "t": {
+        "code": "T · DOUBLE / QUEEN",
+        "title": "Double & Queen (135–160 cm)",
+        "subtitle": "Same corners + wider modular rails & T-support",
+        "description": "Keep the exact same 4 black corner mechanisms — simply swap in wider modular rails and a central T-support rail to build a full double or queen frame."
+      },
+      "tt": {
+        "code": "TT · KING / SUPER-KING",
+        "title": "King & Super-King (180–200 cm) — Twin Joined Frames",
+        "subtitle": "Two frames side-by-side (e.g. 2 × 90 cm or 2 × 100 cm)",
+        "description": "For wide King and Super-King sizes, two modular frames lock seamlessly side-by-side via central TT connectors — delivering double structural strength from the exact same component family."
+      }
+    }
+  },
+  "typeFlex": {
+    "eyebrowPrefix": "TypeFlex · Every Bed & Sofa",
+    "titlePrefix": "One core frame.",
+    "titleAccent": "Six completely different builds.",
+    "forms": {
+      "horizontal": {
+        "tag": "WALL BED",
+        "title": "Classic Horizontal & Vertical Wall Bed",
+        "description": "Installs either vertically or horizontally from the very same mechanism — ideal for low ceilings, loft conversions, or narrow rooms."
+      },
+      "studio": {
+        "tag": "STUDIO",
+        "title": "Studio Panel Wall Bed",
+        "description": "Clean architectural front panel and minimalist side legs fold away into a flush modern wall plane."
+      },
+      "cabinet": {
+        "tag": "INTEGRATED",
+        "title": "Integrated Cabinet Wall Bed",
+        "description": "Full timber cabinetry surrounding the Morphy mechanism, turning any living room or home office into a bespoke guest suite."
+      },
+      "platform": {
+        "tag": "PLATFORM",
+        "title": "Platform & Divan Bed",
+        "description": "Even without wall-mounting, the exact same slatted Morphy core builds a clean architectural platform bed."
+      },
+      "bunk": {
+        "tag": "BUNK",
+        "title": "Bunk Bed System",
+        "description": "Stack two Morphy slatted steel frames vertically to create an ultra-rigid twin bunk configuration from shared components."
+      },
+      "sofa": {
+        "tag": "SOFA",
+        "title": "Wall Bed with Integrated Front Sofa",
+        "description": "Pair the upright Morphy frame with a dedicated front sofa that tucks seamlessly underneath as the bed lowers at night."
+      }
+    }
+  },
+  "contentSection": {
+    "eyebrow": "Ideas to film",
+    "titlePrefix": "Transformation",
+    "titleAccent": "is content.",
+    "subtitle": "Every Morphy piece has a before and an after. That's a story your audience can watch.",
+    "filmIdeas": [
+      {
+        "number": "01",
+        "title": "Day to night",
+        "description": "A living room by day, a bedroom by night. One move, one reveal."
+      },
+      {
+        "number": "02",
+        "title": "Room makeovers",
+        "description": "One room, many uses: guest room, home office, den."
+      },
+      {
+        "number": "03",
+        "title": "The build",
+        "description": "Unbox, assemble, install. The process is the story."
+      },
+      {
+        "number": "04",
+        "title": "Before & after",
+        "description": "Same room, new life. Made for the split screen."
+      }
+    ]
+  },
+  "rangeSection": {
+    "eyebrow": "Wall Bed King / Creator Partnership",
+    "titlePrefix": "One range.",
+    "titleAccent": "Endless stories.",
+    "subtitle": "Content inspiration tailored to each Wall Bed King product.",
+    "badgeInspiration": "Content Inspiration",
+    "badgeFlexible": "Not Required Deliverables",
+    "storyAnglesSuffix": "story angles to spark concepts",
+    "exploreRange": "Explore Range",
+    "viewPrefix": "View",
+    "disclaimer": "Ideas to spark concepts - final deliverables remain flexible and are agreed for each partnership.",
+    "stories": {
+      "01": {
+        "name": "Morphy",
+        "category": "WALL BEDS",
+        "ideas": [
+          "Small apartment makeover",
+          "Living room by day, bedroom by night",
+          "Guest room transformation",
+          "Home office transformation"
+        ]
+      },
+      "02": {
+        "name": "Smart Tables",
+        "category": "TRANSFORMING TABLES",
+        "ideas": [
+          "Hosting dinner in a small apartment",
+          "Space-saving furniture hacks",
+          "Small dining room makeover",
+          "Multifunctional furniture challenge"
+        ]
+      },
+      "03": {
+        "name": "Sileopod",
+        "category": "ACOUSTIC WORKSPACE",
+        "ideas": [
+          "Work-from-home setup",
+          "Office noise test",
+          "Podcasting and streaming setup",
+          "Productivity makeover"
+        ]
+      },
+      "04": {
+        "name": "Moonchair",
+        "category": "ACOUSTIC COCOON CHAIR",
+        "ideas": [
+          "Cosy reading corner",
+          "Self-care routine",
+          "Interior design makeover",
+          "My favourite spot at home"
+        ]
+      }
+    }
+  },
+  "markets": {
+    "eyebrow": "Distribution & Reach",
+    "titlePrefix": "Where your audience",
+    "titleAccent": "can buy.",
+    "mapAriaLabel": "Full-width dotted world map showing UK, Germany/EU, USA, and Rest of the World",
+    "soldThrough": "Sold Through",
+    "ownWebstores": "Own webstores",
+    "andOtherMarketplaces": "and other marketplaces.",
+    "pins": {
+      "uk": {
+        "status": "AVAILABLE NOW",
+        "title": "UK & Ireland",
+        "note": "Full transforming furniture range shipping directly across the UK & Ireland."
+      },
+      "de": {
+        "status": "AVAILABLE NOW",
+        "title": "Germany & European Union",
+        "note": "Full Wall Bed King range available across Germany and the European Union."
+      },
+      "usa": {
+        "status": "LIMITED RANGE AVAILABLE",
+        "title": "USA",
+        "note": "Selected flagship range available via our dedicated US storefront."
+      },
+      "rest": {
+        "status": "COMING SOON",
+        "title": "Rest of the world",
+        "note": "Production scaling to open new international markets."
+      }
+    }
+  },
+  "nextChapter": {
+    "eyebrow": "Momentum & Growth",
+    "titlePrefix": "The next chapter",
+    "titleAccent": "needs creators.",
+    "body": "We're ramping up production to open new markets and expand our range, and we're looking for content creators to grow with us.",
+    "counterCaption": "creators have already applied.",
+    "counterBadge": "Expanding across UK, EU & US"
+  },
+  "partnership": {
+    "eyebrow": "Flexible Collaboration",
+    "titlePrefix": "What you get.",
+    "titleAccent": "Your way.",
+    "cardBadge": "Tailored To You",
+    "cardCaption": "Pick the model that fits your channel, schedule, and room.",
+    "imageAlt": "Wall Bed King modern living room wall bed installation",
+    "models": {
+      "free-product": {
+        "title": "Free product",
+        "description": "Pick any piece from our range to start with.",
+        "highlight": "Choose from Morphy Wall Beds, Smart Tables, Sileopod or Moonchair to transform your own space."
+      },
+      "commission-codes": {
+        "title": "Commission & codes",
+        "description": "Affiliate commission and discount codes: your followers can buy from our full range.",
+        "highlight": "Personal tracking link, exclusive follower offer, and live dashboard with 30-day default attribution."
+      },
+      "fixed-fee": {
+        "title": "Fixed fee",
+        "description": "Prefer a flat rate? We can work that way too.",
+        "highlight": "Clear brief, predictable budget, and flexible usage rights agreed upfront."
+      },
+      "mix": {
+        "title": "A mix",
+        "description": "Combine them, whatever you're comfortable with.",
+        "highlight": "Gifted hero piece + affiliate commission or flat production fee tailored to your format."
+      }
+    },
+    "extras": [
+      {
+        "title": "Installation help",
+        "text": "we help where it's needed (not every product needs installing)."
+      },
+      {
+        "title": "Creator pairings",
+        "text": "we can pair you up, like an interior-design creator with an installer or DIY creator."
+      },
+      {
+        "title": "Deliverables & usage rights",
+        "text": "flexible and open to discussion."
+      }
+    ]
+  },
+  "dashboard": {
+    "eyebrow": "Creator Portal",
+    "titlePrefix": "Your content.",
+    "titleAccent": "Your business.",
+    "subtitle": "A dedicated creator view for links, performance and commission status.",
+    "badgeDemo": "Illustrative Demo",
+    "badgeAttribution": "Default 30-Day Attribution",
+    "statusActive": "Active",
+    "customerDiscountBadge": "Customer: 10% OFF",
+    "commissionBadge": "Commission: 5%",
+    "copyCode": "Copy Code",
+    "codeCopied": "Code Copied",
+    "copyLink": "Copy Affiliate Link",
+    "linkCopied": "Affiliate Link Copied!",
+    "attributionShort": "30-day attribution",
+    "kpiClicks": "Link Clicks",
+    "kpiOrders": "Orders",
+    "kpiConversion": "Conversion Rate",
+    "kpiTotalCommission": "Total Commission",
+    "salesLabel": "Sales:",
+    "returnWindowLabel": "In 30-day return window:",
+    "payableLabel": "Cleared / Payable:",
+    "paidOutLabel": "Paid Out:",
+    "recentOrdersTitle": "Recent Attributed Orders (24)",
+    "colOrder": "Order",
+    "colDate": "Date",
+    "colStatus": "Status",
+    "colNetSale": "Net Sale",
+    "colCommission": "Commission",
+    "statusPayable": "Payable",
+    "statusReturnWindow": "Return Window",
+    "statusPaid": "Paid",
+    "disclaimer": "Illustrative demo data. Campaign terms, eligibility and payout timing are agreed separately. Default attribution window: 30 days."
+  },
+  "audience": {
+    "eyebrow": "Follower Arrival Experience",
+    "titlePrefix": "Your audience.",
+    "titleAccent": "Their exclusive offer.",
+    "subtitle": "A personalised arrival experience that connects your recommendation to the shop.",
+    "tagline": "Create. Share. Earn. Grow.",
+    "disclaimer": "Eligibility, discount and commission terms vary by campaign, product and market.",
+    "previewPrompt": "Preview your own welcome:",
+    "namePlaceholder": "Your name",
+    "handlePlaceholder": "@yourhandle",
+    "nameAria": "Preview creator name",
+    "handleAria": "Preview creator handle",
+    "storefrontTitle": "Transform your space",
+    "storefrontSubtitle": "Multifunctional furniture for modern living.",
+    "storefrontBgAlt": "Wall Bed King storefront background",
+    "welcomeBadge": "Illustrative Welcome",
+    "linkRecognised": "Partner Link Recognised",
+    "welcomeFrom": "Welcome from",
+    "discountTitle": "Eligible Partner Discount",
+    "discountSubtitle": "Activated automatically*",
+    "exploreEligibleCta": "Explore Eligible Products",
+    "syncBanner": "Attributed order synced automatically to your creator dashboard",
+    "mockupFootnote": "*Illustrative mockup. Actual offer and eligibility depend on agreed campaign terms.",
+    "steps": [
+      {
+        "number": "01",
+        "title": "Share your personal link",
+        "description": "Use it in videos, stories, your bio or website."
+      },
+      {
+        "number": "02",
+        "title": "A personalised welcome",
+        "description": "Your name and creator profile can greet arriving followers."
+      },
+      {
+        "number": "03",
+        "title": "Eligible discount activated",
+        "description": "The eligible partner offer can apply automatically."
+      },
+      {
+        "number": "04",
+        "title": "Earn from eligible sales",
+        "description": "Attributed orders and commissions appear in your dashboard."
+      }
+    ]
+  },
+  "whoWeLookFor": {
+    "eyebrow": "Who we're looking for",
+    "rows": [
+      { "prefix": "we're interested in", "emphasis": "EVERY PLATFORM", "accent": false },
+      { "prefix": "for an audience of", "emphasis": "ANY SIZE", "accent": true },
+      { "prefix": "about home, garden and", "emphasis": "INTERIORS", "accent": false },
+      { "prefix": "family, office and", "emphasis": "BUSINESS", "accent": true }
+    ],
+    "andMore": "and more"
+  },
+  "apply": {
+    "badge": "Wall Bed King Creator Team",
+    "titlePrefix": "Let's create",
+    "titleAccent": "together.",
+    "body": "Tell us about your channel, your space, or the product you'd love to feature. Whether you're filming a full room makeover or testing a smart table in a compact studio, we'd love to hear your idea.",
+    "directEmailLabel": "Direct Email",
+    "formTitle": "Apply to partner",
+    "formSubtitle": "Join 1,100+ creators who have already applied.",
+    "fieldName": "Your Name *",
+    "fieldNamePlaceholder": "Anna Smith",
+    "fieldEmail": "Email Address *",
+    "fieldEmailPlaceholder": "anna@studio.com",
+    "fieldLocation": "Country / Market",
+    "fieldLocationPlaceholder": "UK, Germany, USA...",
+    "fieldChannels": "Channels / Handles",
+    "fieldChannelsPlaceholder": "@handle · Instagram, TikTok, YouTube...",
+    "fieldModel": "Preferred Partnership Model",
+    "fieldMessage": "Content Idea or Space Details",
+    "fieldMessagePlaceholder": "Which product catches your eye — Morphy, Smart Tables, Sileopod or Moonchair?",
+    "submitButton": "Send Creator Application",
+    "submittingButton": "Sending Application...",
+    "successTitle": "Application received",
+    "successBody": "Thank you for reaching out. Our Wall Bed King creator team will review your channels and get back to you soon.",
+    "submitAnother": "Submit another enquiry",
+    "errorMissingFields": "Please enter your name and email address.",
+    "errorTurnstile": "Please complete the security check below before submitting.",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "errorNetwork": "Network error. You can also email social@wallbedking.com directly.",
+    "collabModels": [
+      { "id": "free-product", "label": "Free product" },
+      { "id": "commission-codes", "label": "Commission & codes" },
+      { "id": "fixed-fee", "label": "Fixed fee" },
+      { "id": "mix", "label": "A mix" }
+    ]
+  }
+}

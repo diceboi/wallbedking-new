@@ -1,0 +1,442 @@
+{
+  "metadata": {
+    "title": "Para Influenciadores e Criadores | Wall Bed King — Repense o Mobiliário. Reinvente o Espaço.",
+    "description": "Colabore com a Wall Bed King. Descubra as Camas Rebatíveis Morphy, Mesas Inteligentes, Sileopod e Moonchair — parcerias flexíveis para criadores com produtos gratuitos, comissões de afiliado, honorários fixos ou um formato misto.",
+    "ogTitle": "Wall Bed King — Parceria para Criadores",
+    "ogDescription": "Repense o Mobiliário. Reinvente o Espaço. Apresentação interativa de parcerias para criadores com Camas Rebatíveis Morphy, Mesas Inteligentes, Sileopod e Moonchair."
+  },
+  "chapterAriaLabel": "Capítulos da história para criadores",
+  "chapters": {
+    "intro": "Início",
+    "manifesto": "Filosofia",
+    "origin": "2012",
+    "morphy": "Morphy",
+    "content": "Conteúdo",
+    "range": "A Gama",
+    "markets": "Mercados",
+    "partnership": "Parceria",
+    "dashboard": "Painel",
+    "audience": "Audiência",
+    "creators": "Criadores",
+    "apply": "Contacto"
+  },
+  "hero": {
+    "badge": "Wall Bed King · Parceria para Criadores",
+    "titleLine1": "Repense o Mobiliário.",
+    "titleLine2": "Reinvente o Espaço.",
+    "scrollCta": "Deslize para explorar",
+    "pillars": {
+      "eat": {
+        "tag": "COMER",
+        "title": "Mesas Inteligentes",
+        "subtitle": "De prateleira a mesa de jantar"
+      },
+      "sleep": {
+        "tag": "DORMIR",
+        "title": "Camas Rebatíveis Morphy",
+        "subtitle": "Sala de dia, conforto total à noite"
+      },
+      "meet": {
+        "tag": "REUNIR",
+        "title": "Sileopod",
+        "subtitle": "Cabines acústicas de trabalho"
+      },
+      "retreat": {
+        "tag": "REFÚGIO",
+        "title": "Moonchair",
+        "subtitle": "Cadeirão lounge acústico tipo casulo"
+      }
+    }
+  },
+  "manifesto": {
+    "eyebrow": "A Nossa Filosofia",
+    "lines": [
+      { "prefix": "não vendemos", "emphasis": "MÓVEIS", "accent": false },
+      { "prefix": "muitos outros fazem", "emphasis": "ISSO", "accent": false },
+      { "prefix": "nós criamo-los para", "emphasis": "TRANSFORMAR", "accent": true },
+      { "prefix": "e devolver-lhe o seu", "emphasis": "ESPAÇO", "accent": true }
+    ]
+  },
+  "origin": {
+    "badge": "Desde 2012 · Perto de Londres",
+    "titlePrefix": "Tudo começou com um",
+    "titleAccent": "mecanismo.",
+    "body": "Fundada em 2012 perto de Londres, a marca começou com uma única peça: o mecanismo de cama rebatível. Depois desenhámos o mobiliário à sua volta. Hoje, criamos toda uma gama de mobiliário multifuncional e transformável.",
+    "imageAlt": "Estrutura em aço de engenharia Wall Bed King com mecanismo de pistões a gás Stabilus"
+  },
+  "sizeFlex": {
+    "eyebrow": "SizeFlex · Escala Modular",
+    "patentBadge": "PATENTE PENDENTE: PCT/GB2026/05203",
+    "titlePrefix": "Conheça a Morphy.",
+    "titleAccent": "Criada para transformar.",
+    "subtitle": "Uma estrutura, múltiplas formas. Com as mesmas peças e componentes, a Morphy transforma-se numa cama rebatível de qualquer dimensão ou orientação (SizeFlex) ou em qualquer tipo de cama ou sofá (TypeFlex).",
+    "explodedAlt": "Diagrama explodido Morphy SizeFlex mostrando os cantos estruturais pretos fixos e as peças modulares intercambiáveis",
+    "legendStaysSameLabel": "Mantém-se igual:",
+    "legendStaysSameExploded": "4 cantos e mecanismos laterais",
+    "legendStaysSameDiagram": "4 cantos e mecanismos",
+    "legendSwapsLabel": "Troca modularmente:",
+    "legendSwapsExploded": "perfis, barras centrais e ripas",
+    "legendSwapsDiagram": "perfis de largura, conetores e ripas",
+    "svgTwinHeader": "2 ESTRUTURAS UNIDAS · 180–200 CM (2 × 90 / 2 × 100)",
+    "svgFrameA": "ESTRUTURA A (90–100 CM)",
+    "svgFrameB": "ESTRUTURA B (90–100 CM)",
+    "svgTwinFooter": "UNIDAS LADO A LADO COM CONETORES MODULARES TT",
+    "svgDoubleHeader": "CASAL / QUEEN · 135–160 CM (T)",
+    "svgSingleHeader": "SOLTEIRO · 90–120 CM (RETO)",
+    "svgDoubleFooter": "MESMOS 4 CANTOS PRETOS · PERFIS DOURADOS + BARRA T",
+    "svgSingleFooter": "MESMOS 4 CANTOS PRETOS · PERFIS DOURADOS RETOS",
+    "steps": {
+      "anatomy": {
+        "code": "NÚCLEO MODULAR",
+        "title": "Os mesmos cantos e mecanismos. Troque apenas os perfis.",
+        "subtitle": "90 cm a 200 cm · Vertical ou Horizontal",
+        "description": "Os 4 cantos em aço, os pés e os mecanismos basculantes com pistões a gás permanecem sempre idênticos (a preto). Apenas os perfis perimetrais modulares e as ripas mudam para se adaptar a qualquer tamanho de cama."
+      },
+      "straight": {
+        "code": "RETO · SOLTEIRO",
+        "title": "Solteiro e Casal Compacto (90–120 cm)",
+        "subtitle": "1 estrutura individual · Orientação Vertical ou Horizontal",
+        "description": "Os mesmos cantos pretos fixos e mecanismos laterais ligam-se diretamente através de perfis modulares dourados laterais e de largura para quartos individuais compactos e estúdios."
+      },
+      "t": {
+        "code": "T · CASAL / QUEEN",
+        "title": "Casal e Queen (135–160 cm)",
+        "subtitle": "Mesmos cantos + perfis modulares mais largos e suporte em T",
+        "description": "Mantenha exatamente os mesmos 4 mecanismos de canto pretos — basta substituir por perfis modulares mais largos e uma barra central de suporte em T para montar uma estrutura de casal ou queen."
+      },
+      "tt": {
+        "code": "TT · KING / SUPER-KING",
+        "title": "King e Super-King (180–200 cm) — Estruturas Duplas Unidas",
+        "subtitle": "Duas estruturas lado a lado (ex. 2 × 90 cm ou 2 × 100 cm)",
+        "description": "Para tamanhos amplos King e Super-King, duas estruturas modulares unem-se perfeitamente lado a lado através de conetores centrais TT — oferecendo o dobro da resistência estrutural com a mesma família de componentes."
+      }
+    }
+  },
+  "typeFlex": {
+    "eyebrowPrefix": "TypeFlex · Todas as Camas e Sofás",
+    "titlePrefix": "Uma estrutura base.",
+    "titleAccent": "Seis criações completamente diferentes.",
+    "forms": {
+      "horizontal": {
+        "tag": "CAMA REBATÍVEL",
+        "title": "Cama Rebatível Clássica Horizontal e Vertical",
+        "description": "Instala-se na vertical ou na horizontal com exatamente o mesmo mecanismo — ideal para tetos baixos, sótãos ou divisões estreitas."
+      },
+      "studio": {
+        "tag": "ESTÚDIO",
+        "title": "Cama Rebatível de Painel Studio",
+        "description": "Painel frontal arquitetónico de linhas limpas e pés laterais minimalistas que se recolhem num plano de parede moderno e uniforme."
+      },
+      "cabinet": {
+        "tag": "INTEGRADA",
+        "title": "Cama Rebatível em Armário Integrado",
+        "description": "Marcenaria completa em madeira em torno do mecanismo Morphy, transformando qualquer sala de estar ou escritório em casa numa suite de hóspedes à medida."
+      },
+      "platform": {
+        "tag": "PLATAFORMA",
+        "title": "Cama Plataforma e Divã",
+        "description": "Mesmo sem fixação à parede, a mesma base de ripas Morphy permite criar uma cama plataforma de design arquitetónico e depurado."
+      },
+      "bunk": {
+        "tag": "BELICHE",
+        "title": "Sistema de Beliche",
+        "description": "Empilhe duas estruturas Morphy em aço com ripas na vertical para criar um beliche duplo ultrarrígido a partir de componentes partilhados."
+      },
+      "sofa": {
+        "tag": "SOFÁ",
+        "title": "Cama Rebatível com Sofá Frontal Integrado",
+        "description": "Combine a estrutura vertical Morphy com um sofá frontal dedicado que se acomoda discretamente por baixo quando a cama desce à noite."
+      }
+    }
+  },
+  "contentSection": {
+    "eyebrow": "Ideias para filmar",
+    "titlePrefix": "A transformação",
+    "titleAccent": "é conteúdo.",
+    "subtitle": "Cada peça Morphy tem um antes e um depois. É uma história que a sua audiência vai adorar ver.",
+    "filmIdeas": [
+      {
+        "number": "01",
+        "title": "Do dia para a noite",
+        "description": "Sala de estar de dia, quarto à noite. Um movimento, uma revelação."
+      },
+      {
+        "number": "02",
+        "title": "Renovações de divisões",
+        "description": "Uma divisão, vários usos: quarto de hóspedes, escritório em casa, espaço de lazer."
+      },
+      {
+        "number": "03",
+        "title": "A montagem",
+        "description": "Abrir a caixa, montar, instalar. O processo é a história."
+      },
+      {
+        "number": "04",
+        "title": "Antes e depois",
+        "description": "A mesma divisão, uma nova vida. Feito para o ecrã dividido."
+      }
+    ]
+  },
+  "rangeSection": {
+    "eyebrow": "Wall Bed King / Parceria para Criadores",
+    "titlePrefix": "Uma gama.",
+    "titleAccent": "Histórias sem fim.",
+    "subtitle": "Inspiração de conteúdo à medida de cada produto Wall Bed King.",
+    "badgeInspiration": "Inspiração de Conteúdo",
+    "badgeFlexible": "Sem Entregáveis Obrigatórios",
+    "storyAnglesSuffix": "ângulos de história para inspirar conceitos",
+    "exploreRange": "Explorar a Gama",
+    "viewPrefix": "Ver",
+    "disclaimer": "Ideias para inspirar conceitos — os entregáveis finais são flexíveis e acordados para cada parceria.",
+    "stories": {
+      "01": {
+        "name": "Morphy",
+        "category": "CAMAS REBATÍVEIS",
+        "ideas": [
+          "Remodelação de apartamento pequeno",
+          "Sala de estar de dia, quarto à noite",
+          "Transformação de quarto de hóspedes",
+          "Transformação de escritório em casa"
+        ]
+      },
+      "02": {
+        "name": "Mesas Inteligentes",
+        "category": "MESAS TRANSFORMÁVEIS",
+        "ideas": [
+          "Receber amigos para jantar num apartamento pequeno",
+          "Truques de mobiliário para poupar espaço",
+          "Renovação de sala de jantar pequena",
+          "Desafio de mobiliário multifuncional"
+        ]
+      },
+      "03": {
+        "name": "Sileopod",
+        "category": "ESPAÇO ACÚSTICO",
+        "ideas": [
+          "Setup de teletrabalho",
+          "Teste de ruído no escritório",
+          "Estúdio de podcast e streaming",
+          "Renovação para máxima produtividade"
+        ]
+      },
+      "04": {
+        "name": "Moonchair",
+        "category": "CADEIRÃO ACÚSTICO",
+        "ideas": [
+          "Canto de leitura acolhedor",
+          "Rotina de autocuidado",
+          "Remodelação de design de interiores",
+          "O meu lugar favorito em casa"
+        ]
+      }
+    }
+  },
+  "markets": {
+    "eyebrow": "Distribuição e Alcance",
+    "titlePrefix": "Onde a sua audiência",
+    "titleAccent": "pode comprar.",
+    "mapAriaLabel": "Mapa-múndi pontilhado de largura total destacando Reino Unido, Alemanha/UE, EUA e Resto do Mundo",
+    "soldThrough": "Vendido Através De",
+    "ownWebstores": "Lojas online próprias",
+    "andOtherMarketplaces": "e outros marketplaces.",
+    "pins": {
+      "uk": {
+        "status": "DISPONÍVEL AGORA",
+        "title": "Reino Unido e Irlanda",
+        "note": "Gama completa de mobiliário transformável com envio direto para todo o Reino Unido e Irlanda."
+      },
+      "de": {
+        "status": "DISPONÍVEL AGORA",
+        "title": "Alemanha e União Europeia",
+        "note": "Gama completa Wall Bed King disponível em toda a Alemanha e União Europeia."
+      },
+      "usa": {
+        "status": "GAMA LIMITADA DISPONÍVEL",
+        "title": "EUA",
+        "note": "Seleção de produtos emblemáticos disponível na nossa loja online dedicada nos EUA."
+      },
+      "rest": {
+        "status": "EM BREVE",
+        "title": "Resto do mundo",
+        "note": "A escalar a produção para abrir novos mercados internacionais."
+      }
+    }
+  },
+  "nextChapter": {
+    "eyebrow": "Impulso e Crescimento",
+    "titlePrefix": "O próximo capítulo",
+    "titleAccent": "precisa de criadores.",
+    "body": "Estamos a aumentar a produção para abrir novos mercados e alargar a nossa gama, e procuramos criadores de conteúdo para crescerem connosco.",
+    "counterCaption": "criadores já se candidataram.",
+    "counterBadge": "Em expansão no Reino Unido, UE e EUA"
+  },
+  "partnership": {
+    "eyebrow": "Colaboração Flexível",
+    "titlePrefix": "O que recebe.",
+    "titleAccent": "À sua maneira.",
+    "cardBadge": "Feito à Sua Medida",
+    "cardCaption": "Escolha o modelo que melhor se adapta ao seu canal, calendário e espaço.",
+    "imageAlt": "Instalação de cama rebatível Wall Bed King numa sala de estar moderna",
+    "models": {
+      "free-product": {
+        "title": "Produto gratuito",
+        "description": "Escolha qualquer peça da nossa gama para começar.",
+        "highlight": "Escolha entre Camas Rebatíveis Morphy, Mesas Inteligentes, Sileopod ou Moonchair para transformar o seu próprio espaço."
+      },
+      "commission-codes": {
+        "title": "Comissão e códigos",
+        "description": "Comissão de afiliado e códigos de desconto: os seus seguidores podem comprar em toda a gama.",
+        "highlight": "Link pessoal de rastreio, oferta exclusiva para seguidores e painel em tempo real com atribuição padrão de 30 dias."
+      },
+      "fixed-fee": {
+        "title": "Honorário fixo",
+        "description": "Prefere um valor fixo? Também trabalhamos nesse formato.",
+        "highlight": "Briefing claro, orçamento previsível e direitos de utilização flexíveis acordados previamente."
+      },
+      "mix": {
+        "title": "Formato misto",
+        "description": "Combine as opções como lhe for mais confortável.",
+        "highlight": "Peça principal oferecida + comissão de afiliado ou taxa fixa de produção adaptada ao seu formato."
+      }
+    },
+    "extras": [
+      {
+        "title": "Apoio na instalação",
+        "text": "ajudamos sempre que necessário (nem todos os produtos precisam de instalação)."
+      },
+      {
+        "title": "Duplas de criadores",
+        "text": "podemos juntá-lo a outro criador, como alguém de design de interiores com um instalador ou criador DIY."
+      },
+      {
+        "title": "Entregáveis e direitos de uso",
+        "text": "flexíveis e abertos a discussão."
+      }
+    ]
+  },
+  "dashboard": {
+    "eyebrow": "Portal do Criador",
+    "titlePrefix": "O seu conteúdo.",
+    "titleAccent": "O seu negócio.",
+    "subtitle": "Uma área dedicada ao criador para gerir links, desempenho e estado das comissões.",
+    "badgeDemo": "Demonstração Ilustrativa",
+    "badgeAttribution": "Atribuição Padrão de 30 Dias",
+    "statusActive": "Ativo",
+    "customerDiscountBadge": "Cliente: 10% DESC.",
+    "commissionBadge": "Comissão: 5%",
+    "copyCode": "Copiar Código",
+    "codeCopied": "Código Copiado",
+    "copyLink": "Copiar Link de Afiliado",
+    "linkCopied": "Link de Afiliado Copiado!",
+    "attributionShort": "atribuição de 30 dias",
+    "kpiClicks": "Cliques no Link",
+    "kpiOrders": "Encomendas",
+    "kpiConversion": "Taxa de Conversão",
+    "kpiTotalCommission": "Comissão Total",
+    "salesLabel": "Vendas:",
+    "returnWindowLabel": "Em período de devolução (30 dias):",
+    "payableLabel": "Aprovado / A Pagar:",
+    "paidOutLabel": "Pago:",
+    "recentOrdersTitle": "Encomendas Atribuídas Recentes (24)",
+    "colOrder": "Encomenda",
+    "colDate": "Data",
+    "colStatus": "Estado",
+    "colNetSale": "Venda Líquida",
+    "colCommission": "Comissão",
+    "statusPayable": "A Pagar",
+    "statusReturnWindow": "Prazo de Devolução",
+    "statusPaid": "Pago",
+    "disclaimer": "Dados de demonstração ilustrativos. As condições da campanha, elegibilidade e prazos de pagamento são acordados separadamente. Janela de atribuição padrão: 30 dias."
+  },
+  "audience": {
+    "eyebrow": "Experiência de Chegada dos Seguidores",
+    "titlePrefix": "A sua audiência.",
+    "titleAccent": "A oferta exclusiva deles.",
+    "subtitle": "Uma experiência de boas-vindas personalizada que liga a sua recomendação diretamente à loja.",
+    "tagline": "Crie. Partilhe. Ganhe. Cresça.",
+    "disclaimer": "A elegibilidade e as condições de desconto e comissão variam consoante a campanha, o produto e o mercado.",
+    "previewPrompt": "Pré-visualize as suas boas-vindas:",
+    "namePlaceholder": "O seu nome",
+    "handlePlaceholder": "@oseuperfil",
+    "nameAria": "Pré-visualizar nome do criador",
+    "handleAria": "Pré-visualizar perfil do criador",
+    "storefrontTitle": "Transforme o seu espaço",
+    "storefrontSubtitle": "Mobiliário multifuncional para a vida moderna.",
+    "storefrontBgAlt": "Fundo da loja online Wall Bed King",
+    "welcomeBadge": "Boas-vindas Ilustrativas",
+    "linkRecognised": "Link de Parceiro Reconhecido",
+    "welcomeFrom": "Boas-vindas de",
+    "discountTitle": "Desconto de Parceiro Elegível",
+    "discountSubtitle": "Ativado automaticamente*",
+    "exploreEligibleCta": "Explorar Produtos Elegíveis",
+    "syncBanner": "Encomenda atribuída sincronizada automaticamente no seu painel de criador",
+    "mockupFootnote": "*Simulação ilustrativa. A oferta real e a elegibilidade dependem das condições acordadas na campanha.",
+    "steps": [
+      {
+        "number": "01",
+        "title": "Partilhe o seu link pessoal",
+        "description": "Use-o em vídeos, stories, na sua bio ou no seu website."
+      },
+      {
+        "number": "02",
+        "title": "Boas-vindas personalizadas",
+        "description": "O seu nome e perfil de criador podem receber os seguidores à chegada."
+      },
+      {
+        "number": "03",
+        "title": "Desconto elegível ativado",
+        "description": "A oferta de parceiro elegível pode ser aplicada automaticamente."
+      },
+      {
+        "number": "04",
+        "title": "Ganhe em vendas elegíveis",
+        "description": "As encomendas atribuídas e comissões surgem no seu painel."
+      }
+    ]
+  },
+  "whoWeLookFor": {
+    "eyebrow": "Quem procuramos",
+    "rows": [
+      { "prefix": "interessam-nos", "emphasis": "TODOS OS CANAIS", "accent": false },
+      { "prefix": "para audiências de", "emphasis": "QUALQUER TAMANHO", "accent": true },
+      { "prefix": "sobre casa, jardim e", "emphasis": "INTERIORES", "accent": false },
+      { "prefix": "família, escritório e", "emphasis": "NEGÓCIOS", "accent": true }
+    ],
+    "andMore": "e muito mais"
+  },
+  "apply": {
+    "badge": "Equipa de Criadores Wall Bed King",
+    "titlePrefix": "Vamos criar",
+    "titleAccent": "juntos.",
+    "body": "Fale-nos do seu canal, do seu espaço ou do produto que gostaria de apresentar. Seja a filmar a renovação completa de uma divisão ou a testar uma mesa inteligente num estúdio compacto, queremos ouvir a sua ideia.",
+    "directEmailLabel": "Email Direto",
+    "formTitle": "Candidate-se a parceiro",
+    "formSubtitle": "Junte-se a mais de 1.100 criadores que já se candidataram.",
+    "fieldName": "O Seu Nome *",
+    "fieldNamePlaceholder": "Anna Smith",
+    "fieldEmail": "Endereço de Email *",
+    "fieldEmailPlaceholder": "anna@studio.com",
+    "fieldLocation": "País / Mercado",
+    "fieldLocationPlaceholder": "Portugal, Reino Unido, Alemanha, EUA...",
+    "fieldChannels": "Canais / Perfis",
+    "fieldChannelsPlaceholder": "@perfil · Instagram, TikTok, YouTube...",
+    "fieldModel": "Modelo de Parceria Preferido",
+    "fieldMessage": "Ideia de Conteúdo ou Detalhes do Espaço",
+    "fieldMessagePlaceholder": "Que produto lhe chama a atenção — Morphy, Mesas Inteligentes, Sileopod ou Moonchair?",
+    "submitButton": "Enviar Candidatura de Criador",
+    "submittingButton": "A Enviar Candidatura...",
+    "successTitle": "Candidatura recebida",
+    "successBody": "Obrigado pelo seu contacto. A nossa equipa de criadores da Wall Bed King irá analisar os seus canais e responder-lhe em breve.",
+    "submitAnother": "Enviar outra candidatura",
+    "errorMissingFields": "Por favor, introduza o seu nome e endereço de email.",
+    "errorTurnstile": "Por favor, conclua a verificação de segurança abaixo antes de enviar.",
+    "errorGeneric": "Algo correu mal. Por favor, tente novamente.",
+    "errorNetwork": "Erro de rede. Também pode enviar um email diretamente para social@wallbedking.com.",
+    "collabModels": [
+      { "id": "free-product", "label": "Produto gratuito" },
+      { "id": "commission-codes", "label": "Comissão e códigos" },
+      { "id": "fixed-fee", "label": "Honorário fixo" },
+      { "id": "mix", "label": "Formato misto" }
+    ]
+  }
+}

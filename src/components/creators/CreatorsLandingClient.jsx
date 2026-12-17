@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
+import { useLocale } from "@/context/LocaleContext";
+import { getCreatorsContent } from "@/data/creators-i18n";
 import { CHAPTERS } from "./creatorsData";
 import { HeroAndManifesto } from "./HeroAndManifesto";
 import { HeritageAndMorphy } from "./HeritageAndMorphy";
@@ -11,6 +13,8 @@ import { InteractiveDemos } from "./InteractiveDemos";
 import { AudienceAndClosing } from "./AudienceAndClosing";
 
 export function CreatorsLandingClient() {
+  const { locale } = useLocale();
+  const content = getCreatorsContent(locale);
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 140,
@@ -56,7 +60,7 @@ export function CreatorsLandingClient() {
 
       {/* Minimal Floating Chapter Rail (Desktop 2xl / xl screens) */}
       <nav
-        aria-label="Creator story chapters"
+        aria-label={content.chapterAriaLabel}
         className="fixed top-1/2 right-4 z-30 hidden -translate-y-1/2 flex-col items-end gap-2.5 2xl:flex"
       >
         {CHAPTERS.map((chapter) => {
@@ -74,7 +78,7 @@ export function CreatorsLandingClient() {
                     : "bg-white/90 text-[#090A0A]/70 opacity-0 shadow-sm group-hover:opacity-100"
                 }`}
               >
-                {chapter.label}
+                {content.chapters?.[chapter.id] || chapter.label}
               </span>
               <span
                 className={`block rounded-full transition-all duration-300 ${

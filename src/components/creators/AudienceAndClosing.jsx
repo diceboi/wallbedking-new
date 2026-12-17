@@ -15,17 +15,16 @@ import {
   FormSecurityFields,
   useFormSecurity,
 } from "@/components/ui/FormSecurityFields";
-import { WHO_WE_LOOK_FOR, PLATFORMS } from "./creatorsData";
-
-const COLLAB_MODELS = [
-  "Free product",
-  "Commission & codes",
-  "Fixed fee",
-  "A mix",
-];
+import { getCreatorsContent } from "@/data/creators-i18n";
+import { PLATFORMS } from "./creatorsData";
 
 export function AudienceAndClosing() {
   const { locale } = useLocale();
+  const content = getCreatorsContent(locale);
+  const who = content.whoWeLookFor;
+  const ap = content.apply;
+  const collabModels = ap.collabModels || [];
+  const platforms = PLATFORMS.map((p) => (p === "and more" ? who.andMore : p));
   const security = useFormSecurity();
 
   // Chapter 11: One-way latched scroll reveal (NEVER fades out!) + dwell delay
@@ -52,7 +51,7 @@ export function AudienceAndClosing() {
     email: "",
     location: "",
     socialLinks: "",
-    model: "A mix",
+    model: "mix",
     message: "",
   });
   const [submitting, setSubmitting] = useState(false);
@@ -64,16 +63,17 @@ export function AudienceAndClosing() {
     setErrorMsg("");
 
     if (!form.name.trim() || !form.email.trim()) {
-      setErrorMsg("Please enter your name and email address.");
+      setErrorMsg(ap.errorMissingFields);
       return;
     }
 
     if (!security.isTurnstileReady) {
-      setErrorMsg(
-        "Please complete the security check below before submitting."
-      );
+      setErrorMsg(ap.errorTurnstile);
       return;
     }
+
+    const selectedModelLabel =
+      collabModels.find((m) => m.id === form.model)?.label || form.model;
 
     setSubmitting(true);
     try {
@@ -86,7 +86,7 @@ export function AudienceAndClosing() {
           location: form.location.trim(),
           partnerType: "influencer",
           socialLinks: form.socialLinks.trim(),
-          contentInfo: `Preferred model: ${form.model}`,
+          contentInfo: `Preferred model: ${selectedModelLabel}`,
           message: form.message.trim(),
           locale,
           ...security.getSecurityPayload(),
@@ -95,16 +95,14 @@ export function AudienceAndClosing() {
 
       const data = await res.json();
       if (!res.ok || !data?.success) {
-        setErrorMsg(data?.error || "Something went wrong. Please try again.");
+        setErrorMsg(data?.error || ap.errorGeneric);
         security.resetTurnstileOnly();
       } else {
         setSubmitted(true);
         security.resetSecurity();
       }
     } catch {
-      setErrorMsg(
-        "Network error. You can also email social@wallbedking.com directly."
-      );
+      setErrorMsg(ap.errorNetwork);
       security.resetTurnstileOnly();
     } finally {
       setSubmitting(false);
@@ -125,15 +123,15 @@ export function AudienceAndClosing() {
         <div className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden px-4">
           <Container className="flex flex-col items-center justify-center text-center">
             <span className="font-poppins text-[11px] font-semibold tracking-[0.26em] text-[#A5988E] uppercase">
-              Who we&apos;re looking for
+              {who.eyebrow}
             </span>
 
             <div className="mt-10 w-full max-w-5xl space-y-6 sm:space-y-8">
-              {WHO_WE_LOOK_FOR.map((row, idx) => {
+              {(who.rows || []).map((row, idx) => {
                 const visible = lookingStep >= idx + 1;
                 return (
                   <motion.div
-                    key={row.emphasis}
+                    key={idx}
                     initial={{ opacity: 0, y: 36 }}
                     animate={
                       visible
@@ -172,11 +170,11 @@ export function AudienceAndClosing() {
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
               className="mt-12 flex flex-wrap items-center justify-center gap-2.5"
             >
-              {PLATFORMS.map((platform) => (
+              {platforms.map((platform, idx) => (
                 <span
                   key={platform}
                   className={`rounded-full px-4 py-1.5 font-poppins text-xs font-medium ${
-                    platform === "and more"
+                    idx === platforms.length - 1
                       ? "border border-dashed border-[#D2AA7C] text-[#A5988E] italic"
                       : "border border-[#E4E0DE] bg-white text-[#090A0A]"
                   }`}
@@ -202,20 +200,19 @@ export function AudienceAndClosing() {
               <div className="inline-flex items-center gap-2.5 rounded-full border border-[#D2AA7C]/50 bg-[#FAF5EA] px-4 py-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#D2AA7C]" />
                 <span className="font-poppins text-[10px] font-semibold tracking-[0.24em] text-[#090A0A] uppercase">
-                  Wall Bed King Creator Team
+                  {ap.badge}
                 </span>
               </div>
 
               <h2 className="mt-6 font-new-york text-5xl leading-[1.03] font-normal tracking-tight text-[#090A0A] sm:text-6xl">
-                Let&apos;s create{" "}
-                <span className="block italic text-[#A5988E]">together.</span>
+                {ap.titlePrefix}{" "}
+                <span className="block italic text-[#A5988E]">
+                  {ap.titleAccent}
+                </span>
               </h2>
 
               <p className="mt-6 font-poppins text-sm leading-relaxed text-[#090A0A]/70 sm:text-base">
-                Tell us about your channel, your space, or the product
-                you&apos;d love to feature. Whether you&apos;re filming a full
-                room makeover or testing a smart table in a compact studio,
-                we&apos;d love to hear your idea.
+                {ap.body}
               </p>
 
               <a
@@ -228,7 +225,7 @@ export function AudienceAndClosing() {
                   </span>
                   <div>
                     <p className="font-poppins text-[10px] font-semibold tracking-[0.2em] text-[#A5988E] uppercase">
-                      Direct Email
+                      {ap.directEmailLabel}
                     </p>
                     <p className="mt-0.5 font-new-york text-xl font-normal text-[#090A0A] sm:text-2xl">
                       social@wallbedking.com
@@ -250,11 +247,10 @@ export function AudienceAndClosing() {
                       <IconCheck size={28} stroke={2} />
                     </div>
                     <h3 className="mt-5 font-new-york text-3xl font-normal text-[#090A0A]">
-                      Application received
+                      {ap.successTitle}
                     </h3>
                     <p className="mx-auto mt-3 max-w-md font-poppins text-sm leading-relaxed text-[#090A0A]/70">
-                      Thank you for reaching out. Our Wall Bed King creator team
-                      will review your channels and get back to you soon.
+                      {ap.successBody}
                     </p>
                     <button
                       type="button"
@@ -265,30 +261,30 @@ export function AudienceAndClosing() {
                           email: "",
                           location: "",
                           socialLinks: "",
-                          model: "A mix",
+                          model: "mix",
                           message: "",
                         });
                       }}
                       className="mt-7 rounded-full border border-[#E4E0DE] px-6 py-2.5 font-poppins text-xs font-medium tracking-[0.16em] text-[#090A0A] uppercase transition-colors hover:border-[#D2AA7C]"
                     >
-                      Submit another enquiry
+                      {ap.submitAnother}
                     </button>
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-5">
                     <div>
                       <h3 className="font-new-york text-2xl font-normal text-[#090A0A] sm:text-3xl">
-                        Apply to partner
+                        {ap.formTitle}
                       </h3>
                       <p className="mt-1 font-poppins text-xs text-[#A5988E]">
-                        Join 1,100+ creators who have already applied.
+                        {ap.formSubtitle}
                       </p>
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
                         <label className="mb-1.5 block font-poppins text-[11px] font-medium tracking-[0.14em] text-[#090A0A]/70 uppercase">
-                          Your Name *
+                          {ap.fieldName}
                         </label>
                         <input
                           type="text"
@@ -297,14 +293,14 @@ export function AudienceAndClosing() {
                           onChange={(e) =>
                             setForm((p) => ({ ...p, name: e.target.value }))
                           }
-                          placeholder="Anna Smith"
+                          placeholder={ap.fieldNamePlaceholder}
                           className="w-full rounded-xl border border-[#E4E0DE] bg-[#FBF9F8] px-4 py-3 font-poppins text-sm text-[#090A0A] placeholder-[#A5988E]/60 outline-none transition-colors focus:border-[#D2AA7C] focus:bg-white"
                         />
                       </div>
 
                       <div>
                         <label className="mb-1.5 block font-poppins text-[11px] font-medium tracking-[0.14em] text-[#090A0A]/70 uppercase">
-                          Email Address *
+                          {ap.fieldEmail}
                         </label>
                         <input
                           type="email"
@@ -313,7 +309,7 @@ export function AudienceAndClosing() {
                           onChange={(e) =>
                             setForm((p) => ({ ...p, email: e.target.value }))
                           }
-                          placeholder="anna@studio.com"
+                          placeholder={ap.fieldEmailPlaceholder}
                           className="w-full rounded-xl border border-[#E4E0DE] bg-[#FBF9F8] px-4 py-3 font-poppins text-sm text-[#090A0A] placeholder-[#A5988E]/60 outline-none transition-colors focus:border-[#D2AA7C] focus:bg-white"
                         />
                       </div>
@@ -322,7 +318,7 @@ export function AudienceAndClosing() {
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
                         <label className="mb-1.5 block font-poppins text-[11px] font-medium tracking-[0.14em] text-[#090A0A]/70 uppercase">
-                          Country / Market
+                          {ap.fieldLocation}
                         </label>
                         <input
                           type="text"
@@ -330,14 +326,14 @@ export function AudienceAndClosing() {
                           onChange={(e) =>
                             setForm((p) => ({ ...p, location: e.target.value }))
                           }
-                          placeholder="UK, Germany, USA..."
+                          placeholder={ap.fieldLocationPlaceholder}
                           className="w-full rounded-xl border border-[#E4E0DE] bg-[#FBF9F8] px-4 py-3 font-poppins text-sm text-[#090A0A] placeholder-[#A5988E]/60 outline-none transition-colors focus:border-[#D2AA7C] focus:bg-white"
                         />
                       </div>
 
                       <div>
                         <label className="mb-1.5 block font-poppins text-[11px] font-medium tracking-[0.14em] text-[#090A0A]/70 uppercase">
-                          Channels / Handles
+                          {ap.fieldChannels}
                         </label>
                         <input
                           type="text"
@@ -348,7 +344,7 @@ export function AudienceAndClosing() {
                               socialLinks: e.target.value,
                             }))
                           }
-                          placeholder="@handle · Instagram, TikTok, YouTube..."
+                          placeholder={ap.fieldChannelsPlaceholder}
                           className="w-full rounded-xl border border-[#E4E0DE] bg-[#FBF9F8] px-4 py-3 font-poppins text-sm text-[#090A0A] placeholder-[#A5988E]/60 outline-none transition-colors focus:border-[#D2AA7C] focus:bg-white"
                         />
                       </div>
@@ -356,21 +352,23 @@ export function AudienceAndClosing() {
 
                     <div>
                       <label className="mb-2 block font-poppins text-[11px] font-medium tracking-[0.14em] text-[#090A0A]/70 uppercase">
-                        Preferred Partnership Model
+                        {ap.fieldModel}
                       </label>
                       <div className="flex flex-wrap gap-2">
-                        {COLLAB_MODELS.map((m) => (
+                        {collabModels.map((m) => (
                           <button
-                            key={m}
+                            key={m.id}
                             type="button"
-                            onClick={() => setForm((p) => ({ ...p, model: m }))}
+                            onClick={() =>
+                              setForm((p) => ({ ...p, model: m.id }))
+                            }
                             className={`rounded-full px-4 py-1.5 font-poppins text-xs font-medium transition-all ${
-                              form.model === m
+                              form.model === m.id
                                 ? "border border-[#D2AA7C] bg-[#FAF5EA] text-[#090A0A]"
                                 : "border border-[#E4E0DE] bg-[#FBF9F8] text-[#090A0A]/70 hover:border-[#D2AA7C]/60"
                             }`}
                           >
-                            {m}
+                            {m.label}
                           </button>
                         ))}
                       </div>
@@ -378,7 +376,7 @@ export function AudienceAndClosing() {
 
                     <div>
                       <label className="mb-1.5 block font-poppins text-[11px] font-medium tracking-[0.14em] text-[#090A0A]/70 uppercase">
-                        Content Idea or Space Details
+                        {ap.fieldMessage}
                       </label>
                       <textarea
                         rows={3}
@@ -386,7 +384,7 @@ export function AudienceAndClosing() {
                         onChange={(e) =>
                           setForm((p) => ({ ...p, message: e.target.value }))
                         }
-                        placeholder="Which product catches your eye — Morphy, Smart Tables, Sileopod or Moonchair?"
+                        placeholder={ap.fieldMessagePlaceholder}
                         className="w-full resize-none rounded-xl border border-[#E4E0DE] bg-[#FBF9F8] px-4 py-3 font-poppins text-sm text-[#090A0A] placeholder-[#A5988E]/60 outline-none transition-colors focus:border-[#D2AA7C] focus:bg-white"
                       />
                     </div>
@@ -410,9 +408,7 @@ export function AudienceAndClosing() {
                       className="inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#090A0A] px-7 py-4 font-poppins text-xs font-semibold tracking-[0.2em] text-white uppercase transition-all duration-300 hover:bg-[#D2AA7C] hover:text-[#090A0A] disabled:opacity-60"
                     >
                       <IconSend size={15} stroke={2} />
-                      {submitting
-                        ? "Sending Application..."
-                        : "Send Creator Application"}
+                      {submitting ? ap.submittingButton : ap.submitButton}
                     </button>
                   </form>
                 )}

@@ -36,7 +36,8 @@
     "contact": "Contact",
     "trade": "Trade",
     "tradeFull": "Trade Customers",
-    "caseStudies": "Case Studies"
+    "caseStudies": "Case Studies",
+    "influencers": "For Influencers"
   },
   "nav": {
     "beds": "Wall Beds",
@@ -819,7 +820,10 @@
     "delivery": "Delivery & Shipping",
     "about": "About Us",
     "contact": "Contact & Showroom",
-    "reviews": "Customer Reviews"
+    "reviews": "Customer Reviews",
+    "influencers": "For Influencers",
+    "trade": "Trade Customers",
+    "caseStudies": "Case Studies"
   },
   "configurator": {
     "underDevelopment": "Under Development",

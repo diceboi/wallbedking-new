@@ -1,0 +1,442 @@
+{
+  "metadata": {
+    "title": "Für Influencer & Creator | Wall Bed King — Möbel neu denken. Raum neu erfinden.",
+    "description": "Kooperiere mit Wall Bed King. Entdecke Morphy Schrankbetten, Smart Tables, Sileopod und Moonchair — flexible Creator-Partnerschaften mit Gratis-Produkten, Affiliate-Provisionen, Fixhonorar oder einem Mix.",
+    "ogTitle": "Wall Bed King — Creator-Partnerschaft",
+    "ogDescription": "Möbel neu denken. Raum neu erfinden. Interaktiver Einblick in Creator-Kooperationen rund um Morphy Schrankbetten, Smart Tables, Sileopod & Moonchair."
+  },
+  "chapterAriaLabel": "Kapitel der Creator-Story",
+  "chapters": {
+    "intro": "Intro",
+    "manifesto": "Philosophie",
+    "origin": "2012",
+    "morphy": "Morphy",
+    "content": "Content",
+    "range": "Sortiment",
+    "markets": "Märkte",
+    "partnership": "Kooperation",
+    "dashboard": "Dashboard",
+    "audience": "Community",
+    "creators": "Creators",
+    "apply": "Kontakt"
+  },
+  "hero": {
+    "badge": "Wall Bed King · Creator-Partnerschaft",
+    "titleLine1": "Möbel neu denken.",
+    "titleLine2": "Raum neu erfinden.",
+    "scrollCta": "Scrollen zum Entdecken",
+    "pillars": {
+      "eat": {
+        "tag": "ESSEN",
+        "title": "Smart Tables",
+        "subtitle": "Vom Regal zum Esstisch"
+      },
+      "sleep": {
+        "tag": "SCHLAFEN",
+        "title": "Morphy Schrankbetten",
+        "subtitle": "Wohnen am Tag, voller Komfort bei Nacht"
+      },
+      "meet": {
+        "tag": "TREFFEN",
+        "title": "Sileopod",
+        "subtitle": "Akustische Workspace-Pods"
+      },
+      "retreat": {
+        "tag": "RÜCKZUG",
+        "title": "Moonchair",
+        "subtitle": "Akustischer Kokon-Loungesessel"
+      }
+    }
+  },
+  "manifesto": {
+    "eyebrow": "Unsere Philosophie",
+    "lines": [
+      { "prefix": "wir verkaufen keine", "emphasis": "MÖBEL", "accent": false },
+      { "prefix": "das tun schon viele", "emphasis": "ANDERE", "accent": false },
+      { "prefix": "wir machen sie", "emphasis": "WANDELBAR", "accent": true },
+      { "prefix": "und geben dir wieder", "emphasis": "RAUM", "accent": true }
+    ]
+  },
+  "origin": {
+    "badge": "Seit 2012 · Nahe London",
+    "titlePrefix": "Alles begann mit einem",
+    "titleAccent": "Mechanismus.",
+    "body": "2012 in der Nähe von London gegründet, starteten wir mit einer einzigen Idee: dem Schrankbett-Mechanismus. Erst danach gestalteten wir die Möbel darum herum. Heute entsteht daraus eine ganze Welt multifunktionaler, wandelbarer Möbel.",
+    "imageAlt": "Konstruierter Stahlrahmen von Wall Bed King mit Stabilus-Gasdruckfeder-Mechanismus"
+  },
+  "sizeFlex": {
+    "eyebrow": "SizeFlex · Modulare Skalierung",
+    "patentBadge": "PATENT ANGEMELDET: PCT/GB2026/05203",
+    "titlePrefix": "Das ist Morphy.",
+    "titleAccent": "Gebaut für Verwandlung.",
+    "subtitle": "Ein Rahmen, viele Formen. Aus denselben Teilen und Komponenten wird Morphy zu einem Schrankbett in jeder Größe oder Ausrichtung (SizeFlex) – oder zu jedem beliebigen Bett- und Sofatyp (TypeFlex).",
+    "explodedAlt": "Morphy SizeFlex Explosionszeichnung mit festen schwarzen Eckmodulen und modularen Wechselkomponenten",
+    "legendStaysSameLabel": "Bleibt immer gleich:",
+    "legendStaysSameExploded": "4 Ecken & Seitenmechanismen",
+    "legendStaysSameDiagram": "4 Ecken & Mechanismen",
+    "legendSwapsLabel": "Modular austauschbar:",
+    "legendSwapsExploded": "Rahmenprofile, Mittelstreben & Latten",
+    "legendSwapsDiagram": "Breitenprofile, Verbinder & Latten",
+    "svgTwinHeader": "DOPPELRAHMEN · 180–200 CM (2 × 90 / 2 × 100)",
+    "svgFrameA": "RAHMEN A (90–100 CM)",
+    "svgFrameB": "RAHMEN B (90–100 CM)",
+    "svgTwinFooter": "SEITLICH VERBUNDEN MIT MODULAREN TT-VERBINDERN",
+    "svgDoubleHeader": "DOPPEL / QUEEN · 135–160 CM (T)",
+    "svgSingleHeader": "EINZEL · 90–120 CM (GERADE)",
+    "svgDoubleFooter": "4 SCHWARZE ECKEN · BREITE GOLD-RAILS + T-STREBE",
+    "svgSingleFooter": "4 SCHWARZE ECKEN · GERADE GOLD-RAILS",
+    "steps": {
+      "anatomy": {
+        "code": "MODULARER KERN",
+        "title": "Gleiche Ecken & Mechanismen. Nur die Profile wechseln.",
+        "subtitle": "90 cm bis 200 cm · Vertikal oder horizontal",
+        "description": "Die 4 Stahlecken, Standfüße und Gasdruckfeder-Schwenkmechanismen bleiben immer identisch (schwarz dargestellt). Nur die modularen Rahmenprofile und Latten ändern sich, um jede Bettgröße abzudecken."
+      },
+      "straight": {
+        "code": "GERADE · EINZEL",
+        "title": "Einzel- & kleines Doppelbett (90–120 cm)",
+        "subtitle": "1 Einzelrahmen · Vertikale oder horizontale Ausrichtung",
+        "description": "Dieselben festen schwarzen Ecken und Seitenmechanismen verbinden sich direkt über modulare goldene Seiten- und Breitenprofile – ideal für kompakte Einzelzimmer und Studios."
+      },
+      "t": {
+        "code": "T · DOPPEL / QUEEN",
+        "title": "Doppel- & Queen-Size (135–160 cm)",
+        "subtitle": "Gleiche Ecken + breitere modulare Profile & T-Stütze",
+        "description": "Behalte exakt dieselben 4 schwarzen Eckmechanismen – setze einfach breitere modulare Profile und eine mittige T-Stütze ein, um ein vollwertiges Doppel- oder Queen-Bett zu bauen."
+      },
+      "tt": {
+        "code": "TT · KING / SUPER-KING",
+        "title": "King & Super-King (180–200 cm) — Verbundene Zwillingsrahmen",
+        "subtitle": "Zwei Rahmen nebeneinander (z. B. 2 × 90 cm oder 2 × 100 cm)",
+        "description": "Für großzügige King- und Super-King-Formate rasten zwei modulare Rahmen über zentrale TT-Verbinder nahtlos nebeneinander ein – für doppelte Stabilität aus derselben Bauteilfamilie."
+      }
+    }
+  },
+  "typeFlex": {
+    "eyebrowPrefix": "TypeFlex · Jedes Bett & Sofa",
+    "titlePrefix": "Ein Kernrahmen.",
+    "titleAccent": "Sechs völlig verschiedene Aufbauten.",
+    "forms": {
+      "horizontal": {
+        "tag": "SCHRANKBETT",
+        "title": "Klassisches horizontales & vertikales Schrankbett",
+        "description": "Lässt sich mit demselben Mechanismus sowohl vertikal als auch horizontal montieren – ideal für niedrige Decken, Dachschrägen oder schmale Räume."
+      },
+      "studio": {
+        "tag": "STUDIO",
+        "title": "Studio-Paneel-Schrankbett",
+        "description": "Klare architektonische Front und minimalistische Seitenfüße klappen bündig in eine moderne Wandfläche ein."
+      },
+      "cabinet": {
+        "tag": "INTEGRIERT",
+        "title": "Schrankbett im Einbauschrank",
+        "description": "Vollständige Holzverkleidung rund um den Morphy-Mechanismus – so wird jedes Wohnzimmer oder Homeoffice zur maßgeschneiderten Gästesuite."
+      },
+      "platform": {
+        "tag": "PLATTFORM",
+        "title": "Plattform- & Divanbett",
+        "description": "Selbst ohne Wandmontage entsteht aus demselben Morphy-Lattenrostkern ein reduziertes, architektonisches Plattformbett."
+      },
+      "bunk": {
+        "tag": "ETAGENBETT",
+        "title": "Etagenbett-System",
+        "description": "Zwei Morphy-Stahlrahmen vertikal kombiniert ergeben ein extrem stabiles Etagenbett aus gemeinsamen Komponenten."
+      },
+      "sofa": {
+        "tag": "SOFA",
+        "title": "Schrankbett mit integriertem Frontsofa",
+        "description": "Kombiniere den aufrechten Morphy-Rahmen mit einem abgestimmten Frontsofa, das beim Herunterklappen abends nahtlos unter dem Bett verschwindet."
+      }
+    }
+  },
+  "contentSection": {
+    "eyebrow": "Drehideen",
+    "titlePrefix": "Verwandlung",
+    "titleAccent": "ist Content.",
+    "subtitle": "Jedes Morphy-Stück hat ein Vorher und ein Nachher. Genau die Art Story, bei der deine Community dranbleibt.",
+    "filmIdeas": [
+      {
+        "number": "01",
+        "title": "Vom Tag zur Nacht",
+        "description": "Tagsüber Wohnzimmer, nachts Schlafzimmer. Ein Handgriff, ein Reveal."
+      },
+      {
+        "number": "02",
+        "title": "Room-Makeovers",
+        "description": "Ein Raum, viele Funktionen: Gästezimmer, Homeoffice, Rückzugsort."
+      },
+      {
+        "number": "03",
+        "title": "Der Aufbau",
+        "description": "Auspacken, montieren, einbauen. Der Prozess ist die Geschichte."
+      },
+      {
+        "number": "04",
+        "title": "Vorher & Nachher",
+        "description": "Derselbe Raum, neues Lebensgefühl. Wie gemacht für den Split-Screen."
+      }
+    ]
+  },
+  "rangeSection": {
+    "eyebrow": "Wall Bed King / Creator-Partnerschaft",
+    "titlePrefix": "Ein Sortiment.",
+    "titleAccent": "Endlose Stories.",
+    "subtitle": "Content-Inspiration passend zu jedem Produkt von Wall Bed King.",
+    "badgeInspiration": "Content-Inspiration",
+    "badgeFlexible": "Keine festen Vorgaben",
+    "storyAnglesSuffix": "Story-Ansätze als Ideengeber",
+    "exploreRange": "Sortiment entdecken",
+    "viewPrefix": "Ansehen:",
+    "disclaimer": "Ideen als Inspirationsquelle – die konkreten Deliverables bleiben flexibel und werden individuell pro Partnerschaft vereinbart.",
+    "stories": {
+      "01": {
+        "name": "Morphy",
+        "category": "SCHRANKBETTEN",
+        "ideas": [
+          "Makeover für kleine Wohnungen",
+          "Tagsüber Wohnzimmer, nachts Schlafzimmer",
+          "Gästezimmer-Verwandlung",
+          "Homeoffice-Transformation"
+        ]
+      },
+      "02": {
+        "name": "Smart Tables",
+        "category": "WANDELBARE TISCHE",
+        "ideas": [
+          "Dinner-Abend in einer kleinen Wohnung",
+          "Platzsparende Möbel-Hacks",
+          "Kleines Esszimmer neu gedacht",
+          "Multifunktionsmöbel-Challenge"
+        ]
+      },
+      "03": {
+        "name": "Sileopod",
+        "category": "AKUSTIK-WORKSPACE",
+        "ideas": [
+          "Homeoffice-Setup",
+          "Geräuschtest im Büro",
+          "Podcasting- & Streaming-Setup",
+          "Produktivitäts-Makeover"
+        ]
+      },
+      "04": {
+        "name": "Moonchair",
+        "category": "AKUSTIK-KOKONSESSEL",
+        "ideas": [
+          "Gemütliche Leseecke",
+          "Self-Care-Routine",
+          "Interior-Design-Makeover",
+          "Mein Lieblingsplatz zu Hause"
+        ]
+      }
+    }
+  },
+  "markets": {
+    "eyebrow": "Vertrieb & Reichweite",
+    "titlePrefix": "Wo deine Community",
+    "titleAccent": "kaufen kann.",
+    "mapAriaLabel": "Weltkarte in voller Breite mit Standorten für Großbritannien, Deutschland/EU, USA und den Rest der Welt",
+    "soldThrough": "Erhältlich über",
+    "ownWebstores": "Eigene Onlineshops",
+    "andOtherMarketplaces": "und weitere Marktplätze.",
+    "pins": {
+      "uk": {
+        "status": "JETZT VERFÜGBAR",
+        "title": "Großbritannien & Irland",
+        "note": "Das gesamte Sortiment wandelbarer Möbel direkt lieferbar in Großbritannien & Irland."
+      },
+      "de": {
+        "status": "JETZT VERFÜGBAR",
+        "title": "Deutschland & Europäische Union",
+        "note": "Das gesamte Wall Bed King Sortiment in Deutschland und der gesamten Europäischen Union verfügbar."
+      },
+      "usa": {
+        "status": "AUSGEWÄHLTES SORTIMENT",
+        "title": "USA",
+        "note": "Ausgewählte Flaggschiff-Modelle über unseren eigenen US-Onlineshop erhältlich."
+      },
+      "rest": {
+        "status": "DEMNÄCHST",
+        "title": "Rest der Welt",
+        "note": "Wir skalieren unsere Produktion, um neue internationale Märkte zu erschließen."
+      }
+    }
+  },
+  "nextChapter": {
+    "eyebrow": "Aufbruch & Wachstum",
+    "titlePrefix": "Das nächste Kapitel",
+    "titleAccent": "braucht Creator.",
+    "body": "Wir fahren unsere Produktion hoch, erschließen neue Märkte und bauen unser Sortiment aus – und suchen Content Creator, die diesen Weg gemeinsam mit uns gehen.",
+    "counterCaption": "Creator haben sich bereits beworben.",
+    "counterBadge": "Expansion in UK, EU & USA"
+  },
+  "partnership": {
+    "eyebrow": "Flexible Zusammenarbeit",
+    "titlePrefix": "Was du bekommst.",
+    "titleAccent": "Auf deine Art.",
+    "cardBadge": "Auf dich zugeschnitten",
+    "cardCaption": "Wähle das Modell, das zu deinem Kanal, deinem Zeitplan und deinem Raum passt.",
+    "imageAlt": "Moderne Wohnzimmer-Installation eines Wall Bed King Schrankbetts",
+    "models": {
+      "free-product": {
+        "title": "Gratis-Produkt",
+        "description": "Such dir zum Start ein beliebiges Stück aus unserem Sortiment aus.",
+        "highlight": "Wähle zwischen Morphy Schrankbetten, Smart Tables, Sileopod oder Moonchair und verwandle deinen eigenen Raum."
+      },
+      "commission-codes": {
+        "title": "Provision & Codes",
+        "description": "Affiliate-Provision und Rabattcodes: Deine Follower können aus dem gesamten Sortiment bestellen.",
+        "highlight": "Persönlicher Tracking-Link, exklusiver Community-Vorteil und Live-Dashboard mit 30 Tagen Standard-Attribution."
+      },
+      "fixed-fee": {
+        "title": "Fixhonorar",
+        "description": "Du bevorzugst ein festes Honorar? Auch das ist problemlos möglich.",
+        "highlight": "Klares Briefing, planbares Budget und flexibel vorab vereinbarte Nutzungsrechte."
+      },
+      "mix": {
+        "title": "Ein Mix",
+        "description": "Kombiniere die Optionen genau so, wie es für dich am besten passt.",
+        "highlight": "Gestelltes Hero-Produkt + Affiliate-Provision oder Produktionshonorar passend zu deinem Format."
+      }
+    },
+    "extras": [
+      {
+        "title": "Montagehilfe",
+        "text": "wir unterstützen dort, wo es nötig ist (nicht jedes Produkt muss montiert werden)."
+      },
+      {
+        "title": "Creator-Duos",
+        "text": "auf Wunsch bringen wir euch zusammen – z. B. Interior-Creator mit Montage- oder DIY-Creator."
+      },
+      {
+        "title": "Deliverables & Nutzungsrechte",
+        "text": "flexibel und offen im Gespräch vereinbar."
+      }
+    ]
+  },
+  "dashboard": {
+    "eyebrow": "Creator-Portal",
+    "titlePrefix": "Dein Content.",
+    "titleAccent": "Dein Business.",
+    "subtitle": "Eine eigene Creator-Ansicht für Links, Performance und Provisionsstatus.",
+    "badgeDemo": "Beispiel-Demo",
+    "badgeAttribution": "Standard: 30 Tage Attribution",
+    "statusActive": "Aktiv",
+    "customerDiscountBadge": "Kunden: 10 % RABATT",
+    "commissionBadge": "Provision: 5 %",
+    "copyCode": "Code kopieren",
+    "codeCopied": "Code kopiert",
+    "copyLink": "Affiliate-Link kopieren",
+    "linkCopied": "Affiliate-Link kopiert!",
+    "attributionShort": "30 Tage Attribution",
+    "kpiClicks": "Link-Klicks",
+    "kpiOrders": "Bestellungen",
+    "kpiConversion": "Conversion-Rate",
+    "kpiTotalCommission": "Gesamtprovision",
+    "salesLabel": "Umsatz:",
+    "returnWindowLabel": "In 30-tägiger Rückgabefrist:",
+    "payableLabel": "Freigegeben / Auszahlbar:",
+    "paidOutLabel": "Ausgezahlt:",
+    "recentOrdersTitle": "Aktuelle zugeordnete Bestellungen (24)",
+    "colOrder": "Bestellung",
+    "colDate": "Datum",
+    "colStatus": "Status",
+    "colNetSale": "Nettoumsatz",
+    "colCommission": "Provision",
+    "statusPayable": "Auszahlbar",
+    "statusReturnWindow": "Rückgabefrist",
+    "statusPaid": "Ausgezahlt",
+    "disclaimer": "Beispielhafte Demodaten. Kampagnenbedingungen, Berechtigung und Auszahlungszeiträume werden separat vereinbart. Standard-Attributionsfenster: 30 Tage."
+  },
+  "audience": {
+    "eyebrow": "Willkommens-Erlebnis für Follower",
+    "titlePrefix": "Deine Community.",
+    "titleAccent": "Ihr exklusiver Vorteil.",
+    "subtitle": "Ein personalisiertes Einkaufserlebnis, das deine Empfehlung nahtlos mit dem Shop verbindet.",
+    "tagline": "Erstellen. Teilen. Verdienen. Wachsen.",
+    "disclaimer": "Berechtigung, Rabatte und Provisionsbedingungen variieren je nach Kampagne, Produkt und Markt.",
+    "previewPrompt": "Vorschau deiner Begrüßung testen:",
+    "namePlaceholder": "Dein Name",
+    "handlePlaceholder": "@deinhandle",
+    "nameAria": "Creator-Name für Vorschau",
+    "handleAria": "Creator-Handle für Vorschau",
+    "storefrontTitle": "Verwandle deinen Raum",
+    "storefrontSubtitle": "Multifunktionale Möbel für modernes Wohnen.",
+    "storefrontBgAlt": "Hintergrund des Wall Bed King Onlineshops",
+    "welcomeBadge": "Beispiel-Begrüßung",
+    "linkRecognised": "Partner-Link erkannt",
+    "welcomeFrom": "Willkommen über",
+    "discountTitle": "Aktiver Partner-Rabatt",
+    "discountSubtitle": "Automatisch aktiviert*",
+    "exploreEligibleCta": "Teilnehmende Produkte entdecken",
+    "syncBanner": "Zugeordnete Bestellungen erscheinen automatisch in deinem Creator-Dashboard",
+    "mockupFootnote": "*Beispielhafte Vorschau. Tatsächliches Angebot und Gültigkeit richten sich nach den vereinbarten Kampagnenbedingungen.",
+    "steps": [
+      {
+        "number": "01",
+        "title": "Persönlichen Link teilen",
+        "description": "Nutze ihn in Videos, Stories, deiner Bio oder auf deiner Website."
+      },
+      {
+        "number": "02",
+        "title": "Persönliche Begrüßung",
+        "description": "Dein Name und Creator-Profil begrüßen ankommende Follower direkt im Shop."
+      },
+      {
+        "number": "03",
+        "title": "Rabatt automatisch aktiv",
+        "description": "Der gültige Partner-Vorteil lässt sich automatisch anwenden."
+      },
+      {
+        "number": "04",
+        "title": "An qualifizierten Verkäufen verdienen",
+        "description": "Zugeordnete Bestellungen und Provisionen erscheinen direkt in deinem Dashboard."
+      }
+    ]
+  },
+  "whoWeLookFor": {
+    "eyebrow": "Wen wir suchen",
+    "rows": [
+      { "prefix": "wir sind offen für", "emphasis": "JEDE PLATTFORM", "accent": false },
+      { "prefix": "für Reichweiten", "emphasis": "JEDER GRÖSSE", "accent": true },
+      { "prefix": "rund um Wohnen, Garten &", "emphasis": "INTERIOR", "accent": false },
+      { "prefix": "Familie, Büro und", "emphasis": "BUSINESS", "accent": true }
+    ],
+    "andMore": "und vieles mehr"
+  },
+  "apply": {
+    "badge": "Wall Bed King Creator-Team",
+    "titlePrefix": "Lass uns gemeinsam",
+    "titleAccent": "etwas schaffen.",
+    "body": "Erzähl uns von deinem Kanal, deinem Raum oder dem Produkt, das du am liebsten zeigen möchtest. Ob komplettes Room-Makeover oder Smart-Table-Test im kompakten Studio – wir freuen uns auf deine Idee.",
+    "directEmailLabel": "Direkte E-Mail",
+    "formTitle": "Als Partner bewerben",
+    "formSubtitle": "Schließ dich über 1.100 Creators an, die sich bereits beworben haben.",
+    "fieldName": "Dein Name *",
+    "fieldNamePlaceholder": "Anna Smith",
+    "fieldEmail": "E-Mail-Adresse *",
+    "fieldEmailPlaceholder": "anna@studio.com",
+    "fieldLocation": "Land / Markt",
+    "fieldLocationPlaceholder": "Deutschland, Österreich, Schweiz...",
+    "fieldChannels": "Kanäle / Handles",
+    "fieldChannelsPlaceholder": "@handle · Instagram, TikTok, YouTube...",
+    "fieldModel": "Bevorzugtes Kooperationsmodell",
+    "fieldMessage": "Content-Idee oder Details zu deinem Raum",
+    "fieldMessagePlaceholder": "Welches Produkt spricht dich an — Morphy, Smart Tables, Sileopod oder Moonchair?",
+    "submitButton": "Creator-Bewerbung senden",
+    "submittingButton": "Bewerbung wird gesendet...",
+    "successTitle": "Bewerbung eingegangen",
+    "successBody": "Vielen Dank für deine Nachricht. Unser Wall Bed King Creator-Team schaut sich deine Kanäle an und meldet sich bald bei dir.",
+    "submitAnother": "Weitere Anfrage senden",
+    "errorMissingFields": "Bitte gib deinen Namen und deine E-Mail-Adresse an.",
+    "errorTurnstile": "Bitte schließe vor dem Absenden die Sicherheitsprüfung unten ab.",
+    "errorGeneric": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+    "errorNetwork": "Netzwerkfehler. Du kannst auch direkt an social@wallbedking.com schreiben.",
+    "collabModels": [
+      { "id": "free-product", "label": "Gratis-Produkt" },
+      { "id": "commission-codes", "label": "Provision & Codes" },
+      { "id": "fixed-fee", "label": "Fixhonorar" },
+      { "id": "mix", "label": "Ein Mix" }
+    ]
+  }
+}

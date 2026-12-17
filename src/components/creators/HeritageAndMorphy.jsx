@@ -11,6 +11,8 @@ import {
 } from "framer-motion";
 import { IconCertificate } from "@tabler/icons-react";
 import { Container } from "@/components/ui/Container";
+import { useLocale } from "@/context/LocaleContext";
+import { getCreatorsContent } from "@/data/creators-i18n";
 import { SIZEFLEX_STEPS, TYPEFLEX_FORMS } from "./creatorsData";
 
 /**
@@ -19,14 +21,14 @@ import { SIZEFLEX_STEPS, TYPEFLEX_FORMS } from "./creatorsData";
  * - GOLD (#D2AA7C)  = Modular Parts that SWAP to change bed width/length
  * - Twin mode ("twin") displays TWO modular frames joined side-by-side (e.g. 2x90 / 2x100 = 180-200cm)
  */
-function SizeFlexSchematic({ mode }) {
+function SizeFlexSchematic({ mode, tSizeFlex }) {
   if (mode === "exploded") {
     return (
       <div className="relative flex w-full flex-col items-center justify-center bg-white px-4 py-4 sm:px-6 sm:py-5">
         <div className="relative aspect-[16/9] w-full max-w-[600px]">
           <Image
             src="/images/creators/sizeflex-modular.webp"
-            alt="Morphy SizeFlex exploded diagram showing fixed black core corners and modular interchangeable parts"
+            alt={tSizeFlex.explodedAlt}
             fill
             sizes="(max-width: 1024px) 100vw, 620px"
             className="object-contain object-center"
@@ -36,13 +38,17 @@ function SizeFlexSchematic({ mode }) {
         <div className="mt-3 flex flex-wrap items-center justify-center gap-5 border-t border-[#E4E0DE] pt-3 font-poppins text-[11px] text-[#090A0A]/75">
           <span className="inline-flex items-center gap-2">
             <span className="h-3 w-3 rounded-sm bg-[#090A0A]" />
-            <strong className="font-semibold text-[#090A0A]">Stays the same:</strong>{" "}
-            4 corners &amp; side mechanisms
+            <strong className="font-semibold text-[#090A0A]">
+              {tSizeFlex.legendStaysSameLabel}
+            </strong>{" "}
+            {tSizeFlex.legendStaysSameExploded}
           </span>
           <span className="inline-flex items-center gap-2">
             <span className="h-3 w-3 rounded-sm bg-[#4A5BBF]" />
-            <strong className="font-semibold text-[#090A0A]">Swaps modularly:</strong>{" "}
-            rails, centre bars &amp; slats
+            <strong className="font-semibold text-[#090A0A]">
+              {tSizeFlex.legendSwapsLabel}
+            </strong>{" "}
+            {tSizeFlex.legendSwapsExploded}
           </span>
         </div>
       </div>
@@ -119,7 +125,7 @@ function SizeFlexSchematic({ mode }) {
               fontFamily="Poppins, sans-serif"
               letterSpacing="1.3"
             >
-              TWO JOINED FRAMES · 180–200 CM (2 × 90 / 2 × 100)
+              {tSizeFlex.svgTwinHeader}
             </text>
 
             <rect
@@ -166,7 +172,7 @@ function SizeFlexSchematic({ mode }) {
               fontFamily="Poppins, sans-serif"
               letterSpacing="1"
             >
-              FRAME A (90–100 CM)
+              {tSizeFlex.svgFrameA}
             </text>
             <text
               x="284"
@@ -178,7 +184,7 @@ function SizeFlexSchematic({ mode }) {
               fontFamily="Poppins, sans-serif"
               letterSpacing="1"
             >
-              FRAME B (90–100 CM)
+              {tSizeFlex.svgFrameB}
             </text>
             <text
               x="210"
@@ -190,7 +196,7 @@ function SizeFlexSchematic({ mode }) {
               fontFamily="Poppins, sans-serif"
               letterSpacing="1.2"
             >
-              LOCKED SIDE-BY-SIDE WITH TT MODULAR CONNECTORS
+              {tSizeFlex.svgTwinFooter}
             </text>
           </motion.g>
         ) : (
@@ -220,8 +226,8 @@ function SizeFlexSchematic({ mode }) {
               letterSpacing="1.3"
             >
               {isDouble
-                ? "DOUBLE / QUEEN · 135–160 CM (T)"
-                : "SINGLE · 90–120 CM (STRAIGHT)"}
+                ? tSizeFlex.svgDoubleHeader
+                : tSizeFlex.svgSingleHeader}
             </text>
 
             <rect
@@ -258,8 +264,8 @@ function SizeFlexSchematic({ mode }) {
               letterSpacing="1.2"
             >
               {isDouble
-                ? "SAME 4 BLACK CORNERS · WIDER GOLD RAILS + T-BAR"
-                : "SAME 4 BLACK CORNERS · STRAIGHT GOLD RAILS"}
+                ? tSizeFlex.svgDoubleFooter
+                : tSizeFlex.svgSingleFooter}
             </text>
           </motion.g>
         )}
@@ -268,13 +274,17 @@ function SizeFlexSchematic({ mode }) {
       <div className="mt-3 flex flex-wrap items-center justify-center gap-5 border-t border-[#E4E0DE] pt-3 font-poppins text-[11px] text-[#090A0A]/75">
         <span className="inline-flex items-center gap-2">
           <span className="h-3 w-3 rounded-sm bg-[#090A0A]" />
-          <strong className="font-semibold text-[#090A0A]">Stays the same:</strong>{" "}
-          4 corners &amp; mechanisms
+          <strong className="font-semibold text-[#090A0A]">
+            {tSizeFlex.legendStaysSameLabel}
+          </strong>{" "}
+          {tSizeFlex.legendStaysSameDiagram}
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="h-3 w-3 rounded-sm bg-[#D2AA7C]" />
-          <strong className="font-semibold text-[#090A0A]">Swaps modularly:</strong>{" "}
-          width rails, connectors &amp; slats
+          <strong className="font-semibold text-[#090A0A]">
+            {tSizeFlex.legendSwapsLabel}
+          </strong>{" "}
+          {tSizeFlex.legendSwapsDiagram}
         </span>
       </div>
     </div>
@@ -282,6 +292,17 @@ function SizeFlexSchematic({ mode }) {
 }
 
 export function HeritageAndMorphy() {
+  const { locale } = useLocale();
+  const content = getCreatorsContent(locale);
+  const sizeFlexSteps = SIZEFLEX_STEPS.map((st) => ({
+    ...st,
+    ...(content.sizeFlex?.steps?.[st.id] || {}),
+  }));
+  const typeFlexForms = TYPEFLEX_FORMS.map((form) => ({
+    ...form,
+    ...(content.typeFlex?.forms?.[form.id] || {}),
+  }));
+
   // Chapter 3 parallax "2012" watermark
   const originRef = useRef(null);
   const { scrollYProgress: originProgress } = useScroll({
@@ -325,8 +346,8 @@ export function HeritageAndMorphy() {
     setActiveTypeStep(idx);
   });
 
-  const currentSize = SIZEFLEX_STEPS[activeSizeStep] || SIZEFLEX_STEPS[0];
-  const currentType = TYPEFLEX_FORMS[activeTypeStep] || TYPEFLEX_FORMS[0];
+  const currentSize = sizeFlexSteps[activeSizeStep] || sizeFlexSteps[0];
+  const currentType = typeFlexForms[activeTypeStep] || typeFlexForms[0];
 
   return (
     <>
@@ -358,19 +379,19 @@ export function HeritageAndMorphy() {
               <div className="inline-flex items-center gap-2.5 rounded-full border border-[#E4E0DE] bg-white px-4 py-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#D2AA7C]" />
                 <span className="font-poppins text-[11px] font-semibold tracking-[0.22em] text-[#090A0A] uppercase">
-                  Est. 2012 · Near London
+                  {content.origin.badge}
                 </span>
               </div>
 
               <h2 className="mt-6 font-new-york text-4xl leading-[1.06] font-normal tracking-tight text-[#090A0A] sm:text-5xl lg:text-6xl">
-                It started with a{" "}
-                <span className="italic text-[#A5988E]">mechanism.</span>
+                {content.origin.titlePrefix}{" "}
+                <span className="italic text-[#A5988E]">
+                  {content.origin.titleAccent}
+                </span>
               </h2>
 
               <p className="mt-6 max-w-xl font-poppins text-base leading-relaxed text-[#090A0A]/75 sm:text-lg">
-                Founded in 2012 near London, we started with one thing: the wall
-                bed mechanism. Then we designed the furniture around it. Today,
-                a whole range of multifunctional, transforming furniture.
+                {content.origin.body}
               </p>
             </motion.div>
 
@@ -378,7 +399,7 @@ export function HeritageAndMorphy() {
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#F4F2F0]">
                 <Image
                   src="/images/trade-pro/piston.webp"
-                  alt="Wall Bed King engineered steel frame and Stabilus gas piston mechanism"
+                  alt={content.origin.imageAlt}
                   fill
                   sizes="(max-width: 1024px) 100vw, 48vw"
                   className="object-cover object-center"
@@ -404,24 +425,22 @@ export function HeritageAndMorphy() {
             <div className="mx-auto max-w-3xl text-center">
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <span className="font-poppins text-[11px] font-semibold tracking-[0.24em] text-[#A5988E] uppercase">
-                  SizeFlex · Modular Scaling
+                  {content.sizeFlex.eyebrow}
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D2AA7C]/50 bg-[#FAF5EA] px-3 py-1 font-poppins text-[10px] font-semibold tracking-[0.14em] text-[#090A0A]">
                   <IconCertificate size={13} className="text-[#D2AA7C]" />
-                  PATENT PENDING: PCT/GB2026/05203
+                  {content.sizeFlex.patentBadge}
                 </span>
               </div>
 
               <h2 className="mt-3 font-new-york text-4xl leading-[1.05] font-normal tracking-tight text-[#090A0A] sm:text-5xl">
-                Meet Morphy.{" "}
+                {content.sizeFlex.titlePrefix}{" "}
                 <span className="italic text-[#A5988E]">
-                  Built to transform.
+                  {content.sizeFlex.titleAccent}
                 </span>
               </h2>
               <p className="mx-auto mt-2.5 max-w-2xl font-poppins text-xs leading-relaxed text-[#090A0A]/70 sm:text-sm">
-                One frame, many forms. From the same parts and components,
-                Morphy becomes a wall bed in any size or orientation (SizeFlex)
-                or any type of bed or sofa (TypeFlex).
+                {content.sizeFlex.subtitle}
               </p>
             </div>
 
@@ -435,14 +454,17 @@ export function HeritageAndMorphy() {
                   exit={{ opacity: 0.15, scale: 1.015 }}
                   transition={{ duration: 0.35, ease: "easeOut" }}
                 >
-                  <SizeFlexSchematic mode={currentSize.mode} />
+                  <SizeFlexSchematic
+                    mode={currentSize.mode}
+                    tSizeFlex={content.sizeFlex}
+                  />
                 </motion.div>
               </AnimatePresence>
             </div>
 
             {/* 4 Compact Horizontal Blocks Underneath */}
             <div className="mx-auto mt-5 grid max-w-5xl grid-cols-2 gap-3 lg:grid-cols-4">
-              {SIZEFLEX_STEPS.map((st, idx) => {
+              {sizeFlexSteps.map((st, idx) => {
                 const isActive = idx === activeSizeStep;
                 return (
                   <button
@@ -495,12 +517,12 @@ export function HeritageAndMorphy() {
             {/* Centered Heading */}
             <div className="mx-auto max-w-3xl text-center">
               <span className="font-poppins text-[11px] font-semibold tracking-[0.24em] text-[#A5988E] uppercase">
-                TypeFlex · Every Bed &amp; Sofa ({currentType.step} / 06)
+                {content.typeFlex.eyebrowPrefix} ({currentType.step} / 06)
               </span>
               <h3 className="mt-2.5 font-new-york text-4xl leading-[1.06] font-normal tracking-tight text-[#090A0A] sm:text-5xl">
-                One core frame.{" "}
+                {content.typeFlex.titlePrefix}{" "}
                 <span className="italic text-[#A5988E]">
-                  Six completely different builds.
+                  {content.typeFlex.titleAccent}
                 </span>
               </h3>
             </div>
@@ -540,7 +562,7 @@ export function HeritageAndMorphy() {
 
             {/* 6 Compact Horizontal Blocks Underneath */}
             <div className="mx-auto mt-5 grid max-w-6xl grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-              {TYPEFLEX_FORMS.map((form, idx) => {
+              {typeFlexForms.map((form, idx) => {
                 const isActive = idx === activeTypeStep;
                 return (
                   <button

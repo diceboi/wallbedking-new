@@ -36,7 +36,8 @@
     "contact": "Contacto",
     "trade": "Profissionais",
     "tradeFull": "Clientes Comerciais",
-    "caseStudies": "Estudos de caso"
+    "caseStudies": "Estudos de caso",
+    "influencers": "Para Influenciadores"
   },
   "nav": {
     "beds": "Camas Rebatíveis",
@@ -819,7 +820,10 @@
     "delivery": "Envio e Entrega",
     "about": "Sobre Nós",
     "contact": "Contacto e Showroom",
-    "reviews": "Avaliações de Clientes"
+    "reviews": "Avaliações de Clientes",
+    "influencers": "Para Influenciadores",
+    "trade": "Clientes Comerciais",
+    "caseStudies": "Estudos de caso"
   },
   "configurator": {
     "underDevelopment": "Em desenvolvimento",
