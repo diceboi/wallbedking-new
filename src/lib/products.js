@@ -440,6 +440,12 @@ export function getStorefrontProductUrl(p, locale = null, options = {}) {
       category === "morphy-beds" ||
       category === "traditional-beds"
     ) {
+      const isJonas = Boolean(
+        p.isJonas ||
+        String(p.category || "").toLowerCase().includes("jonas") ||
+        String(p.slug || "").toLowerCase().includes("jonas") ||
+        String(p.name || "").toLowerCase().includes("jonas"),
+      );
       const isMorphy = Boolean(
         p.isMorphy ??
         ((p.name || "").includes("MORPHY") ||
@@ -449,7 +455,20 @@ export function getStorefrontProductUrl(p, locale = null, options = {}) {
       const style = (p.sub_category || p.type || "Classic").toLowerCase();
 
       let flagshipSlug = "classic-morphy-bed";
-      if (isMorphy) {
+      if (isJonas) {
+        if (style.includes("electric"))
+          flagshipSlug = "jonas-electric-desk-wall-bed";
+        else if (style.includes("sofa")) flagshipSlug = "jonas-sofa-wall-bed";
+        else if (style.includes("auto"))
+          flagshipSlug = "jonas-automatic-legs-wall-bed";
+        else if (style.includes("horizontal"))
+          flagshipSlug = "jonas-horizontal-wall-bed";
+        else if (style.includes("storage"))
+          flagshipSlug = "jonas-vertical-desk-storage-wall-bed";
+        else if (style.includes("slim"))
+          flagshipSlug = "jonas-slim-folding-single-wall-bed";
+        else flagshipSlug = "jonas-desk-wall-bed";
+      } else if (isMorphy) {
         if (style.includes("integrated"))
           flagshipSlug = "integrated-morphy-bed";
         else if (style.includes("studio")) flagshipSlug = "studio-morphy-bed";

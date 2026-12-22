@@ -11,6 +11,7 @@ import { MenuContext } from "@/context/MenuContext";
 import { useLocale } from "@/context/LocaleContext";
 import { useProductCatalog } from "@/context/ProductCatalogContext";
 import { formatSizeLabel } from "@/lib/i18n";
+import { isProductAvailableInLocale } from "@/lib/products";
 
 const normalizeStr = (s) =>
   s ? String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") : "";
@@ -85,6 +86,7 @@ export function SearchBar({
         item.visibility === false ||
         item.is_visible === false;
       if (isHidden) return false;
+      if (locale && !isProductAvailableInLocale(item, locale)) return false;
       const widthCm = item.width ? Math.round(item.width / 10) : "";
       const lengthCm = item.length ? Math.round(item.length / 10) : "";
       const dimCm =
@@ -151,7 +153,7 @@ export function SearchBar({
 
       return tokens.every((tok) => searchable.includes(tok));
     }).slice(0, 8);
-  }, [query, rawCatalog]);
+  }, [query, rawCatalog, locale]);
 
   const handleSelect = (item) => {
     setIsOpen(false);

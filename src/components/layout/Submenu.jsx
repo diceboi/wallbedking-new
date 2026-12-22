@@ -32,154 +32,23 @@ const slideVariants = {
   }),
 };
 
-function SubmenuSectionRow({ section, onSelect }) {
-  const [swiper, setSwiper] = useState(null);
-  const [canGoPrev, setCanGoPrev] = useState(false);
-  const [canGoNext, setCanGoNext] = useState(false);
-
-  const handleUpdate = useCallback((s) => {
-    if (!s || s.destroyed) return;
-    const isLocked = Boolean(s.isLocked);
-    const progress = s.progress ?? (s.isBeginning ? 0 : s.isEnd ? 1 : 0.5);
-    setCanGoPrev(!isLocked && !s.isBeginning && progress > 0.01);
-    setCanGoNext(!isLocked && !s.isEnd && progress < 0.99);
-  }, []);
-
-  const handlePrev = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (swiper && !swiper.destroyed) {
-      swiper.slidePrev();
-      setTimeout(() => handleUpdate(swiper), 60);
-    }
-  };
-
-  const handleNext = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (swiper && !swiper.destroyed) {
-      swiper.slideNext();
-      setTimeout(() => handleUpdate(swiper), 60);
-    }
-  };
-
-  return (
-    <div className="relative w-full">
-      <div className="flex items-center gap-2 mb-1.5 px-0.5">
-        <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-wbk-black">
-          {section.title}
-        </span>
-        {section.badge && (
-          <span className="px-2 py-0.5 rounded-full bg-wbk-gold/15 text-wbk-black border border-wbk-gold/30 text-[9px] font-semibold tracking-wider uppercase">
-            {section.badge}
-          </span>
-        )}
-      </div>
-
-      <div className="flex items-stretch gap-3.5 w-full">
-        {/* Split parent overview card for this section */}
-        {section.parent && (
-          <div className="w-[195px] xl:w-[210px] shrink-0 flex flex-col">
-            <SubmenuItem
-              isParent
-              compact
-              title={section.parent.title}
-              titleKey={section.parent.titleKey}
-              image={section.parent.image}
-              hoverImage={section.parent.hoverImage}
-              href={section.parent.href}
-              tagline={section.parent.tagline}
-              taglineKey={section.parent.taglineKey}
-              onClick={onSelect}
-            />
-          </div>
-        )}
-
-        <div className="relative flex-1 min-w-0">
-          <Swiper
-            modules={[Navigation]}
-            slidesPerView="auto"
-            spaceBetween={14}
-            observer={true}
-            observeParents={true}
-            watchSlidesProgress={true}
-            onSwiper={(s) => {
-              setSwiper(s);
-              handleUpdate(s);
-              setTimeout(() => handleUpdate(s), 80);
-            }}
-            onSlideChange={handleUpdate}
-            onProgress={handleUpdate}
-            onResize={handleUpdate}
-            onLock={() => {
-              setCanGoPrev(false);
-              setCanGoNext(false);
-            }}
-            onUnlock={handleUpdate}
-            className="!overflow-hidden w-full h-full"
-          >
-            {section.items?.map((item, idx) => (
-              <SwiperSlide
-                key={`${section.id || "sec"}-item-${idx}`}
-                className="!w-[195px] xl:!w-[210px] !h-auto flex flex-col"
-              >
-                <SubmenuItem
-                  compact
-                  title={item.title}
-                  titleKey={item.titleKey}
-                  image={item.image}
-                  hoverImage={item.hoverImage}
-                  href={item.href}
-                  price={item.price}
-                  onClick={onSelect}
-                />
-              </SwiperSlide>
-            ))}
-          </Swiper>
-
-          {/* Small green left navigation arrow */}
-          <button
-            type="button"
-            onClick={handlePrev}
-            aria-label={`Previous ${section.title} items`}
-            className={`absolute -left-2.5 top-1/2 -translate-y-1/2 z-50 flex h-6 w-6 items-center justify-center rounded-full bg-wbk-green text-wbk-black shadow-md hover:bg-wbk-black hover:text-wbk-white transition-all duration-200 cursor-pointer ${
-              canGoPrev
-                ? "opacity-100 scale-100 pointer-events-auto"
-                : "opacity-0 scale-75 pointer-events-none"
-            }`}
-          >
-            <IconChevronLeft size={14} />
-          </button>
-
-          {/* Small green right navigation arrow */}
-          <button
-            type="button"
-            onClick={handleNext}
-            aria-label={`Next ${section.title} items`}
-            className={`absolute -right-2 top-1/2 -translate-y-1/2 z-50 flex h-6 w-6 items-center justify-center rounded-full bg-wbk-green text-wbk-black shadow-md hover:bg-wbk-black hover:text-wbk-white transition-all duration-200 cursor-pointer ${
-              canGoNext
-                ? "opacity-100 scale-100 pointer-events-auto"
-                : "opacity-0 scale-75 pointer-events-none"
-            }`}
-          >
-            <IconChevronRight size={14} />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function Submenu() {
   const { subMenu, setSubMenu, cancelCloseSubmenu, scheduleCloseSubmenu, navItems } =
     useContext(MenuContext);
-  const { localizedHref, t } = useLocale();
+  const { locale, localizedHref, t } = useLocale();
   const items = navItems || MAIN_NAV_ITEMS;
 
   const activeData = subMenu
     ? (SUBMENU_DATA[subMenu] || SUBMENU_DATA[items.find((it) => it.slug === subMenu || it.id === subMenu)?.category_id])
     : null;
   const shouldShow = Boolean(activeData);
+
+  const normLocale = String(locale || "en").toLowerCase();
+  const visibleSections = (activeData?.sections || []).filter(
+    (sec) =>
+      !Array.isArray(sec.available_locales) ||
+      sec.available_locales.includes(normLocale),
+  );
 
   // Swiper instance & scroll states
   const [swiper, setSwiper] = useState(null);
@@ -240,7 +109,15 @@ export function Submenu() {
     prevIndexRef.current = currentIndex;
   }, [currentIndex]);
 
-  const hasSections = Boolean(activeData?.sections && activeData.sections.length > 0);
+  // Flatten all locale-visible section items into a single scrollable row
+  const singleRowParent =
+    visibleSections.length === 1
+      ? visibleSections[0].parent || activeData?.parent
+      : activeData?.parent;
+  const singleRowItems =
+    visibleSections.length > 0
+      ? visibleSections.flatMap((sec) => sec.items || [])
+      : activeData?.items || [];
 
   return (
     <AnimatePresence>
@@ -259,7 +136,7 @@ export function Submenu() {
             <AnimatePresence mode="wait" custom={direction}>
               {activeData && (
                 <motion.div
-                  key={subMenu}
+                  key={`${subMenu}-${normLocale}`}
                   custom={direction}
                   variants={slideVariants}
                   initial="enter"
@@ -269,7 +146,7 @@ export function Submenu() {
                   className="w-full flex justify-start"
                 >
                   <div className="w-full">
-                    {/* Content: Vertical secondary links ("More"), multi-row sections, OR single-row slider */}
+                    {/* Content: Vertical secondary links ("More") OR unified single-row scrollable slider */}
                     {activeData.layout === "vertical-links" ? (
                       <div className="w-full max-w-[330px] xl:max-w-[360px] flex flex-col divide-y divide-wbk-lightgrey/60">
                         {activeData.items?.map((link) => (
@@ -287,106 +164,94 @@ export function Submenu() {
                           </Link>
                         ))}
                       </div>
-                    ) : hasSections ? (
-                      <div className="w-full flex flex-col gap-4">
-                        {activeData.sections.map((section) => (
-                          <SubmenuSectionRow
-                            key={section.id || section.title}
-                            section={section}
-                            onSelect={() => setSubMenu(null)}
-                          />
-                        ))}
-                      </div>
                     ) : (
-                      <div className="flex items-stretch justify-start gap-5 w-full">
-                        {/* Fixed Parent category card on the left */}
-                        {activeData.parent && (
-                          <div className="w-[230px] xl:w-[245px] shrink-0 flex flex-col">
-                            <SubmenuItem
-                              isParent
-                              title={activeData.parent.title}
-                              titleKey={activeData.parent.titleKey}
-                              image={activeData.parent.image}
-                              hoverImage={activeData.parent.hoverImage}
-                              href={activeData.parent.href}
-                              tagline={activeData.parent.tagline}
-                              taglineKey={activeData.parent.taglineKey}
-                              onClick={() => setSubMenu(null)}
-                            />
-                          </div>
-                        )}
+                      <div className="relative w-full min-w-0">
+                        <Swiper
+                          key={`${subMenu}-${normLocale}`}
+                          modules={[Navigation]}
+                          slidesPerView="auto"
+                          spaceBetween={20}
+                          observer={true}
+                          observeParents={true}
+                          watchSlidesProgress={true}
+                          onSwiper={(s) => {
+                            setSwiper(s);
+                            handleSwiperUpdate(s);
+                            setTimeout(() => handleSwiperUpdate(s), 80);
+                          }}
+                          onSlideChange={(s) => handleSwiperUpdate(s)}
+                          onProgress={(s) => handleSwiperUpdate(s)}
+                          onResize={(s) => handleSwiperUpdate(s)}
+                          onLock={() => {
+                            setCanGoPrev(false);
+                            setCanGoNext(false);
+                          }}
+                          onUnlock={(s) => handleSwiperUpdate(s)}
+                          className="!overflow-hidden w-full h-full"
+                        >
+                          {singleRowItems?.map((item, idx) => (
+                            <SwiperSlide
+                              key={`${subMenu}-item-${idx}`}
+                              className="!w-[230px] xl:!w-[245px] !h-auto flex flex-col"
+                            >
+                              <SubmenuItem
+                                title={item.title}
+                                titleKey={item.titleKey}
+                                image={item.image}
+                                hoverImage={item.hoverImage}
+                                href={item.href}
+                                price={item.price}
+                                onClick={() => setSubMenu(null)}
+                              />
+                            </SwiperSlide>
+                          ))}
 
-                        {/* Standard single-row Swiper slider for subcategories */}
-                        <div className="relative flex-1 min-w-0">
-                          <Swiper
-                            key={subMenu}
-                            modules={[Navigation]}
-                            slidesPerView="auto"
-                            spaceBetween={20}
-                            observer={true}
-                            observeParents={true}
-                            watchSlidesProgress={true}
-                            onSwiper={(s) => {
-                              setSwiper(s);
-                              handleSwiperUpdate(s);
-                              setTimeout(() => handleSwiperUpdate(s), 80);
-                            }}
-                            onSlideChange={(s) => handleSwiperUpdate(s)}
-                            onProgress={(s) => handleSwiperUpdate(s)}
-                            onResize={(s) => handleSwiperUpdate(s)}
-                            onLock={() => {
-                              setCanGoPrev(false);
-                              setCanGoNext(false);
-                            }}
-                            onUnlock={(s) => handleSwiperUpdate(s)}
-                            className="!overflow-hidden w-full h-full"
-                          >
-                            {activeData.items?.map((item, idx) => (
-                              <SwiperSlide
-                                key={`${subMenu}-item-${idx}`}
-                                className="!w-[230px] xl:!w-[245px] !h-auto flex flex-col"
-                              >
-                                <SubmenuItem
-                                  title={item.title}
-                                  titleKey={item.titleKey}
-                                  image={item.image}
-                                  hoverImage={item.hoverImage}
-                                  href={item.href}
-                                  price={item.price}
-                                  onClick={() => setSubMenu(null)}
-                                />
-                              </SwiperSlide>
-                            ))}
-                          </Swiper>
+                          {/* Parent "All ..." overview card placed at the very end */}
+                          {singleRowParent && (
+                            <SwiperSlide
+                              key={`${subMenu}-parent-all`}
+                              className="!w-[230px] xl:!w-[245px] !h-auto flex flex-col"
+                            >
+                              <SubmenuItem
+                                isParent
+                                title={singleRowParent.title}
+                                titleKey={singleRowParent.titleKey}
+                                href={singleRowParent.href}
+                                tagline={singleRowParent.tagline}
+                                taglineKey={singleRowParent.taglineKey}
+                                onClick={() => setSubMenu(null)}
+                              />
+                            </SwiperSlide>
+                          )}
+                        </Swiper>
 
-                          {/* Small green left navigation arrow */}
-                          <button
-                            type="button"
-                            onClick={handlePrev}
-                            aria-label="Previous items"
-                            className={`absolute -left-3 top-1/2 -translate-y-1/2 z-50 flex h-7 w-7 items-center justify-center rounded-full bg-wbk-green text-wbk-black shadow-md hover:bg-wbk-black hover:text-wbk-white transition-all duration-200 cursor-pointer ${
-                              canGoPrev
-                                ? "opacity-100 scale-100 pointer-events-auto"
-                                : "opacity-0 scale-75 pointer-events-none"
-                            }`}
-                          >
-                            <IconChevronLeft size={16} />
-                          </button>
+                        {/* Small green left navigation arrow */}
+                        <button
+                          type="button"
+                          onClick={handlePrev}
+                          aria-label="Previous items"
+                          className={`absolute -left-3 top-1/2 -translate-y-1/2 z-50 flex h-7 w-7 items-center justify-center rounded-full bg-wbk-green text-wbk-black shadow-md hover:bg-wbk-black hover:text-wbk-white transition-all duration-200 cursor-pointer ${
+                            canGoPrev
+                              ? "opacity-100 scale-100 pointer-events-auto"
+                              : "opacity-0 scale-75 pointer-events-none"
+                          }`}
+                        >
+                          <IconChevronLeft size={16} />
+                        </button>
 
-                          {/* Small green right navigation arrow */}
-                          <button
-                            type="button"
-                            onClick={handleNext}
-                            aria-label="Next items"
-                            className={`absolute -right-2.5 top-1/2 -translate-y-1/2 z-50 flex h-7 w-7 items-center justify-center rounded-full bg-wbk-green text-wbk-black shadow-md hover:bg-wbk-black hover:text-wbk-white transition-all duration-200 cursor-pointer ${
-                              canGoNext
-                                ? "opacity-100 scale-100 pointer-events-auto"
-                                : "opacity-0 scale-75 pointer-events-none"
-                            }`}
-                          >
-                            <IconChevronRight size={16} />
-                          </button>
-                        </div>
+                        {/* Small green right navigation arrow */}
+                        <button
+                          type="button"
+                          onClick={handleNext}
+                          aria-label="Next items"
+                          className={`absolute -right-2.5 top-1/2 -translate-y-1/2 z-50 flex h-7 w-7 items-center justify-center rounded-full bg-wbk-green text-wbk-black shadow-md hover:bg-wbk-black hover:text-wbk-white transition-all duration-200 cursor-pointer ${
+                            canGoNext
+                              ? "opacity-100 scale-100 pointer-events-auto"
+                              : "opacity-0 scale-75 pointer-events-none"
+                          }`}
+                        >
+                          <IconChevronRight size={16} />
+                        </button>
                       </div>
                     )}
                   </div>

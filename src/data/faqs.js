@@ -41,7 +41,7 @@ const FAQS_BY_LOCALE = {
       category: "deliveries",
       question: "What shipping options are available and how long does delivery take?",
       answer:
-        "We offer three delivery options for mainland UK:\n• Economy (Free): 2 to 4 weeks delivery time.\n• Standard (£49): 1 to 2 weeks delivery time.\n• Express (£79): 2 to 5 working days (subject to in-stock availability).\nWe also offer Click & Collect free of charge directly from our Harlow, Essex warehouse (CM20 2HU).",
+        "For mainland UK orders, choose from:\n• Discount Delivery: free delivery in 5–8 weeks, with an extra 5% off your order.\n• Free Mainland Delivery: delivery in 3–5 weeks.\n• Standard Delivery: £59, delivery in 1–3 weeks.\n• Express Delivery: £79, delivery within 7 working days.\n• Free warehouse collection: Harlow, CM20 2HU, Monday to Friday, 10am to 4pm.",
     },
     {
       id: "del-2",
@@ -71,7 +71,7 @@ const FAQS_BY_LOCALE = {
       category: "mattresses",
       question: "Do wall bed frames come with a mattress included?",
       answer:
-        "Our bed frame kits include the complete structural mechanism, sprung birch slats, and hardware, but mattresses are sold separately. This allows you to either reuse your current mattress or select from our Comfort, Luxury, and Supreme models designed specifically for vertical and horizontal fold-away operation.",
+        "Our bed frame kits include the complete structural mechanism, sprung beech slats, and hardware, but mattresses are sold separately. This allows you to either reuse your current mattress or select from our Comfort, Luxury, and Supreme models designed specifically for vertical and horizontal fold-away operation.",
     },
 
     // Installation
@@ -103,7 +103,7 @@ const FAQS_BY_LOCALE = {
       category: "usage",
       question: "Are Wall Bed King beds designed for everyday, permanent use?",
       answer:
-        "Yes, 100%! Unlike temporary sofa beds or folding cots with thin wire springs, our wall beds feature heavy-gauge cold-rolled steel construction and individually cushioned sprung birch slats. When paired with a quality mattress, they provide the exact same orthopedic comfort and spinal support as a luxury fixed bed.",
+        "Yes, 100%! Unlike temporary sofa beds or folding cots with thin wire springs, our wall beds feature heavy-gauge cold-rolled steel construction and individually cushioned sprung beech slats. When paired with a quality mattress, they provide the exact same orthopedic comfort and spinal support as a luxury fixed bed.",
     },
     {
       id: "use-2",
@@ -126,7 +126,7 @@ const FAQS_BY_LOCALE = {
       category: "warranty",
       question: "What warranty do you offer on your wall beds?",
       answer:
-        "We provide an industry-leading Lifetime Mechanism Warranty on all Wall Bed King steel frames and gas piston systems. While competitors typically offer 1 to 5 years, we stand behind our European engineering with complete confidence.",
+        "MORPHY™ wall beds come with a lifetime warranty. For MORPHY™ Integrated models, the lifetime warranty covers the metal components only. The cabinet has a one-year warranty. All other products, including Essential and Jonas wall beds, tables, Sileopod booths, Moonchair, mattresses and cabinets, come with a one-year warranty.",
     },
     {
       id: "war-2",
@@ -204,7 +204,7 @@ const FAQS_BY_LOCALE = {
       category: "mattresses",
       question: "O colchão está incluído na estrutura da cama rebatível?",
       answer:
-        "Os nossos conjuntos de cama incluem o mecanismo estrutural completo, o estrado com ripas amortecidas de bétula e todas as ferragens de montagem, mas o colchão é vendido separadamente. Desta forma, pode reaproveitar o seu colchão habitual ou encomendar um modelo concebido especificamente para funcionamento vertical ou horizontal.",
+        "Os nossos conjuntos de cama incluem o mecanismo estrutural completo, o estrado com ripas amortecidas de faia e todas as ferragens de montagem, mas o colchão é vendido separadamente. Desta forma, pode reaproveitar o seu colchão habitual ou encomendar um modelo concebido especificamente para funcionamento vertical ou horizontal.",
     },
 
     // Installation
@@ -236,7 +236,7 @@ const FAQS_BY_LOCALE = {
       category: "usage",
       question: "As camas Wall Bed King são indicadas para utilização diária permanente?",
       answer:
-        "Sim, a 100%! Ao contrário de sofás-cama temporários ou camas desdobráveis simples com molas frágeis, as nossas camas rebatíveis utilizam uma estrutura robusta de aço laminado a frio e ripas amortecidas de bétula. Combinadas com um bom colchão, proporcionam o mesmo conforto ortopédico e suporte postural que uma cama tradicional de gama alta.",
+        "Sim, a 100%! Ao contrário de sofás-cama temporários ou camas desdobráveis simples com molas frágeis, as nossas camas rebatíveis utilizam uma estrutura robusta de aço laminado a frio e ripas amortecidas de faia. Combinadas com um bom colchão, proporcionam o mesmo conforto ortopédico e suporte postural que uma cama tradicional de gama alta.",
     },
     {
       id: "use-2",
@@ -259,7 +259,7 @@ const FAQS_BY_LOCALE = {
       category: "warranty",
       question: "Que garantia oferecem nas vossas camas rebatíveis?",
       answer:
-        "Oferecemos uma garantia vitalícia no mecanismo em aço e no sistema de pistões a gás em todas as camas Wall Bed King. Enquanto outros fabricantes oferecem normalmente 1 a 5 anos, nós asseguramos a máxima durabilidade da nossa engenharia europeia com total confiança.",
+        "As camas rebatíveis MORPHY™ incluem garantia vitalícia. Nos modelos MORPHY™ Integrated, a garantia vitalícia cobre apenas os componentes metálicos, enquanto o armário tem garantia de 1 ano. Todos os outros produtos — incluindo camas Essential, mesas inteligentes, cabines Sileopod, Moonchair, colchões e armários — têm garantia de 1 ano.",
     },
     {
       id: "war-2",
@@ -337,7 +337,7 @@ const FAQS_BY_LOCALE = {
       category: "mattresses",
       question: "Ist die Matratze im Lieferumfang des Bettes enthalten?",
       answer:
-        "Unsere Bettgestell-Sets beinhalten den kompletten Klappmechanismus, gedämpfte Birkenholzlatten und das Montagematerial, Matratzen werden jedoch separat angeboten. So haben Sie die Freiheit, Ihre eigene Matratze weiterzuverwenden oder eines unserer abgestimmten Matratzenmodelle auszuwählen.",
+        "Unsere Bettgestell-Sets beinhalten den kompletten Klappmechanismus, gedämpfte Buchenholzlatten und das Montagematerial, Matratzen werden jedoch separat angeboten. So haben Sie die Freiheit, Ihre eigene Matratze weiterzuverwenden oder eines unserer abgestimmten Matratzenmodelle auszuwählen.",
     },
 
     // Installation
@@ -369,7 +369,7 @@ const FAQS_BY_LOCALE = {
       category: "usage",
       question: "Sind Wall Bed King Schrankbetten für den täglichen Dauergebrauch ausgelegt?",
       answer:
-        "Ja, zu 100 %! Im Gegensatz zu einfachen Schlafsofas oder Gästebetten bestehen unsere Betten aus robustem kaltgewalztem Qualitätsstahl und federnd gelagerten Birkenholzlatten. In Verbindung mit einer guten Matratze bieten sie denselben ergonomischen Liegekomfort und dieselbe Haltbarkeit wie ein feststehendes Luxusbett.",
+        "Ja, zu 100 %! Im Gegensatz zu einfachen Schlafsofas oder Gästebetten bestehen unsere Betten aus robustem kaltgewalztem Qualitätsstahl und federnd gelagerten Buchenholzlatten. In Verbindung mit einer guten Matratze bieten sie denselben ergonomischen Liegekomfort und dieselbe Haltbarkeit wie ein feststehendes Luxusbett.",
     },
     {
       id: "use-2",
@@ -392,7 +392,7 @@ const FAQS_BY_LOCALE = {
       category: "warranty",
       question: "Welche Garantie gewähren Sie auf Ihre Schrankbetten?",
       answer:
-        "Wir bieten eine branchenweit führende lebenslange Garantie auf den Klappmechanismus, den Stahlrahmen und die Gasdruckfedern aller Wall Bed King Modelle. Während andere Anbieter oft nur 1 bis 5 Jahre bieten, stehen wir mit voller Überzeugung hinter unserer europäischen Fertigungsqualität.",
+        "MORPHY™ Schrankbetten beinhalten eine lebenslange Garantie. Bei MORPHY™ Integrated Modellen gilt die lebenslange Garantie ausschließlich für die Metallkomponenten; auf den Schrankkorpus gilt 1 Jahr Garantie. Für alle übrigen Produkte — einschließlich Essential Betten, smarter Tische, Sileopod Kabinen, Moonchair, Matratzen und Schränke — gilt 1 Jahr Garantie.",
     },
     {
       id: "war-2",
@@ -470,7 +470,7 @@ const FAQS_BY_LOCALE = {
       category: "mattresses",
       question: "Le matelas est-il inclus avec la structure du lit escamotable ?",
       answer:
-        "Nos kits comprennent le mécanisme structurel complet, les lattes en bouleau amorties et toute la visserie, mais le matelas est vendu séparément. Cela vous permet de réutiliser votre propre matelas ou de sélectionner l'un de nos modèles Comfort, Luxury ou Supreme conçus pour un pliage vertical ou horizontal.",
+        "Nos kits comprennent le mécanisme structurel complet, les lattes en hêtre amorties et toute la visserie, mais le matelas est vendu séparément. Cela vous permet de réutiliser votre propre matelas ou de sélectionner l'un de nos modèles Comfort, Luxury ou Supreme conçus pour un pliage vertical ou horizontal.",
     },
 
     // Installation
@@ -502,7 +502,7 @@ const FAQS_BY_LOCALE = {
       category: "usage",
       question: "Les lits Wall Bed King sont-ils conçus pour un usage quotidien et permanent ?",
       answer:
-        "Oui, à 100 % ! Contrairement aux canapés convertibles ou lits pliants d'appoint, nos lits escamotables sont fabriqués en acier laminé à froid ultra-résistant et équipés de véritables lattes en bouleau amorties. Associés à un matelas de qualité, ils garantissent un confort orthopédique équivalent à un lit traditionnel haut de gamme.",
+        "Oui, à 100 % ! Contrairement aux canapés convertibles ou lits pliants d'appoint, nos lits escamotables sont fabriqués en acier laminé à froid ultra-résistant et équipés de véritables lattes en hêtre amorties. Associés à un matelas de qualité, ils garantissent un confort orthopédique équivalent à un lit traditionnel haut de gamme.",
     },
     {
       id: "use-2",
@@ -525,7 +525,7 @@ const FAQS_BY_LOCALE = {
       category: "warranty",
       question: "Quelle garantie proposez-vous sur vos lits escamotables ?",
       answer:
-        "Nous offrons une garantie à vie sur le mécanisme, la structure en acier et le système de vérins à gaz de tous les lits Wall Bed King. Alors que la concurrence se limite souvent à 1 ou 5 ans, nous garantissons notre fabrication européenne avec une confiance absolue.",
+        "Les lits escamotables MORPHY™ bénéficient d'une garantie à vie. Pour les modèles MORPHY™ Integrated, la garantie à vie couvre uniquement les composants métalliques, tandis que l'armoire bénéficie d'une garantie de 1 an. Tous les autres produits — y compris les lits Essential, tables intelligentes, cabines Sileopod, Moonchair, matelas et armoires — disposent d'une garantie de 1 an.",
     },
     {
       id: "war-2",
@@ -603,7 +603,7 @@ const FAQS_BY_LOCALE = {
       category: "mattresses",
       question: "¿El colchón viene incluido con la estructura de la cama?",
       answer:
-        "Nuestros conjuntos incluyen el mecanismo completo, el somier de láminas amortiguadas de abedul y toda la tornillería, pero los colchones se venden por separado. De este modo puede aprovechar su propio colchón o añadir un colchón Comfort, Luxury o Supreme optimizado para el mecanismo.",
+        "Nuestros conjuntos incluyen el mecanismo completo, el somier de láminas amortiguadas de haya y toda la tornillería, pero los colchones se venden por separado. De este modo puede aprovechar su propio colchón o añadir un colchón Comfort, Luxury o Supreme optimizado para el mecanismo.",
     },
 
     // Installation
@@ -635,7 +635,7 @@ const FAQS_BY_LOCALE = {
       category: "usage",
       question: "¿Las camas abatibles Wall Bed King están diseñadas para uso diario?",
       answer:
-        "¡Sí, al 100%! A diferencia de los sofás cama o camas plegables auxiliares, nuestras camas cuentan con estructura de acero laminado en frío de gran espesor y lamas de abedul amortiguadas. Junto con un buen colchón, ofrecen exactamente el mismo confort ortopédico y soporte para la espalda que una cama fija de lujo.",
+        "¡Sí, al 100%! A diferencia de los sofás cama o camas plegables auxiliares, nuestras camas cuentan con estructura de acero laminado en frío de gran espesor y lamas de haya amortiguadas. Junto con un buen colchón, ofrecen exactamente el mismo confort ortopédico y soporte para la espalda que una cama fija de lujo.",
     },
     {
       id: "use-2",
@@ -658,7 +658,7 @@ const FAQS_BY_LOCALE = {
       category: "warranty",
       question: "¿Qué garantía ofrecen para sus camas abatibles?",
       answer:
-        "Ofrecemos una garantía de por vida en el mecanismo estructural de acero y el sistema de pistones de gas de todas las camas Wall Bed King. Mientras que otros fabricantes suelen limitar la garantía a 1 o 5 años, nosotros respaldamos nuestra ingeniería europea con total confianza.",
+        "Las camas abatibles MORPHY™ cuentan con garantía de por vida. En los modelos MORPHY™ Integrated, la garantía de por vida cubre únicamente los componentes metálicos, mientras que el armario tiene 1 año de garantía. Todos los demás productos — incluidas las camas Essential, mesas inteligentes, cabinas Sileopod, Moonchair, colchones y armarios — cuentan con 1 año de garantía.",
     },
     {
       id: "war-2",
@@ -736,7 +736,7 @@ const FAQS_BY_LOCALE = {
       category: "mattresses",
       question: "Il materasso è compreso con la struttura del letto?",
       answer:
-        "I nostri kit includono l'intero meccanismo portante, la rete a doghe in betulla ammortizzata e tutta la ferramenta, ma i materassi sono venduti separatamente. In questo modo puoi riutilizzare il tuo materasso o scegliere tra le nostre versioni Comfort, Luxury o Supreme studiate per l'apertura a scomparsa.",
+        "I nostri kit includono l'intero meccanismo portante, la rete a doghe in faggio ammortizzata e tutta la ferramenta, ma i materassi sono venduti separatamente. In questo modo puoi riutilizzare il tuo materasso o scegliere tra le nostre versioni Comfort, Luxury o Supreme studiate per l'apertura a scomparsa.",
     },
 
     // Installation
@@ -768,7 +768,7 @@ const FAQS_BY_LOCALE = {
       category: "usage",
       question: "I letti Wall Bed King sono adatti per un uso quotidiano e continuo?",
       answer:
-        "Sì, al 100%! A differenza dei divani letto o delle brandine pieghevoli, i nostri letti a scomparsa sono realizzati in acciaio laminato a freddo di grosso spessore e dotati di doghe elastiche ammortizzate in betulla. Abbinati a un buon materasso, assicurano lo stesso comfort ortopedico di un lussuoso letto tradizionale.",
+        "Sì, al 100%! A differenza dei divani letto o delle brandine pieghevoli, i nostri letti a scomparsa sono realizzati in acciaio laminato a freddo di grosso spessore e dotati di doghe elastiche ammortizzate in faggio. Abbinati a un buon materasso, assicurano lo stesso comfort ortopedico di un lussuoso letto tradizionale.",
     },
     {
       id: "use-2",
@@ -791,7 +791,7 @@ const FAQS_BY_LOCALE = {
       category: "warranty",
       question: "Che tipo di garanzia offrite sui vostri letti a scomparsa?",
       answer:
-        "Forniamo una garanzia a vita leader di settore su tutto il meccanismo strutturale in acciaio e sui pistoni a gas Wall Bed King. Mentre i concorrenti offrono generalmente da 1 a 5 anni, noi garantiamo la nostra ingegneria europea con assoluta sicurezza.",
+        "I letti a scomparsa MORPHY™ includono una garanzia a vita. Per i modelli MORPHY™ Integrated, la garanzia a vita copre esclusivamente i componenti metallici, mentre il mobile ha una garanzia di 1 anno. Tutti gli altri prodotti — inclusi letti Essential, tavoli intelligenti, cabine Sileopod, Moonchair, materassi e armadi — hanno una garanzia di 1 anno.",
     },
     {
       id: "war-2",

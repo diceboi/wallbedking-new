@@ -33,7 +33,7 @@ export default function InstallationGuidesPage() {
       title: t("support.step1Title", "1. Pre-Installation & Workspace Preparation"),
       tips: [
         t("support.step1Tip1", "Clear a working space of at least 3m x 2.5m on a clean, soft floor (carpet or cardboard) to avoid scratching the powder-coated steel frame."),
-        t("support.step1Tip2", "Unpack the cartons and identify the parts using the included hardware blister pack: main outer frame, inner bed frame, sprung birch slats, plastic slat caps, gas piston cylinders, and mounting brackets."),
+        t("support.step1Tip2", "Unpack the cartons and identify the parts using the included hardware blister pack: main outer frame, inner bed frame, sprung beech slats, plastic slat caps, gas piston cylinders, and mounting brackets."),
         t("support.step1Tip3", "Verify the wall and floor structure: ensure there are no hidden electrical cables or plumbing pipes in the drilling zone."),
       ],
     },
@@ -68,9 +68,9 @@ export default function InstallationGuidesPage() {
     },
     {
       id: "slats",
-      title: t("support.step5Title", "5. Sprung Birch Slats & Mattress Securing"),
+      title: t("support.step5Title", "5. Sprung Beech Slats & Mattress Securing"),
       tips: [
-        t("support.step5Tip1", "Slide the plastic slat caps onto both ends of the curved birch wood slats."),
+        t("support.step5Tip1", "Slide the plastic slat caps onto both ends of the curved beech wood slats."),
         t("support.step5Tip2", "Press the caps firmly into the pre-drilled holes along the bed frame until they snap securely into position."),
         t("support.step5Tip3", "Place your mattress onto the frame. Lower the bed completely to test the counterbalanced tension."),
         t("support.step5Tip4", "Fasten the heavy-duty mattress retention straps across the mattress to keep bedding securely in place when folded up."),

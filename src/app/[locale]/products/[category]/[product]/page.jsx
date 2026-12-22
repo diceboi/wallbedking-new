@@ -524,6 +524,15 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
     const o = (orientation || "Vertical").toLowerCase();
 
     if (cat === "beds" || cat === "morphy-beds" || cat === "traditional-beds") {
+      if (s.includes("jonas")) {
+        if (s.includes("electric")) return "jonas-electric-desk-wall-bed";
+        if (s.includes("sofa")) return "jonas-sofa-wall-bed";
+        if (s.includes("auto")) return "jonas-automatic-legs-wall-bed";
+        if (s.includes("horizontal")) return "jonas-horizontal-wall-bed";
+        if (s.includes("storage")) return "jonas-vertical-desk-storage-wall-bed";
+        if (s.includes("slim")) return "jonas-slim-folding-single-wall-bed";
+        return "jonas-desk-wall-bed";
+      }
       const isMorphy = Boolean(
         activeProduct?.isMorphy ??
         ((activeProduct?.name || "").includes("MORPHY") ||
@@ -706,6 +715,12 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
     activeProduct.parent_category === "beds" ||
     activeProduct.parent_category === "morphy-beds" ||
     activeProduct.parent_category === "traditional-beds";
+  const isJonasBed = Boolean(
+    activeProduct?.isJonas ||
+    String(activeProduct?.category || "").toLowerCase().includes("jonas") ||
+    String(activeProduct?.slug || "").toLowerCase().includes("jonas") ||
+    String(productSlug || "").toLowerCase().includes("jonas"),
+  );
   const isTableProduct =
     activeProduct.parent_category === "tables" ||
     Boolean(activeProduct.is_space_saving_table);
@@ -715,14 +730,20 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
 
   const availableFormats = useMemo(() => {
     if (isBedProduct) {
+      if (isJonasBed) return [];
       return ["Vertical", "Horizontal"];
     }
     // Only beds require a separate Vertical / Horizontal format selector
     return [];
-  }, [isBedProduct]);
+  }, [isBedProduct, isJonasBed]);
 
   const availableStyles = useMemo(() => {
     if (isBedProduct) {
+      if (isJonasBed) {
+        const jonasCore = ["Jonas Desk", "Jonas Electric Desk", "Jonas Sofa"];
+        const curType = activeProduct?.sub_category || activeProduct?.type || "";
+        return jonasCore.includes(curType) ? jonasCore : [];
+      }
       const isMorphy = Boolean(
         activeProduct?.isMorphy ??
         ((activeProduct?.name || "").includes("MORPHY") ||
@@ -747,8 +768,11 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
     return [];
   }, [
     isBedProduct,
+    isJonasBed,
     activeProduct.parent_category,
     activeProduct?.isMorphy,
+    activeProduct?.sub_category,
+    activeProduct?.type,
     activeProduct?.name,
     activeProduct?.title,
   ]);
@@ -778,8 +802,8 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
     const result = [];
 
     // For beds, filter by productFormat (Vertical / Horizontal)
-    // For cabinets, filter by target color if present
-    const targetColor = activeProduct?.color || selectedVariant?.color;
+    // For cabinets, filter by selected variant's color first so direct color URLs stay on that color (DEV2)
+    const targetColor = selectedVariant?.color || activeProduct?.color;
     let variantsList = familyVariants;
     if (isBedProduct) {
       variantsList = familyVariants.filter(
@@ -801,6 +825,15 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
 
     for (const v of list) {
       if (!isProductVisible(v)) {
+        continue;
+      }
+      if (
+        v.id === 235 ||
+        v.rawId === 235 ||
+        v.id === 236 ||
+        v.rawId === 236 ||
+        /\btest\s*product\b/i.test(v.name || "")
+      ) {
         continue;
       }
       let rawLabel = v.sizeLabel || v.size || v.name || "Standard";
@@ -985,12 +1018,47 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
       const searchPool =
         bedFormatVariants.length > 0 ? bedFormatVariants : familyVariants;
 
-      // Find matching size variant from searchPool
+      // Find matching size/color variant from searchPool (prioritize exact URL slug & query params — DEV2 & DEV15)
       let targetVariant = null;
       const sizeQuery = searchParams?.get("size");
       const colorQuery = searchParams?.get("color");
+      const normProductSlug = String(productSlug || "").toLowerCase();
 
-      if (colorQuery && sizeQuery) {
+      // DEV15: If visitor navigated directly to a specific variant slug that is unavailable in this locale
+      // (e.g. EU-only 200cm mattress opened on UK /en), do NOT silently swap in a different size/variant.
+      const directRawVariant =
+        !isWholesale && Array.isArray(rawCatalog)
+          ? rawCatalog.find(
+              (p) =>
+                String(p.slug || "").toLowerCase() === normProductSlug &&
+                p.slug !== activeProduct?.defaultSizeSlug,
+            )
+          : null;
+      const isDirectVariantUnavailableInLocale = Boolean(
+        directRawVariant &&
+          locale &&
+          !isProductAvailableInLocale(directRawVariant, locale),
+      );
+
+      if (isDirectVariantUnavailableInLocale) {
+        targetVariant = directRawVariant;
+      }
+
+      // DEV2: Match exact variant slug from URL path (fixes 34 table links & all cabinet color links from Google/ads)
+      if (!targetVariant && normProductSlug) {
+        const exactSlugMatch =
+          searchPool.find(
+            (v) => String(v.slug || "").toLowerCase() === normProductSlug,
+          ) ||
+          familyVariants.find(
+            (v) => String(v.slug || "").toLowerCase() === normProductSlug,
+          );
+        if (exactSlugMatch) {
+          targetVariant = exactSlugMatch;
+        }
+      }
+
+      if (!targetVariant && colorQuery && sizeQuery) {
         const cleanSize = sizeQuery.toLowerCase().replace(/[^a-z0-9]/g, "");
         targetVariant = searchPool.find(
           (v) =>
@@ -1016,23 +1084,7 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
           (v) => v.color?.toLowerCase() === colorQuery.toLowerCase(),
         );
       }
-      if (!targetVariant && activeProduct.defaultSizeSlug) {
-        targetVariant = findMatchingVariant(
-          searchPool,
-          activeProduct.defaultSizeSlug,
-        );
-      }
-      if (!targetVariant && activeProduct) {
-        const activeSizeSlug =
-          activeProduct.sizeSlug ||
-          (activeProduct.width && activeProduct.length
-            ? `${Math.round(Math.min(activeProduct.width, activeProduct.length) / 10)}x${Math.round(Math.max(activeProduct.width, activeProduct.length) / 10)}`
-            : null);
-        if (activeSizeSlug) {
-          targetVariant = findMatchingVariant(searchPool, activeSizeSlug);
-        }
-      }
-      if (isTableProduct) {
+      if (!targetVariant && isTableProduct) {
         const vParam =
           searchParams?.get("variant") ||
           searchParams?.get("finish") ||
@@ -1048,6 +1100,22 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
               (v.name || "").toLowerCase().includes(cleanP),
           );
           if (match) targetVariant = match;
+        }
+      }
+      if (!targetVariant && activeProduct.defaultSizeSlug) {
+        targetVariant = findMatchingVariant(
+          searchPool,
+          activeProduct.defaultSizeSlug,
+        );
+      }
+      if (!targetVariant && activeProduct) {
+        const activeSizeSlug =
+          activeProduct.sizeSlug ||
+          (activeProduct.width && activeProduct.length
+            ? `${Math.round(Math.min(activeProduct.width, activeProduct.length) / 10)}x${Math.round(Math.max(activeProduct.width, activeProduct.length) / 10)}`
+            : null);
+        if (activeSizeSlug) {
+          targetVariant = findMatchingVariant(searchPool, activeSizeSlug);
         }
       }
       if (!targetVariant && searchPool.length > 0) {
@@ -1109,6 +1177,12 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
   useEffect(() => {
     if (!mounted || !activeProduct || categorySlug !== "beds") return;
 
+    const isJonas = Boolean(
+      activeProduct?.isJonas ||
+      String(activeProduct?.category || "").toLowerCase().includes("jonas") ||
+      String(activeProduct?.slug || "").toLowerCase().includes("jonas") ||
+      String(productSlug || "").toLowerCase().includes("jonas"),
+    );
     const isMorphy = Boolean(
       activeProduct?.isMorphy ??
       ((activeProduct?.name || "").includes("MORPHY") ||
@@ -1122,7 +1196,15 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
     ).toLowerCase();
 
     let canonicalSlug = "classic-morphy-bed";
-    if (isMorphy) {
+    if (isJonas) {
+      if (style.includes("electric")) canonicalSlug = "jonas-electric-desk-wall-bed";
+      else if (style.includes("sofa")) canonicalSlug = "jonas-sofa-wall-bed";
+      else if (style.includes("auto")) canonicalSlug = "jonas-automatic-legs-wall-bed";
+      else if (style.includes("horizontal")) canonicalSlug = "jonas-horizontal-wall-bed";
+      else if (style.includes("storage")) canonicalSlug = "jonas-vertical-desk-storage-wall-bed";
+      else if (style.includes("slim")) canonicalSlug = "jonas-slim-folding-single-wall-bed";
+      else canonicalSlug = "jonas-desk-wall-bed";
+    } else if (isMorphy) {
       if (style.includes("integrated")) canonicalSlug = "integrated-morphy-bed";
       else if (style.includes("studio")) canonicalSlug = "studio-morphy-bed";
       else canonicalSlug = "classic-morphy-bed";
@@ -1147,15 +1229,19 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
       const params = new URLSearchParams();
       if (sizeSlug) params.set("size", sizeSlug);
       if (
-        o === "horizontal" ||
-        productSlug.includes("horizontal") ||
-        searchParams?.get("format") === "horizontal"
+        !isJonas &&
+        (o === "horizontal" ||
+          productSlug.includes("horizontal") ||
+          searchParams?.get("format") === "horizontal")
       ) {
         params.set("format", "horizontal");
       }
       const query = params.toString() ? `?${params.toString()}` : "";
       const canonicalPath = `/${locale || "en"}/products/beds/${canonicalSlug}${query}`;
-      if (typeof window !== "undefined") {
+      if (
+        typeof window !== "undefined" &&
+        window.location.pathname + window.location.search !== canonicalPath
+      ) {
         window.history.replaceState(null, "", canonicalPath);
       }
     }
@@ -1179,7 +1265,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
       if (color) params.set("color", color);
       const query = params.toString() ? `?${params.toString()}` : "";
       const canonicalPath = `/${locale || "en"}/products/cabinets/${targetSlug}${query}`;
-      if (typeof window !== "undefined") {
+      if (
+        typeof window !== "undefined" &&
+        window.location.pathname + window.location.search !== canonicalPath
+      ) {
         window.history.replaceState(null, "", canonicalPath);
       }
     }
@@ -1252,7 +1341,11 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
             if (fmt && fmt.toLowerCase() === "horizontal")
               params.set("format", "horizontal");
             const q = params.toString() ? `?${params.toString()}` : "";
-            router.push(`/products/${categorySlug}/${targetSlug}${q}`);
+            const baseRoute = isWholesale ? "/wholesale" : "/products";
+            const nextUrl = localizedHref
+              ? localizedHref(`${baseRoute}/${categorySlug}/${targetSlug}${q}`)
+              : `/${locale || "en"}${baseRoute}/${categorySlug}/${targetSlug}${q}`;
+            router.push(nextUrl);
             return;
           }
         }
@@ -1459,7 +1552,11 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
             if (currentSizeSlug) params.set("size", currentSizeSlug);
             if (matchColor) params.set("color", matchColor);
             const q = params.toString() ? `?${params.toString()}` : "";
-            router.push(`/products/${categorySlug}/${targetSlug}${q}`);
+            const baseRoute = isWholesale ? "/wholesale" : "/products";
+            const nextUrl = localizedHref
+              ? localizedHref(`${baseRoute}/${categorySlug}/${targetSlug}${q}`)
+              : `/${locale || "en"}${baseRoute}/${categorySlug}/${targetSlug}${q}`;
+            router.push(nextUrl);
             return;
           }
         }
@@ -1890,21 +1987,23 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
 
   const categoryBreadcrumbHref = useMemo(() => {
     if (categorySlug === "beds") {
+      if (isJonasBed) return "/products/beds?collection=jonas";
       return isMorphyBed
         ? "/products/beds?collection=morphy"
         : "/products/beds?collection=traditional";
     }
     return `/products/${categorySlug}`;
-  }, [categorySlug, isMorphyBed]);
+  }, [categorySlug, isMorphyBed, isJonasBed]);
 
   const categoryBreadcrumbLabel = useMemo(() => {
     if (categorySlug === "beds") {
+      if (isJonasBed) return "Jonas Collection";
       return isMorphyBed
         ? t("nav.morphyBeds", "MORPHY™ Beds")
         : t("nav.traditionalBeds", "Clearance");
     }
     return t(`categories.${categorySlug}`, categorySlug.replace("-", " "));
-  }, [categorySlug, isMorphyBed, t]);
+  }, [categorySlug, isMorphyBed, isJonasBed, t]);
 
   // Sofa combination image helpers (for Morphy beds with sofa option)
   const getSofaImgSize = useCallback(() => {
@@ -1978,9 +2077,14 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
   const productFeatures = useMemo(() => {
     if (
       isTableProduct ||
+      isSpecialtyProduct ||
       displayProduct?.parent_category === "tables" ||
+      displayProduct?.parent_category === "acoustic-booths" ||
+      displayProduct?.parent_category === "moonchair" ||
       displayProduct?.is_space_saving_table ||
-      categorySlug === "tables"
+      categorySlug === "tables" ||
+      categorySlug === "acoustic-booths" ||
+      categorySlug === "moonchair"
     ) {
       return [];
     }
@@ -2002,6 +2106,14 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
     ).toLowerCase();
 
     if (cat === "cabinets") {
+      // Hide multi-size bullet boilerplate on individual cabinet variants (DEV5)
+      if (displayProduct?.width && displayProduct?.height) {
+        return [
+          t("product.cabinetMaterialBullet", "Material: Melamine faced furniture board"),
+          t("product.cabinetFlatPackedBullet", "Flat packed for easy self-assembly"),
+          t("product.cabinetWarrantyBullet", "Warranty: 1 year for manufacturing defects"),
+        ];
+      }
       const isHoriz = subCat.includes("horiz");
       const isExt = subCat.includes("ext");
       const isSide = subCat.includes("side");
@@ -2851,16 +2963,16 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
               </Link>
             </nav>
 
-            {/* Title */}
+            {/* Title (mobile uses <p> so the page has strictly one <h1> — DEV11) */}
             <div className="space-y-1">
-              <h1 className="font-new-york text-2xl sm:text-3xl text-wbk-black leading-tight tracking-tight">
+              <p className="font-new-york text-2xl sm:text-3xl text-wbk-black leading-tight tracking-tight">
                 {isTableProduct
                   ? activeProduct?.title ||
                   activeProduct?.name?.split(" - ")[0] ||
                   displayProduct?.title ||
                   displayProduct?.name?.split(" - ")[0]
                   : localizedProductName}
-              </h1>
+              </p>
               <div className="flex flex-wrap items-center gap-2 text-xs font-poppins text-wbk-brown">
                 {(displayProduct?.sku ||
                   activeProduct?.sku ||
@@ -3252,7 +3364,9 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                           ? t("product.cabinetType", "Cabinet Type:")
                           : isAcousticBooth
                             ? t("product.seriesLabel", "Series:")
-                            : t("product.styleLabel", "Style:")}
+                            : isJonasBed
+                              ? t("product.modelLabel", "Model:")
+                              : t("product.styleLabel", "Style:")}
                       </label>
                       <button
                         type="button"
@@ -3568,9 +3682,15 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                       const q = params.toString()
                                         ? `?${params.toString()}`
                                         : "";
-                                      router.push(
-                                        `/products/${categorySlug}/${targetSlug}${q}`,
-                                      );
+                                      const baseRoute = isWholesale
+                                        ? "/wholesale"
+                                        : "/products";
+                                      const nextUrl = localizedHref
+                                        ? localizedHref(
+                                            `${baseRoute}/${categorySlug}/${targetSlug}${q}`,
+                                          )
+                                        : `/${locale || "en"}${baseRoute}/${categorySlug}/${targetSlug}${q}`;
+                                      router.push(nextUrl);
                                       setSizeOpen(false);
                                       return;
                                     }
@@ -4312,9 +4432,9 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                 )}
               </div>
 
-              {/* Spec description - Shortened brief under price */}
+              {/* Spec description - Shortened brief under price (preserves line breaks — DEV1) */}
               <div className="pt-2">
-                <p className="text-[13px] text-wbk-black/90 leading-relaxed font-poppins">
+                <p className="text-[13px] text-wbk-black/90 leading-relaxed font-poppins whitespace-pre-line">
                   {localizedShortDescription ||
                     displayProduct?.short_description ||
                     localizedDescription ||
@@ -4753,112 +4873,58 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
         </Container>
       </section>
 
-      {/* ── RATINGS & REVIEWS SUMMARY SECTION ── */}
-      <Container size="xl" className="pt-12">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 bg-white border border-wbk-lightgrey/50 p-8 rounded-none shadow-xs">
-          <div className="md:col-span-4 flex flex-col items-center md:items-start text-center md:text-left justify-center space-y-4 border-b md:border-b-0 md:border-r border-wbk-lightgrey/30 pb-6 md:pb-0 md:pr-8">
-            <div className="text-5xl font-semibold font-poppins text-wbk-black tracking-tight">
-              {locale === "en" || locale === "us" ? "4.9" : "4,9"}
-            </div>
-            <div className="space-y-1">
-              <div className="text-[#D2AA7C] text-xl tracking-wider select-none">
-                ★★★★★
-              </div>
-              <div className="text-[11px] text-wbk-brown font-poppins">
-                {t("reviews.ratedByCount", "Rated by")}{" "}
-                <span className="font-semibold text-wbk-black">
-                  742 {t("reviews.buyers", "buyers")}
+      {/* ── WALLBEDKING STORE REVIEWS SUMMARY (DEV4 / D3: honest store-wide label, hidden on pre-launch pods/Moonchair) ── */}
+      {!isComingSoon && !isSpecialtyProduct && (
+        <Container size="xl" className="pt-12">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6 bg-white border border-wbk-lightgrey/50 p-6 sm:p-8 rounded-none shadow-xs">
+            <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-5">
+              <div className="flex flex-col items-center sm:items-start">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-wbk-gold font-poppins">
+                  {t("reviews.storeReviewsLabel", "WallBedKing Store Reviews")}
                 </span>
+                <div className="flex items-center gap-2.5 mt-1">
+                  <span className="text-3xl font-semibold font-poppins text-wbk-black tracking-tight">
+                    {locale === "en" || locale === "us" ? "4.9" : "4,9"}
+                  </span>
+                  <span className="text-[#D2AA7C] text-lg tracking-wider select-none">
+                    ★★★★★
+                  </span>
+                </div>
+              </div>
+              <div className="sm:border-l sm:border-wbk-lightgrey/40 sm:pl-5 max-w-md space-y-1">
+                <p className="text-xs sm:text-sm font-medium text-wbk-black font-poppins">
+                  {t(
+                    "reviews.storeReviewsHeading",
+                    "Verified WallBedKing store-wide customer feedback",
+                  )}
+                </p>
+                <p className="text-[11px] text-wbk-brown font-poppins leading-relaxed">
+                  {t(
+                    "reviews.storeReviewsNote",
+                    "Ratings shown reflect verified WallBedKing store reviews across Google and customer submissions rather than individual model statistics.",
+                  )}
+                </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={handleOpenWriteReview}
-              className="px-5 py-2.5 bg-[#9A9A8C] hover:bg-wbk-black text-white text-[10px] font-semibold uppercase tracking-widest rounded-full transition-all duration-300 shadow-sm cursor-pointer"
-            >
-              {t("reviews.writeReview", "Write a review")}
-            </button>
-          </div>
 
-          <div className="md:col-span-4 flex flex-col justify-center space-y-2">
-            {[
-              { stars: 5, count: 674, percent: 90 },
-              { stars: 4, count: 50, percent: 7 },
-              { stars: 3, count: 4, percent: 1 },
-              { stars: 2, count: 5, percent: 1 },
-              { stars: 1, count: 9, percent: 1 },
-            ].map((row) => (
-              <div
-                key={row.stars}
-                className="flex items-center gap-3 text-xs font-poppins"
+            <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
+              <Link
+                href={localizedHref("/reviews")}
+                className="px-5 py-2.5 border border-wbk-black text-wbk-black hover:bg-wbk-black hover:text-white text-[10px] font-semibold uppercase tracking-widest rounded-full transition-all duration-200 cursor-pointer"
               >
-                <span className="w-3 text-right font-medium text-wbk-black">
-                  {row.stars}
-                </span>
-                <span className="text-[#D2AA7C] text-[10px]">★</span>
-                <div className="flex-1 h-2 bg-[#F4F2F0] rounded-none overflow-hidden">
-                  <div
-                    className="h-full bg-[#A3A48C] rounded-none"
-                    style={{ width: `${row.percent}%` }}
-                  />
-                </div>
-                <span className="w-10 text-right text-wbk-brown">
-                  {row.count}x
-                </span>
-              </div>
-            ))}
-          </div>
-
-          <div className="md:col-span-4 flex flex-col justify-center gap-4 pl-0 md:pl-8 text-xs font-poppins">
-            <div className="flex items-start gap-3">
-              <div className="w-5 h-5 rounded-none bg-[#A3A48C]/10 text-[#A3A48C] flex items-center justify-center text-xs shrink-0 mt-0.5 select-none font-bold">
-                ✓
-              </div>
-              <div>
-                <div className="font-semibold text-wbk-black text-sm">98%</div>
-                <div className="text-wbk-brown text-[11px] leading-relaxed">
-                  {t(
-                    "reviews.recommendedRate",
-                    "proportion recommended by our users",
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-5 h-5 rounded-none bg-[#A3A48C]/10 text-[#A3A48C] flex items-center justify-center text-xs shrink-0 mt-0.5 select-none font-bold">
-                ⚙
-              </div>
-              <div>
-                <div className="font-semibold text-wbk-black text-sm">
-                  {locale === "en" || locale === "us" ? "0.06%" : "0,06%"}
-                </div>
-                <div className="text-wbk-brown text-[11px] leading-relaxed">
-                  {t(
-                    "reviews.warrantyClaimRate",
-                    "extremely low warranty claim rate",
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-5 h-5 rounded-none bg-[#A3A48C]/10 text-[#A3A48C] flex items-center justify-center text-xs shrink-0 mt-0.5 select-none font-bold">
-                ★
-              </div>
-              <div>
-                <div className="font-semibold text-wbk-black text-sm">201</div>
-                <div className="text-wbk-brown text-[11px] leading-relaxed">
-                  {t(
-                    "reviews.writtenEvaluations",
-                    "written customer evaluations",
-                  )}
-                </div>
-              </div>
+                {t("reviews.readStoreReviews", "Read store reviews")}
+              </Link>
+              <button
+                type="button"
+                onClick={handleOpenWriteReview}
+                className="px-5 py-2.5 bg-wbk-black hover:bg-wbk-green hover:text-wbk-black text-white text-[10px] font-semibold uppercase tracking-widest rounded-full transition-all duration-200 shadow-sm cursor-pointer"
+              >
+                {t("reviews.writeReview", "Write a review")}
+              </button>
             </div>
           </div>
-        </div>
-      </Container>
+        </Container>
+      )}
 
       {/* ── TABS NAVIGATION SECTION ── */}
       <section id="product-tabs" className="relative z-20 bg-white py-16">
@@ -5001,13 +5067,13 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                   <h3 className="font-new-york text-2xl text-wbk-black">
                     {t("product.aboutProduct", "About")} {localizedProductName}
                   </h3>
-                  <p className="font-poppins text-sm leading-relaxed text-wbk-black/80">
+                  <p className="font-poppins text-sm leading-relaxed text-wbk-black/80 whitespace-pre-line">
                     {localizedDescription ||
                       displayProduct.description ||
                       "The Morphy Wall Bed is a flexible modular sleeping system designed to adapt to changing spaces and needs."}
                   </p>
                   {localizedExtendedDescription && (
-                    <p className="font-poppins text-sm leading-relaxed text-wbk-black/75">
+                    <p className="font-poppins text-sm leading-relaxed text-wbk-black/75 whitespace-pre-line">
                       {localizedExtendedDescription}
                     </p>
                   )}
@@ -5275,10 +5341,12 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                         </>
                       )}
 
-                      {/* Dimensions for Beds and Mattresses */}
+                      {/* Dimensions strictly for Beds and Mattresses only (DEV6) */}
                       {displayProduct.width &&
-                        displayProduct.parent_category !== "cabinets" &&
-                        displayProduct.parent_category !== "tables" && (
+                        (displayProduct.parent_category === "beds" ||
+                          displayProduct.parent_category === "morphy-beds" ||
+                          displayProduct.parent_category === "traditional-beds" ||
+                          displayProduct.parent_category === "mattresses") && (
                           <tr className="border-b border-wbk-lightgrey/40">
                             <td className="py-2.5 font-medium">
                               {t(
@@ -5329,7 +5397,7 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                 <td className="py-2.5 text-right text-wbk-brown max-w-[280px] break-words">
                                   {localizeTableDimensions(
                                     displayProduct.table_size ||
-                                      displayProduct.dimensions,
+                                    displayProduct.dimensions,
                                     locale,
                                   )}
                                 </td>
@@ -5435,19 +5503,6 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                                 </td>
                               </tr>
                             )}
-                          {displayProduct.application && (
-                            <tr className="border-b border-wbk-lightgrey/40">
-                              <td className="py-2.5 font-medium">
-                                {t("product.application", "Suitable For")}
-                              </td>
-                              <td className="py-2.5 text-right text-wbk-brown max-w-[280px] break-words">
-                                {localizeSpecApplication(
-                                  displayProduct.application,
-                                  locale,
-                                )}
-                              </td>
-                            </tr>
-                          )}
                         </>
                       )}
 
@@ -5606,86 +5661,6 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                               ? t("product.watchVideo", "Watch Video")
                               : t("product.view", "View")}
                           </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Customer Setup Gallery */}
-                <div className="space-y-6">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="space-y-1">
-                      <h3 className="font-new-york text-xl text-wbk-black">
-                        {t("product.customerGallery", "Customer Setup Gallery")}
-                      </h3>
-                      <p className="text-xs text-wbk-brown font-poppins">
-                        {t(
-                          "product.customerGallerySub",
-                          "See how other customers styled their WallBedKing product in their homes.",
-                        )}
-                      </p>
-                    </div>
-                    <div>
-                      <input
-                        type="file"
-                        ref={fileInputRef}
-                        onChange={handlePhotoUpload}
-                        accept="image/*"
-                        className="hidden"
-                      />
-                      <button
-                        onClick={() => fileInputRef.current.click()}
-                        className="px-5 py-2.5 bg-wbk-black hover:bg-wbk-green hover:text-wbk-black text-white text-[10px] font-semibold uppercase tracking-wider rounded-full transition-all duration-300 shadow-sm cursor-pointer"
-                      >
-                        {t("product.shareSetupPhoto", "Share your setup photo")}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-                    <div
-                      onClick={() => fileInputRef.current.click()}
-                      className="border-2 border-dashed border-wbk-lightgrey hover:border-wbk-gold rounded-none aspect-square flex flex-col items-center justify-center p-6 text-center cursor-pointer transition-colors group bg-[#F4F2F0]/20"
-                    >
-                      <span className="text-2xl text-wbk-brown group-hover:scale-110 transition-transform mb-2">
-                        📸
-                      </span>
-                      <span className="text-xs font-semibold text-wbk-black font-poppins uppercase tracking-wider">
-                        {t("product.uploadSetupPhoto", "Upload Setup Photo")}
-                      </span>
-                      <span className="text-[10px] text-wbk-brown font-poppins mt-1">
-                        {t(
-                          "product.showOffDesign",
-                          "Show off your room design",
-                        )}
-                      </span>
-                    </div>
-
-                    {customerPhotos.map((photo, idx) => (
-                      <div
-                        key={idx}
-                        className="bg-white border border-wbk-lightgrey/50 rounded-none overflow-hidden shadow-xs flex flex-col justify-between group"
-                      >
-                        <div className="relative aspect-square w-full bg-[#F4F2F0] overflow-hidden">
-                          <img
-                            src={photo.src}
-                            alt={`Setup by ${photo.author}`}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-102"
-                          />
-                        </div>
-                        <div className="p-4 space-y-2">
-                          <div className="flex items-center justify-between text-[10px] font-poppins">
-                            <span className="font-semibold text-wbk-black">
-                              {photo.author}
-                            </span>
-                            <span className="text-wbk-gold font-bold">
-                              {photo.stars}
-                            </span>
-                          </div>
-                          <p className="text-[11px] font-poppins text-wbk-brown italic leading-relaxed">
-                            "{photo.comment}"
-                          </p>
                         </div>
                       </div>
                     ))}
@@ -6330,10 +6305,10 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                 </p>
               </div>
 
-              {/* Card 7: Modules Coming Soon */}
+              {/* Card 7: Modular Add-Ons & Expansion (DEV13) */}
               <div className="py-8 space-y-3">
                 <span className="text-[10px] uppercase tracking-widest font-semibold text-wbk-gold font-poppins">
-                  {t("morphy.modulesSoonBadge", "Modules Coming Soon")}
+                  {t("morphy.modulesBadge", "Modular Add-Ons")}
                 </span>
                 <h3 className="font-new-york text-2xl sm:text-3xl text-wbk-black">
                   {t(
@@ -6343,8 +6318,8 @@ export default function ProductDetailPage({ isWholesaleMode = false } = {}) {
                 </h3>
                 <p className="font-poppins text-sm leading-relaxed text-wbk-brown max-w-3xl">
                   {t(
-                    "morphy.modulesSoonDesc",
-                    "Get ready to personalize your space like never before! Our sleek new sofa module, versatile desk module, and smart storage units are designed to perfectly complement and expand your Morphy bed—effortlessly transforming your space for work, rest, and play.",
+                    "morphy.modulesAvailableDesc",
+                    "Personalise your MORPHY™ wall bed to match the way you live. Our integrated Front Sofa module is already available to order alongside your bed, with matching desk and smart storage modules designed to expand your space even further.",
                   )}
                 </p>
               </div>

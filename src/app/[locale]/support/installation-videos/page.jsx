@@ -26,7 +26,7 @@ const VIDEOS = [
     youtubeId: "1MQ7Ksb2t-Y",
     embedUrl: "https://www.youtube.com/embed/1MQ7Ksb2t-Y",
     description:
-      "Official 3D animated step-by-step walkthrough covering unboxing, wall-fixing bracket anchoring, frame assembly, piston calibration, and sprung birch slat placement for the Classic MORPHY wall bed.",
+      "Official 3D animated step-by-step walkthrough covering unboxing, wall-fixing bracket anchoring, frame assembly, piston calibration, and sprung beech slat placement for the Classic MORPHY wall bed.",
     description_fr:
       "Tutoriel d'animation 3D officiel pas à pas couvrant le déballage, la fixation murale, l'assemblage du cadre, l'installation des vérins et les lattes en bouleau du lit escamotable Classic MORPHY.",
     description_es:

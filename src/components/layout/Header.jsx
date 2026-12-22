@@ -16,8 +16,6 @@ import { ContactInfo } from "./ContactInfo";
 import { SearchBar } from "./SearchBar";
 import { MainMenu } from "./MainMenu";
 import { Submenu } from "./Submenu";
-import { SubmenuSplitTest } from "./SubmenuSplitTest";
-import { useDesktopMenuABTest } from "@/hooks/useDesktopMenuABTest";
 import { MobileToggle } from "./MobileToggle";
 import { MobileMenuDrawer } from "./MobileMenuDrawer";
 import { MenuContext } from "@/context/MenuContext";
@@ -42,7 +40,6 @@ const LANGUAGES = [
 export function Header() {
   const pathname = usePathname();
   const isAdminRoute = pathname?.startsWith("/admin");
-  const menuVariant = useDesktopMenuABTest();
 
   const [langOpen, setLangOpen] = useState(false);
   const { locale, market, switchLocale, localizedHref } = useLocale();
@@ -567,13 +564,13 @@ export function Header() {
           <SearchBar />
         </motion.div>
 
-        {/* Desktop Mega Submenu (Anchored to bottom of single-row header; PostHog A/B test untouched) */}
+        {/* Desktop Mega Submenu (Control layout) */}
         <div
           className="hidden min-[1440px]:block relative z-20 bg-wbk-white"
           onMouseEnter={cancelCloseSubmenu}
           onMouseLeave={() => setSubMenu(null)}
         >
-          {menuVariant === "test" ? <SubmenuSplitTest /> : <Submenu />}
+          <Submenu />
         </div>
       </header>
 

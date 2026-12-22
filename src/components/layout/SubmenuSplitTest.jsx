@@ -100,6 +100,60 @@ const BED_EXTRA_GALLERY = {
       src: "https://unrqbejocbteebsworuq.supabase.co/storage/v1/object/public/ProductImages/wallbeds/1K/150x200-SH-TRADITIONAL_1.webp",
     },
   ],
+  "/products/beds/jonas-desk-wall-bed": [
+    {
+      label: "Closed Desk Mode",
+      src: "https://unrqbejocbteebsworuq.supabase.co/storage/v1/object/public/ProductImages/wallbeds/1K/150x200-DV-JONAS_1.webp",
+    },
+    {
+      label: "Open Bed Mode",
+      src: "https://unrqbejocbteebsworuq.supabase.co/storage/v1/object/public/ProductImages/wallbeds/1K/150x200-DV-JONAS_2.webp",
+    },
+    {
+      label: "Side Detail",
+      src: "https://unrqbejocbteebsworuq.supabase.co/storage/v1/object/public/ProductImages/wallbeds/1K/150x200-DV-JONAS_3.webp",
+    },
+    {
+      label: "Workspace View",
+      src: "https://unrqbejocbteebsworuq.supabase.co/storage/v1/object/public/ProductImages/wallbeds/1K/150x200-DV-JONAS_4.webp",
+    },
+  ],
+  "/products/beds/jonas-electric-desk-wall-bed": [
+    {
+      label: "Closed Desk Mode",
+      src: "https://unrqbejocbteebsworuq.supabase.co/storage/v1/object/public/ProductImages/wallbeds/1K/150x200-EV-JONAS_1.webp",
+    },
+    {
+      label: "Open Bed Mode",
+      src: "https://unrqbejocbteebsworuq.supabase.co/storage/v1/object/public/ProductImages/wallbeds/1K/150x200-EV-JONAS_2.webp",
+    },
+    {
+      label: "Motorised View",
+      src: "https://unrqbejocbteebsworuq.supabase.co/storage/v1/object/public/ProductImages/wallbeds/1K/150x200-EV-JONAS_3.webp",
+    },
+    {
+      label: "Detail View",
+      src: "https://unrqbejocbteebsworuq.supabase.co/storage/v1/object/public/ProductImages/wallbeds/1K/150x200-EV-JONAS_4.webp",
+    },
+  ],
+  "/products/beds/jonas-sofa-wall-bed": [
+    {
+      label: "Sofa Day Mode",
+      src: "https://unrqbejocbteebsworuq.supabase.co/storage/v1/object/public/ProductImages/wallbeds/1K/150x200-SFV-JONAS_1.webp",
+    },
+    {
+      label: "Open Bed Mode",
+      src: "https://unrqbejocbteebsworuq.supabase.co/storage/v1/object/public/ProductImages/wallbeds/1K/150x200-SFV-JONAS_2.webp",
+    },
+    {
+      label: "Interior View",
+      src: "https://unrqbejocbteebsworuq.supabase.co/storage/v1/object/public/ProductImages/wallbeds/1K/150x200-SFV-JONAS_3.webp",
+    },
+    {
+      label: "Detail View",
+      src: "https://unrqbejocbteebsworuq.supabase.co/storage/v1/object/public/ProductImages/wallbeds/1K/150x200-SFV-JONAS_4.webp",
+    },
+  ],
   "/products/acoustic-booths/sileopod-v5-acoustic-booth": [
     {
       label: "V5-S (1 Person)",
@@ -334,6 +388,30 @@ const LOCALIZED_FEATURES = {
       "Mecanismo robusto com duplo pistão a gás",
       "Preços de liquidação – stock limitado não renovável",
       "Concebido para estúdios e espaços de trabalho compactos",
+    ],
+  },
+  "/products/beds/jonas-desk-wall-bed": {
+    en: [
+      "Complete wall bed cabinet with integrated desk & top shelf",
+      "Synchronised level-stay desk mechanism & automatic legs",
+      "4 sizes available: 90×190, 120×190, 135×190 & 150×200 cm",
+      "In stock in the UK — mattress sold separately (max 18 cm)",
+    ],
+  },
+  "/products/beds/jonas-electric-desk-wall-bed": {
+    en: [
+      "Remote-controlled motorised opening & closing system",
+      "Integrated synchronised desk, upper shelf & automatic legs",
+      "4 sizes available: 90×190, 120×190, 135×190 & 150×200 cm",
+      "Complete cabinet unit included — mattress sold separately",
+    ],
+  },
+  "/products/beds/jonas-sofa-wall-bed": {
+    en: [
+      "Complete vertical wall bed cabinet with integrated front sofa",
+      "Automatic deploying support legs with smooth counterbalance",
+      "4 sizes available: 90×190, 120×190, 135×190 & 150×200 cm",
+      "In stock in the UK — mattress sold separately (max 18 cm)",
     ],
   },
   "/products/cabinets/vertical-wall-bed-cabinet": {
@@ -656,6 +734,27 @@ const PRODUCT_OVERVIEWS = {
         "Concebida para carpintaria e roupeiros por medida, esta discreta cama rebatível funde-se perfeitamente no seu mobiliário para um acabamento sofisticado e funcional.",
     },
   },
+  "/products/beds/jonas-desk-wall-bed": {
+    en: {
+      subtitle: "All-in-One Wall Bed with Desk & Shelf",
+      description:
+        "Complete vertical fold-away cabinet with synchronised fold-down desk, top shelf and automatic legs. Ready-made modern furniture unit — mattress sold separately.",
+    },
+  },
+  "/products/beds/jonas-electric-desk-wall-bed": {
+    en: {
+      subtitle: "Remote-Controlled Motorised Wall Bed",
+      description:
+        "Effortless electric push-button wall bed cabinet combining a full workspace desk, overhead shelf and automatic legs in one sleek modern unit.",
+    },
+  },
+  "/products/beds/jonas-sofa-wall-bed": {
+    en: {
+      subtitle: "Complete Wall Bed & Integrated Sofa",
+      description:
+        "Transform your living space from lounge sofa to full-size bedroom in seconds. Includes complete cabinet, integrated sofa and automatic support legs.",
+    },
+  },
 };
 
 function getProductOverview(item, locale = "en") {
@@ -844,26 +943,50 @@ export function SubmenuSplitTest() {
     return SUBMENU_DATA[subMenu] || null;
   }, [subMenu]);
 
-  const hasSections = Boolean(activeData?.sections && activeData.sections.length > 0);
+  const normLocale = String(locale || "en").toLowerCase();
+  const visibleSections = useMemo(() => {
+    if (!activeData?.sections) return [];
+    return activeData.sections.filter(
+      (sec) =>
+        !Array.isArray(sec.available_locales) ||
+        sec.available_locales.includes(normLocale),
+    );
+  }, [activeData, normLocale]);
+
+  const hasSections = visibleSections.length > 0;
+  const hasMultipleSections = visibleSections.length > 1;
+
+  // Ensure activeSectionId stays valid whenever subMenu or locale changes
+  useEffect(() => {
+    if (visibleSections.length > 0) {
+      setActiveSectionId((prev) =>
+        visibleSections.some((s) => s.id === prev) ? prev : visibleSections[0].id,
+      );
+    }
+  }, [visibleSections]);
 
   // Active items list: either section-filtered (e.g. for "beds") or category items
   const currentItems = useMemo(() => {
     if (!activeData) return [];
     if (hasSections) {
-      const sec = activeData.sections.find((s) => s.id === activeSectionId) || activeData.sections[0];
+      const sec =
+        visibleSections.find((s) => s.id === activeSectionId) ||
+        visibleSections[0];
       return sec?.items || [];
     }
     return activeData.items || [];
-  }, [activeData, hasSections, activeSectionId]);
+  }, [activeData, hasSections, visibleSections, activeSectionId]);
 
   const currentParent = useMemo(() => {
     if (!activeData) return null;
     if (hasSections) {
-      const sec = activeData.sections.find((s) => s.id === activeSectionId) || activeData.sections[0];
+      const sec =
+        visibleSections.find((s) => s.id === activeSectionId) ||
+        visibleSections[0];
       return sec?.parent || activeData.parent;
     }
     return activeData.parent;
-  }, [activeData, hasSections, activeSectionId]);
+  }, [activeData, hasSections, visibleSections, activeSectionId]);
 
   // Reset hovered item when category changes
   useEffect(() => {
@@ -927,7 +1050,12 @@ export function SubmenuSplitTest() {
   }, [locale]);
 
   const getSectionTitle = (sec) => {
-    if (sec.id === "morphy") return t("nav.morphyBeds", "Wall Beds");
+    if (sec.id === "morphy") {
+      return visibleSections.some((s) => s.id === "jonas")
+        ? "MORPHY™"
+        : t("nav.morphyBeds", "Wall Beds");
+    }
+    if (sec.id === "jonas") return "Jonas";
     if (sec.id === "traditional") return t("nav.traditionalBeds", "Clearance");
     return sec.titleKey ? t(sec.titleKey, sec.title) : sec.title;
   };
@@ -978,10 +1106,10 @@ export function SubmenuSplitTest() {
               {/* ── LEFT COLUMN: Product List & All Category Link ── */}
               <div className="w-[330px] xl:w-[360px] shrink-0 border-r border-wbk-lightgrey/70 pr-5 flex flex-col justify-between">
                 <div>
-                  {/* Category Section Switcher for 'beds' */}
-                  {hasSections ? (
+                  {/* Category Section Switcher when multiple sections are visible for current locale */}
+                  {hasMultipleSections ? (
                     <div className="flex items-center gap-1.5 p-1 bg-[#F4F1EA] rounded-none mb-3">
-                      {activeData.sections.map((sec) => {
+                      {visibleSections.map((sec) => {
                         const isSecActive = activeSectionId === sec.id;
                         return (
                           <button

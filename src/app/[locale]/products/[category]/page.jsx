@@ -87,21 +87,36 @@ export default function CategoryArchivePage() {
     if (prod.isMorphy === false || prod.isMorphy === "false") return false;
     const str =
       `${prod.name || ""} ${prod.title || ""} ${prod.slug || ""} ${prod.badge || ""} ${prod.sub_category || ""} ${prod.type || ""}`.toLowerCase();
-    if (str.includes("traditional")) return false;
+    if (str.includes("traditional") || str.includes("jonas")) return false;
     if (str.includes("morphy")) return true;
     return false;
   }, []);
 
-  // Derive collection from query or category slug (defaults to Morphy for beds)
+  // Helper to reliably check if a bed product is part of the Jonas Collection
+  const isJonasBed = useCallback((prod) => {
+    if (!prod) return false;
+    if (prod.isJonas === true || prod.isJonas === "true") return true;
+    const str =
+      `${prod.name || ""} ${prod.title || ""} ${prod.slug || ""} ${prod.category || ""} ${prod.sub_category || ""} ${prod.type || ""}`.toLowerCase();
+    return str.includes("jonas");
+  }, []);
+
+  const hasJonasInLocale = useMemo(() => {
+    if (currentCategory !== "beds") return false;
+    return rawCategoryProducts.some((p) => isJonasBed(p));
+  }, [currentCategory, rawCategoryProducts, isJonasBed]);
+
+  // Derive collection from query or category slug
   const activeCollectionParam = useMemo(() => {
     const col = searchParams?.get("collection");
     if (col) return col.toLowerCase();
     const rawLower = String(rawCategory || "").toLowerCase();
     if (rawLower.includes("traditional")) return "traditional";
+    if (rawLower.includes("jonas")) return "jonas";
     if (rawLower.includes("morphy")) return "morphy";
-    if (currentCategory === "beds") return "morphy";
+    if (currentCategory === "beds") return hasJonasInLocale ? "all" : "morphy";
     return "All";
-  }, [searchParams, rawCategory, currentCategory]);
+  }, [searchParams, rawCategory, currentCategory, hasJonasInLocale]);
 
   // ── FILTER STATES ──
   const [selectedOrientation, setSelectedOrientation] = useState("All");
@@ -155,14 +170,27 @@ export default function CategoryArchivePage() {
     [t, formatPrice],
   );
 
-  // Products scoped to current collection (Morphy vs Traditional for beds)
+  // Products scoped to current collection (All Wall Beds vs MORPHY™ vs Jonas vs Clearance)
   const collectionScopedProducts = useMemo(() => {
     if (currentCategory !== "beds") return rawCategoryProducts;
     if (selectedCollection === "traditional") {
-      return rawCategoryProducts.filter((p) => !isMorphyBed(p));
+      return rawCategoryProducts.filter((p) => !isMorphyBed(p) && !isJonasBed(p));
     }
-    return rawCategoryProducts.filter((p) => isMorphyBed(p));
-  }, [rawCategoryProducts, currentCategory, selectedCollection, isMorphyBed]);
+    if (selectedCollection === "jonas") {
+      return rawCategoryProducts.filter((p) => isJonasBed(p));
+    }
+    if (selectedCollection === "morphy") {
+      return rawCategoryProducts.filter((p) => isMorphyBed(p));
+    }
+    // "all" (unified Wall Beds): MORPHY™ + Jonas (excludes Clearance)
+    return rawCategoryProducts.filter((p) => isMorphyBed(p) || isJonasBed(p));
+  }, [
+    rawCategoryProducts,
+    currentCategory,
+    selectedCollection,
+    isMorphyBed,
+    isJonasBed,
+  ]);
 
   const distinctOrientations = useMemo(() => {
     const orients = Array.from(
@@ -178,7 +206,9 @@ export default function CategoryArchivePage() {
       currentCategory === "beds"
         ? selectedCollection === "traditional"
           ? ["Classic", "Studio"]
-          : ["Classic", "Studio", "Integrated"]
+          : selectedCollection === "jonas"
+            ? []
+            : ["Classic", "Studio", "Integrated"]
         : catInfo?.subcategories || [];
     const fromProducts = collectionScopedProducts
       .map((p) => p.sub_category || p.type)
@@ -274,8 +304,12 @@ export default function CategoryArchivePage() {
       if (currentCategory === "beds") {
         if (colVal === "traditional") {
           url.searchParams.set("collection", "traditional");
-        } else {
+        } else if (colVal === "jonas") {
+          url.searchParams.set("collection", "jonas");
+        } else if (colVal === "morphy") {
           url.searchParams.set("collection", "morphy");
+        } else {
+          url.searchParams.delete("collection");
         }
       } else {
         url.searchParams.delete("collection");
@@ -290,14 +324,18 @@ export default function CategoryArchivePage() {
     const baseList = rawCategoryProducts;
 
     return baseList.filter((prod) => {
-      // Collection filter (Strict separation: MORPHY™ vs Traditional for beds)
+      // Collection filter (Strict separation: All Wall Beds / MORPHY™ / Jonas / Clearance)
       if (currentCategory === "beds") {
         const isMorphy = isMorphyBed(prod);
+        const isJonas = isJonasBed(prod);
         if (selectedCollection === "traditional") {
-          if (isMorphy) return false;
-        } else {
-          // Default for beds is MORPHY™
+          if (isMorphy || isJonas) return false;
+        } else if (selectedCollection === "jonas") {
+          if (!isJonas) return false;
+        } else if (selectedCollection === "morphy") {
           if (!isMorphy) return false;
+        } else {
+          if (!isMorphy && !isJonas) return false;
         }
       }
 
@@ -349,6 +387,7 @@ export default function CategoryArchivePage() {
     currentCategory,
     selectedCollection,
     isMorphyBed,
+    isJonasBed,
     selectedOrientation,
     selectedType,
     selectedPrice,
@@ -531,6 +570,12 @@ export default function CategoryArchivePage() {
       );
     }
     if (currentCategory === "beds") {
+      if (selectedCollection === "jonas") {
+        return "Jonas Wall Bed Collection";
+      }
+      if (selectedCollection === "all" && hasJonasInLocale) {
+        return t("nav.morphyBeds", "Wall Beds");
+      }
       const found = allDbCategories.find((c) => c.id === "morphy-beds");
       return (
         getLocalizedCategoryTitle(found, locale) ||
@@ -547,6 +592,8 @@ export default function CategoryArchivePage() {
   }, [
     isClearancePage,
     currentCategory,
+    selectedCollection,
+    hasJonasInLocale,
     t,
     catInfo,
     allDbCategories,
@@ -565,6 +612,12 @@ export default function CategoryArchivePage() {
       );
     }
     if (currentCategory === "beds") {
+      if (selectedCollection === "jonas") {
+        return "Complete ready-made wall bed cabinets featuring integrated fold-down desks, motorised remote lift, or integrated front sofas. Complete furniture unit included — mattress sold separately (max 18 cm).";
+      }
+      if (selectedCollection === "all" && hasJonasInLocale) {
+        return "Explore our complete Wall Beds range: our modular next-generation MORPHY™ collection and our all-in-one Jonas cabinet wall beds with integrated desk, electric lift, or sofa.";
+      }
       const found = allDbCategories.find((c) => c.id === "morphy-beds");
       return (
         getLocalizedCategoryDescription(found, locale) ||
@@ -584,6 +637,8 @@ export default function CategoryArchivePage() {
   }, [
     isClearancePage,
     currentCategory,
+    selectedCollection,
+    hasJonasInLocale,
     t,
     catInfo,
     allDbCategories,
@@ -797,7 +852,11 @@ export default function CategoryArchivePage() {
                         <strong className="font-semibold">
                           {selectedCollection === "traditional"
                             ? t("nav.traditionalBeds", "Clearance")
-                            : "MORPHY™"}
+                            : selectedCollection === "jonas"
+                              ? "Jonas Collection"
+                              : selectedCollection === "all" && hasJonasInLocale
+                                ? t("categories.all", "All")
+                                : "MORPHY™"}
                         </strong>
                       </span>
                       <IconChevronDown
@@ -811,18 +870,44 @@ export default function CategoryArchivePage() {
                     </button>
 
                     {activeDropdown === "collection" && (
-                      <div className="absolute top-full left-0 mt-1.5 z-50 bg-wbk-white border border-wbk-lightgrey/80 shadow-2xl p-2 min-w-[170px] rounded-none">
+                      <div className="absolute top-full left-0 mt-1.5 z-50 bg-wbk-white border border-wbk-lightgrey/80 shadow-2xl p-2 min-w-[180px] rounded-none">
+                        {hasJonasInLocale && (
+                          <button
+                            type="button"
+                            onClick={() => handleSelectCollection("all")}
+                            className={`w-full text-left px-4 py-2 text-xs font-poppins rounded-none transition-colors whitespace-nowrap cursor-pointer ${
+                              selectedCollection === "all"
+                                ? "bg-[#F4F2F0] font-semibold text-wbk-black"
+                                : "text-wbk-black hover:bg-[#FBF9F8] hover:text-wbk-green"
+                            }`}
+                          >
+                            All Wall Beds
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => handleSelectCollection("morphy")}
                           className={`w-full text-left px-4 py-2 text-xs font-poppins rounded-none transition-colors whitespace-nowrap cursor-pointer ${
-                            selectedCollection !== "traditional"
+                            selectedCollection === "morphy"
                               ? "bg-[#F4F2F0] font-semibold text-wbk-black"
                               : "text-wbk-black hover:bg-[#FBF9F8] hover:text-wbk-green"
                           }`}
                         >
                           MORPHY™
                         </button>
+                        {hasJonasInLocale && (
+                          <button
+                            type="button"
+                            onClick={() => handleSelectCollection("jonas")}
+                            className={`w-full text-left px-4 py-2 text-xs font-poppins rounded-none transition-colors whitespace-nowrap cursor-pointer ${
+                              selectedCollection === "jonas"
+                                ? "bg-[#F4F2F0] font-semibold text-wbk-black"
+                                : "text-wbk-black hover:bg-[#FBF9F8] hover:text-wbk-green"
+                            }`}
+                          >
+                            Jonas Collection
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => handleSelectCollection("traditional")}

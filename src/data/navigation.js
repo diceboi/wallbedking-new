@@ -67,7 +67,7 @@ export const ALL_NAV_ITEMS = (
           id: "morphyBeds",
           title: "Wall Beds",
           slug: "morphy-beds",
-          href: "/products/beds?collection=morphy",
+          href: "/products/beds",
           is_visible: true,
           order: 1,
           hasSubmenu: true,
@@ -208,42 +208,106 @@ const acousticBoothsSubmenu = {
   ],
 };
 
-const morphySubmenu = {
-  parent: {
-    title: "All Wall Beds",
-    titleKey: "nav.allMorphyBeds",
+const morphyCoreItems = [
+  {
+    title: "Classic MORPHY™ Bed",
     image: `${SUPABASE_STORAGE_URL}/1K/160x200-CV-MORPHY_5.webp`,
     hoverImage: `${SUPABASE_STORAGE_URL}/1K/160x200-CV-MORPHY_1-m.webp`,
-    href: "/products/beds?collection=morphy",
-    tagline: "Explore all MORPHY™ models",
-    taglineKey: "nav.allMorphyTagline",
+    href: "/products/beds/classic-morphy-bed",
+    price: "from £749",
+    tagline: "Vertical & Horizontal",
+  },
+  {
+    title: "Studio MORPHY™ Bed",
+    image: `${SUPABASE_STORAGE_URL}/1K/160x200-SV-MORPHY_5.webp`,
+    hoverImage: `${SUPABASE_STORAGE_URL}/1K/160x200-SV-MORPHY_1-m.webp`,
+    href: "/products/beds/studio-morphy-bed",
+    price: "from £999",
+    tagline: "Vertical & Horizontal",
+  },
+  {
+    title: "Integrated MORPHY™ Bed",
+    image: `${SUPABASE_STORAGE_URL}/1K/160x200-IV-MORPHY_5.webp`,
+    hoverImage: `${SUPABASE_STORAGE_URL}/1K/160x200-IV-MORPHY_1-m.webp`,
+    href: "/products/beds/integrated-morphy-bed",
+    price: "from £749",
+    tagline: "Vertical & Horizontal",
+  },
+];
+
+const morphyCoreParent = {
+  title: "All Wall Beds",
+  titleKey: "nav.allWallBeds",
+  image: `${SUPABASE_STORAGE_URL}/1K/160x200-CV-MORPHY_5.webp`,
+  hoverImage: `${SUPABASE_STORAGE_URL}/1K/160x200-CV-MORPHY_1-m.webp`,
+  href: "/products/beds",
+  tagline: "Explore all MORPHY™ models",
+  taglineKey: "nav.allMorphyTagline",
+};
+
+const jonasSubmenu = {
+  parent: {
+    title: "All Jonas Wall Beds",
+    image: `${SUPABASE_STORAGE_URL}/1K/150x200-DV-JONAS_1.webp`,
+    hoverImage: `${SUPABASE_STORAGE_URL}/1K/150x200-DV-JONAS_2.webp`,
+    href: "/products/beds?collection=jonas",
+    tagline: "Complete cabinet wall beds with desk or sofa",
   },
   items: [
     {
-      title: "Classic MORPHY™ Bed",
-      image: `${SUPABASE_STORAGE_URL}/1K/160x200-CV-MORPHY_5.webp`,
-      hoverImage: `${SUPABASE_STORAGE_URL}/1K/160x200-CV-MORPHY_1-m.webp`,
-      href: "/products/beds/classic-morphy-bed",
-      price: "from £749",
-      tagline: "Vertical & Horizontal",
+      title: "Jonas Wall Bed with Desk & Shelf",
+      image: `${SUPABASE_STORAGE_URL}/1K/150x200-DV-JONAS_1.webp`,
+      hoverImage: `${SUPABASE_STORAGE_URL}/1K/150x200-DV-JONAS_2.webp`,
+      href: "/products/beds/jonas-desk-wall-bed",
+      price: "from £1,410",
+      tagline: "4 Sizes • Desk & Shelf Included",
     },
     {
-      title: "Studio MORPHY™ Bed",
-      image: `${SUPABASE_STORAGE_URL}/1K/160x200-SV-MORPHY_5.webp`,
-      hoverImage: `${SUPABASE_STORAGE_URL}/1K/160x200-SV-MORPHY_1-m.webp`,
-      href: "/products/beds/studio-morphy-bed",
-      price: "from £999",
-      tagline: "Vertical & Horizontal",
+      title: "Jonas Electric Wall Bed with Desk",
+      image: `${SUPABASE_STORAGE_URL}/1K/150x200-EV-JONAS_1.webp`,
+      hoverImage: `${SUPABASE_STORAGE_URL}/1K/150x200-EV-JONAS_2.webp`,
+      href: "/products/beds/jonas-electric-desk-wall-bed",
+      price: "from £1,980",
+      tagline: "4 Sizes • Remote Motorised",
     },
     {
-      title: "Integrated MORPHY™ Bed",
-      image: `${SUPABASE_STORAGE_URL}/1K/160x200-IV-MORPHY_5.webp`,
-      hoverImage: `${SUPABASE_STORAGE_URL}/1K/160x200-IV-MORPHY_1-m.webp`,
-      href: "/products/beds/integrated-morphy-bed",
-      price: "from £749",
-      tagline: "Vertical & Horizontal",
+      title: "Jonas Wall Bed with Sofa",
+      image: `${SUPABASE_STORAGE_URL}/1K/150x200-SFV-JONAS_1.webp`,
+      hoverImage: `${SUPABASE_STORAGE_URL}/1K/150x200-SFV-JONAS_2.webp`,
+      href: "/products/beds/jonas-sofa-wall-bed",
+      price: "from £2,040",
+      tagline: "4 Sizes • Sofa Included",
     },
   ],
+};
+
+const morphySubmenu = {
+  parent: {
+    title: "All Wall Beds",
+    titleKey: "nav.allWallBeds",
+    image: `${SUPABASE_STORAGE_URL}/1K/160x200-CV-MORPHY_5.webp`,
+    hoverImage: `${SUPABASE_STORAGE_URL}/1K/160x200-CV-MORPHY_1-m.webp`,
+    href: "/products/beds",
+    tagline: "Explore MORPHY™ & Jonas wall bed collections",
+  },
+  sections: [
+    {
+      id: "morphy",
+      title: "MORPHY™ Collection",
+      available_locales: ALL_NAV_LOCALE_CODES,
+      parent: morphyCoreParent,
+      items: morphyCoreItems,
+    },
+    {
+      id: "jonas",
+      title: "Jonas Collection",
+      badge: "New",
+      available_locales: ["en"],
+      parent: jonasSubmenu.parent,
+      items: jonasSubmenu.items,
+    },
+  ],
+  items: morphyCoreItems,
 };
 
 const traditionalSubmenu = {
@@ -291,27 +355,35 @@ export const SUBMENU_DATA = {
       image: `${SUPABASE_STORAGE_URL}/1K/160x200-CV-MORPHY_5.webp`,
       hoverImage: `${SUPABASE_STORAGE_URL}/1K/160x200-CV-MORPHY_1-m.webp`,
       href: "/products/beds",
-      tagline: "Explore complete MORPHY™ & Clearance collections",
+      tagline: "Explore complete MORPHY™, Jonas & Clearance collections",
     },
     sections: [
       {
         id: "morphy",
-        title: "Wall Beds",
-        titleKey: "nav.morphyBeds",
-        badge: "New Generation",
-        parent: morphySubmenu.parent,
-        items: morphySubmenu.items,
+        title: "MORPHY™ Collection",
+        available_locales: ALL_NAV_LOCALE_CODES,
+        parent: morphyCoreParent,
+        items: morphyCoreItems,
+      },
+      {
+        id: "jonas",
+        title: "Jonas Collection",
+        badge: "New",
+        available_locales: ["en"],
+        parent: jonasSubmenu.parent,
+        items: jonasSubmenu.items,
       },
       {
         id: "traditional",
         title: "Clearance",
         titleKey: "nav.traditionalBeds",
         badge: "%",
+        available_locales: UK_EU_NAV_LOCALE_CODES,
         parent: traditionalSubmenu.parent,
         items: traditionalSubmenu.items,
       },
     ],
-    items: [...morphySubmenu.items, ...traditionalSubmenu.items],
+    items: [...morphyCoreItems, ...jonasSubmenu.items, ...traditionalSubmenu.items],
   },
   sofas: {
     parent: {

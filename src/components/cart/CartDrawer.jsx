@@ -434,7 +434,7 @@ export function CartDrawer() {
                 <div className="pt-2 flex items-center justify-center gap-4 text-[10px] text-wbk-brown border-t border-wbk-lightgrey/40">
                   <div className="flex items-center gap-1">
                     <IconShieldCheck size={13} className="text-wbk-gold" />
-                    <span>{t("cart.warrantyBadge", "30-Yr Warranty")}</span>
+                    <span>{t("cart.warrantyBadge", "Product Warranty")}</span>
                   </div>
                   <span>•</span>
                   <div className="flex items-center gap-1">

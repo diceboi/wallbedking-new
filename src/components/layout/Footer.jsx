@@ -13,7 +13,7 @@ import { isNavItemAvailableInLocale } from "@/data/navigation";
 
 const FOOTER_LINKS = {
   Products: [
-    { label: "MORPHY™ Beds",     href: "/products/beds?collection=morphy", id: "morphyBeds" },
+    { label: "Wall Beds",        href: "/products/beds", id: "morphyBeds" },
     { label: "Clearance",        href: "/products/beds?collection=traditional", id: "traditionalBeds" },
     { label: "Cabinets",         href: "/products/cabinets", id: "cabinets" },
     { label: "Mattresses",       href: "/products/mattresses", id: "mattresses" },

@@ -113,18 +113,24 @@ export function normalizeLocale(locale) {
 export function formatPrice(amount, locale = DEFAULT_LOCALE) {
   const normLocale = normalizeLocale(locale);
   const market = MARKETS[normLocale] || MARKETS.en;
-  const num = Number(amount) || 0;
+  const rawNum = Number(amount) || 0;
+  // Round to 2 decimals; show 2 decimal places whenever fractional (e.g. £809.10 instead of £809.1 — DEV7)
+  const num = Math.round(rawNum * 100) / 100;
+  const hasCents = !Number.isInteger(num);
+  const fmtOpts = hasCents
+    ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+    : { maximumFractionDigits: 0 };
 
   if (market.currency === "GBP") {
-    return `£${num.toLocaleString("en-GB")}`;
+    return `£${num.toLocaleString("en-GB", fmtOpts)}`;
   }
 
   if (market.currency === "USD") {
-    return `$${num.toLocaleString("en-US")}`;
+    return `$${num.toLocaleString("en-US", fmtOpts)}`;
   }
 
-  // European format: 799 € or €799
-  return `${num.toLocaleString("de-DE")} €`;
+  // European format: 799 € or 809,10 €
+  return `${num.toLocaleString("de-DE", fmtOpts)} €`;
 }
 
 /**

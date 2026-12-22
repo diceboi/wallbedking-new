@@ -183,7 +183,7 @@
     "promoCode": "Código de descuento",
     "apply": "Aplicar",
     "continueShopping": "Seguir Comprando",
-    "warrantyBadge": "Garantía de por Vida",
+    "warrantyBadge": "Garantía de Producto",
     "sslBadge": "SSL Encriptado",
     "klarnaBadge": "Klarna disponible",
     "frontSofa": "+ Sofá Delantero",
@@ -551,7 +551,11 @@
     "rangeLabel": "Gama",
     "loadMore": "Cargar más opiniones (+24)",
     "showAll": "Mostrar todo",
-    "allReviewsCount": "opiniones"
+    "allReviewsCount": "opiniones",
+    "storeReviewsLabel": "Reseñas de la Tienda WallBedKing",
+    "storeReviewsHeading": "Valoraciones verificadas de clientes de WallBedKing",
+    "storeReviewsNote": "Las valoraciones mostradas reflejan opiniones verificadas sobre la tienda WallBedKing en general (Google y clientes verificados), no estadísticas individuales por modelo.",
+    "readStoreReviews": "Leer reseñas"
   },
   "morphy": {
     "featuresBadge": "Innovaciones y Características",
@@ -575,11 +579,13 @@
     "warrantyBadge": "Calidad",
     "warrantyTitle": "Garantía de por vida y calidad sostenible",
     "warrantyDesc": "Ingeniería alemana de precisión y garantía de por vida en elementos estructurales.",
-    "modulesSoonBadge": "Próximos módulos",
+    "modulesSoonBadge": "Módulos y Complementos",
     "modulesSoonTitle": "Eleva tu experiencia Morphy",
-    "modulesSoonDesc": "Nuevos módulos de sofá, escritorios y almacenamiento inteligente llegarán muy pronto.",
+    "modulesSoonDesc": "Personalice su cama abatible MORPHY™ según su estilo de vida. Nuestro módulo de sofá frontal integrado ya está disponible para pedir junto con su cama, además de soluciones de escritorio y almacenaje.",
     "faqBadge": "¿Preguntas?",
-    "faqTitle": "Preguntas Frecuentes"
+    "faqTitle": "Preguntas Frecuentes",
+    "modulesBadge": "Módulos y Complementos",
+    "modulesAvailableDesc": "Personalice su cama abatible MORPHY™ según su estilo de vida. Nuestro módulo de sofá frontal integrado ya está disponible para pedir junto con su cama, además de soluciones de escritorio y almacenaje."
   },
   "about": {
     "title": "Camas Abatibles de Precisión para la Vida Moderna",
@@ -890,8 +896,8 @@
     "sec3Condition": "Los artículos deben devolverse en buen estado para su venta. El embalaje faltante o abierto no es un problema.",
     "sec3ArrangeLabel": "Organizar una devolución:",
     "sec3Arrange": "Póngase en contacto con nuestro equipo de asistencia en {{EMAIL}} antes de enviar cualquier devolución.",
-    "sec4Title": "4. Garantía de mecanismo de por vida",
-    "sec4P1": "Wall Bed King ofrece una garantía de por vida sin precedentes en todos los mecanismos de estructura de cama, incluidos el chasis de acero de gran calibre, los soportes pivotantes y los pistones de gas, contra defectos de material o fabricación.",
+    "sec4Title": "4. Garantía de Producto",
+    "sec4P1": "Las camas abatibles MORPHY™ cuentan con garantía de por vida. En los modelos MORPHY™ Integrated, la garantía de por vida cubre únicamente los componentes metálicos, mientras que el armario tiene 1 año de garantía. Todos los demás productos — incluidas camas Essential, mesas inteligentes, cabinas Sileopod, Moonchair, colchones y armarios — tienen 1 año de garantía frente a defectos de fabricación.",
     "sec4P2": "Esta garantía no cubre el desgaste normal de los acabados de madera, los daños causados por una instalación incorrecta, la superación de las capacidades de carga estructural o las modificaciones no autorizadas de la estructura.",
     "sec5Title": "5. Entrega e inspección",
     "sec5P1": "Los plazos de entrega dependen de la opción seleccionada al realizar el pedido (Económico, Estándar, Exprés o Recogida en tienda). Si bien hacemos todo lo posible para entregar dentro de los plazos estimados, las fechas no pueden garantizarse debido a la logística de los transportistas.",

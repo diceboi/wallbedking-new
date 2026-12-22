@@ -45,21 +45,21 @@ const PILLARS_EN = [
     number: "04",
     title: "Everyday Orthopedic Comfort",
     description:
-      "Unlike temporary sofa beds, our beds feature genuine sprung birch slats and accept luxury standard mattresses up to 30cm thick. Built for 365 nights of restorative sleep a year.",
+      "Unlike temporary sofa beds, our beds feature genuine sprung beech slats and accept luxury standard mattresses up to 30cm thick. Built for 365 nights of restorative sleep a year.",
     icon: IconSparkles,
   },
   {
     number: "05",
-    title: "24 Size & Orientation Choices",
+    title: "19 sizes, vertical or horizontal",
     description:
-      "From compact Single (76x190cm) to expansive Super King (180x200cm), in both Vertical and Horizontal orientations. Whatever your room dimensions, we have the exact fit.",
+      "From Small Single (76 × 190 cm) to Super King XXL (200 × 200 cm), with vertical and horizontal models. Whatever your room, there is a size that fits.",
     icon: IconRuler2,
   },
   {
     number: "06",
     title: "Uncompromising Value For Money",
     description:
-      "By eliminating dealership markups and wholesale commissions, we deliver industrial-grade wall beds from £419 that outperform systems costing over £2,500 elsewhere.",
+      "By selling directly, without dealer markups, we deliver industrial-grade wall beds at factory-direct prices.",
     icon: IconScale,
   },
   {
@@ -118,14 +118,14 @@ const PILLARS_FR = [
     number: "04",
     title: "Confort orthopédique au quotidien",
     description:
-      "Bien supérieur à un clic-clac ou canapé-lit, notre sommier à lattes cintrées en bouleau accueille des matelas jusqu'à 30 cm pour 365 nuits de sommeil réparateur par an.",
+      "Bien supérieur à un clic-clac ou canapé-lit, notre sommier à lattes cintrées en hêtre accueille des matelas jusqu'à 30 cm pour 365 nuits de sommeil réparateur par an.",
     icon: IconSparkles,
   },
   {
     number: "05",
-    title: "24 dimensions & orientations",
+    title: "19 dimensions, vertical ou horizontal",
     description:
-      "Du lit simple compact (80x200 cm) au grand King (180x200 cm), en version verticale ou horizontale. Quelle que soit votre pièce, nous avons la dimension idéale.",
+      "Du format Small Single (76 × 190 cm) au Super King XXL (200 × 200 cm), en version verticale ou horizontale. Quelle que soit votre pièce, nous avons la dimension idéale.",
     icon: IconRuler2,
   },
   {
@@ -191,21 +191,21 @@ const PILLARS_ES = [
     number: "04",
     title: "Confort ortopédico diario",
     description:
-      "A diferencia de los sofás cama temporales, nuestras camas cuentan con auténticas lamas de abeto curvadas y admiten colchones de hasta 30 cm de grosor. Diseñadas para 365 noches de descanso al año.",
+      "A diferencia de los sofás cama temporales, nuestras camas cuentan con auténticas lamas de haya curvadas y admiten colchones de hasta 30 cm de grosor. Diseñadas para 365 noches de descanso al año.",
     icon: IconSparkles,
   },
   {
     number: "05",
-    title: "24 medidas y orientaciones",
+    title: "19 medidas, vertical u horizontal",
     description:
-      "Desde individual compacta (80x200 cm) hasta King (180x200 cm), en orientaciones vertical y horizontal. Sean cuales sean las dimensiones de su habitación, tenemos la medida exacta.",
+      "Desde Small Single (76 × 190 cm) hasta Super King XXL (200 × 200 cm), en orientaciones vertical y horizontal. Sean cuales sean las dimensiones de su habitación, tenemos la medida exacta.",
     icon: IconRuler2,
   },
   {
     number: "06",
     title: "Relación calidad-precio insuperable",
     description:
-      "Al eliminar intermediarios y márgenes de distribución, ofrecemos camas abatibles de calidad industrial que superan con creces a sistemas que cuestan más de 2.500 € en otros lugares.",
+      "Al vender directamente, sin márgenes de distribuidores, ofrecemos camas abatibles de calidad industrial a precios directos de fábrica.",
     icon: IconScale,
   },
   {
@@ -309,7 +309,7 @@ export default function AboutPage() {
                 {t("about.storyP1", "Modern living spaces—whether in London apartments, regional family homes, or contemporary studios—are more multifunctional than ever. Yet conventional beds permanently consume over 80% of floor space in bedrooms, guest rooms, and home offices.")}
               </p>
               <p className="text-sm sm:text-base text-wbk-brown leading-relaxed">
-                {t("about.storyP2", "Wall Bed King was founded to disrupt this dilemma. By manufacturing our own cold-rolled steel mechanisms and pairing them with counterbalanced gas struts and sprung birch wood slats, we eliminated the clunky, heavy springs and flimsy frames of yesterday. The result is an effortless, feather-light foldaway bed engineered for decades of daily use.")}
+                {t("about.storyP2", "Wall Bed King was founded to disrupt this dilemma. By manufacturing our own cold-rolled steel mechanisms and pairing them with counterbalanced gas struts and sprung beech wood slats, we eliminated the clunky, heavy springs and flimsy frames of yesterday. The result is an effortless, feather-light foldaway bed engineered for decades of daily use.")}
               </p>
               <div className="pt-2">
                 <Link

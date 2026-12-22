@@ -111,12 +111,12 @@ export default function TermsPage() {
 
           <section className="space-y-3">
             <h2 className="font-new-york text-xl sm:text-2xl text-wbk-black">
-              {t("terms.sec4Title", "4. Lifetime Mechanism Warranty")}
+              {t("terms.sec4Title", "4. Product Warranty")}
             </h2>
             <p>
               {t(
                 "terms.sec4P1",
-                "Wall Bed King provides an unprecedented Lifetime Warranty on all bed frame mechanisms, including the heavy-gauge steel chassis, pivot brackets, and gas piston struts against material or manufacturing defects."
+                "MORPHY™ wall beds come with a lifetime warranty. For MORPHY™ Integrated models, the lifetime warranty covers only the metal components, while the cabinet carries a 1-year warranty. All other products — including Essential and Jonas wall beds, smart tables, Sileopod acoustic booths, Moonchair, mattresses, and cabinets — come with a 1-year warranty against manufacturing defects."
               )}
             </p>
             <p>

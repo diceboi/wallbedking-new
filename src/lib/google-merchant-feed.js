@@ -330,7 +330,12 @@ export async function getGoogleFeedItems(countryConfig, baseUrl = "https://www.w
     const hasValidGtin = gtin.length >= 8 && gtin.length <= 14;
 
     // Optional & Storefront-matched attributes:
-    const itemGroupId = p.parent_sku || p.model_code || (p.orientation && p.type ? `wbk-${p.orientation}-${p.type}`.toLowerCase() : null);
+    const itemGroupId =
+      p.parent_sku ||
+      p.model_code ||
+      (p.orientation && p.type
+        ? `wbk-${p.orientation}-${p.type}`.toLowerCase().replace(/\s+/g, "-")
+        : null);
     const googleProductCategory = getGoogleProductCategory(p.parent_category);
     const weight = Number(p.weight) || 0;
     const shippingWeight = weight > 0 ? `${weight} kg` : null;

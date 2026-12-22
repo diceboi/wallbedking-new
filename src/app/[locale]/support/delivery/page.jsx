@@ -57,7 +57,7 @@ export default function DeliveryPage() {
       defaultTimeline: t("support.tierStandardTimeline", "1 – 3 Weeks"),
       description: t(
         "support.tierStandardDesc",
-        "Accelerate transit and receive your wall bed within 1 to 3 weeks."
+        "Standard delivery costs £59 and takes 1–3 weeks."
       ),
       features: [
         t("support.tierStandardF1", "Priority warehouse staging"),
@@ -76,7 +76,7 @@ export default function DeliveryPage() {
       ),
       features: [
         t("support.tierExpressF1", "Same-day or next-day warehouse pick"),
-        t("support.tierExpressF2", "Express business day delivery"),
+        t("support.tierExpressF2", "Express delivery costs £79 and arrives within 7 working days."),
         t("support.tierExpressF3", "Real-time courier tracking link"),
         t("support.tierExpressF4", "Priority handling from dispatch to door"),
       ],
@@ -139,7 +139,7 @@ export default function DeliveryPage() {
     {
       step: "01",
       title: t("support.pStep1Title", "Order Staged & Quality Checked"),
-      desc: t("support.pStep1Desc", "Every steel mechanism, spring-loaded piston assembly, and beech slat bundle is inspected before packing in heavy-duty cartons."),
+      desc: t("support.pStep1Desc", "Every steel mechanism, gas piston and set of beech slats is checked before packing."),
     },
     {
       step: "02",
@@ -181,7 +181,7 @@ export default function DeliveryPage() {
               {t("support.deliveryHeading", "Delivery options tailored to your schedule")}
             </h1>
             <p className="mt-4 text-sm sm:text-base text-wbk-brown leading-relaxed font-light">
-              {t("support.deliverySubtitle", "From free economy delivery to rapid 2–5 day express dispatch, we ensure your space-saving wall bed arrives safely, securely, and on time.")}
+              {t("support.deliverySubtitle", "Delivery options range from free mainland delivery to express delivery within 7 working days.")}
             </p>
           </div>
         </Container>

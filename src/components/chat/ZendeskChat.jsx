@@ -35,8 +35,11 @@ export function ZendeskChat() {
   const { locale } = useLocale();
   const pathname = usePathname();
 
-  // Don't render chat widget in admin dashboard
+  // Don't render chat widget in admin dashboard or checkout/cart flows (DEV8)
   const isAdmin = pathname?.startsWith("/admin");
+  const isCheckoutOrCart = Boolean(
+    pathname && /\/(checkout|cart)(\/|$)/.test(pathname)
+  );
 
   // Detect single product detail page: e.g. /[locale]/products/[category]/[product]
   const isProductPage = Boolean(
@@ -114,6 +117,14 @@ export function ZendeskChat() {
             }
           }
 
+          // Hide Help button completely on checkout & cart so it never covers payment buttons (DEV8)
+          if (isCheckoutOrCart) {
+            window.$zopim.livechat.button?.hide?.();
+            window.$zopim.livechat.window?.hide?.();
+          } else {
+            window.$zopim.livechat.button?.show?.();
+          }
+
           // Adjust vertical offset on product pages so it sits above the sticky Add to Cart bar
           if (window.$zopim.livechat.button?.setOffsetVertical) {
             window.$zopim.livechat.button.setOffsetVertical(isProductPage ? 112 : 15);
@@ -126,20 +137,36 @@ export function ZendeskChat() {
         // Zopim not ready yet
       }
     });
-  }, [locale, isAdmin, isProductPage]);
+  }, [locale, isAdmin, isProductPage, isCheckoutOrCart]);
 
   if (isAdmin) return null;
 
   return (
     <>
-      {/* 
-        On product pages, the persistent bottom Add to Cart bar occupies the bottom area.
-        Elevate the chat launcher widget cleanly above it on both mobile and desktop/small screens.
-      */}
-      {isProductPage && (
-        <style
-          dangerouslySetInnerHTML={{
-            __html: `
+      {/* Hide Help widget in checkout/cart; slightly scale down launcher so it doesn't obscure content (DEV8) */}
+      <style
+        dangerouslySetInnerHTML={{
+          __html: isCheckoutOrCart
+            ? `
+              #launcher,
+              iframe#launcher,
+              .zEWidget-launcher,
+              div[class*="zopim"] {
+                display: none !important;
+                visibility: hidden !important;
+                pointer-events: none !important;
+              }
+            `
+            : `
+              #launcher,
+              iframe#launcher,
+              .zEWidget-launcher {
+                transform: scale(0.86);
+                transform-origin: bottom right;
+              }
+              ${
+                isProductPage
+                  ? `
               #launcher,
               iframe#launcher,
               .zEWidget-launcher,
@@ -154,11 +181,12 @@ export function ZendeskChat() {
                 div[class*="zopim"]:not([class*="window"]) {
                   bottom: 112px !important;
                 }
+              }`
+                  : ""
               }
             `,
-          }}
-        />
-      )}
+        }}
+      />
 
       <Script
         id="zopim-chat-loader"

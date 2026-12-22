@@ -286,7 +286,7 @@ export async function validateOrderTotals(
         const { data } = await supabaseAdmin
           .from("products")
           .select(
-            "id, sku, slug, name, category, parent_category, width, length, orientation, price_gbp, price_euro, price_usd, sale_price_gbp, sale_price_euro, sale_price_usd, sale_percent, sale_fix_gbp, sale_fix_euro, sale_fix_usd, stock, visibility",
+            "id, sku, slug, name, category, parent_category, width, length, orientation, price_gbp, price_euro, price_usd, sale_price_gbp, sale_price_euro, sale_price_usd, sale_percent, sale_fix_gbp, sale_fix_euro, sale_fix_usd, stock, visibility, available_locales",
           )
           .or(orClauses.join(","))
           .maybeSingle();
@@ -586,11 +586,23 @@ export async function validateOrderTotals(
       prodSource.stock !== null &&
       Number(prodSource.stock) <= 0;
 
-    // A product is out of stock if its stock is 0 (or if hidden with 0 stock).
+    const isUnavailableInLocale = Boolean(
+      prodSource &&
+      Array.isArray(prodSource.available_locales) &&
+      prodSource.available_locales.length > 0 &&
+      targetLocale &&
+      !prodSource.available_locales.some(
+        (l) => String(l).toLowerCase() === String(targetLocale).toLowerCase(),
+      ),
+    );
+
+    // A product is out of stock if its stock is 0 (or if hidden with 0 stock, or unavailable in target storefront locale).
     // Test products (and unlisted items with stock > 0) are always buyable.
-    const isOutOfStock = isTestProduct
-      ? Boolean(isStockZero)
-      : Boolean(isStockZero || (isHidden && isStockZero));
+    const isOutOfStock = isUnavailableInLocale
+      ? true
+      : isTestProduct
+        ? Boolean(isStockZero)
+        : Boolean(isStockZero || (isHidden && isStockZero));
 
     const resolvedSku = item.sku || prodSource?.sku || item.options?.sku || "";
 
@@ -610,6 +622,7 @@ export async function validateOrderTotals(
       options: normalizedOptions,
       itemTotal,
       isOutOfStock,
+      isUnavailableInLocale,
       stock: prodSource?.stock ?? null,
     });
   }

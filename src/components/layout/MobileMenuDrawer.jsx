@@ -129,6 +129,25 @@ export function MobileMenuDrawer() {
       ]
     : null;
 
+  const normLocale = String(locale || "en").toLowerCase();
+  const visibleMobileSections = useMemo(() => {
+    if (!activeCategoryData?.sections) return [];
+    return activeCategoryData.sections.filter(
+      (sec) =>
+        !Array.isArray(sec.available_locales) ||
+        sec.available_locales.includes(normLocale),
+    );
+  }, [activeCategoryData, normLocale]);
+
+  const mobileSingleParent =
+    visibleMobileSections.length === 1
+      ? visibleMobileSections[0].parent || activeCategoryData?.parent
+      : activeCategoryData?.parent;
+  const mobileSingleItems =
+    visibleMobileSections.length > 0
+      ? visibleMobileSections.flatMap((sec) => sec.items || [])
+      : activeCategoryData?.items || [];
+
   return (
     <AnimatePresence>
       {isMobileOpen && (
@@ -418,200 +437,81 @@ export function MobileMenuDrawer() {
                     transition={pageTransition}
                     className="flex flex-col divide-y divide-wbk-lightgrey/70"
                   >
-                    {/* Category Title & View All (for categories without sections) */}
-                    {!activeCategoryData?.sections &&
-                      activeCategoryData?.parent && (
+                    {/* Flat list of all locale-visible items (e.g. MORPHY™ followed by Jonas on UK) */}
+                    {mobileSingleItems?.map((item, idx) => {
+                      const itemTitle = item.titleKey
+                        ? t(item.titleKey, item.title)
+                        : item.title;
+                      const formattedPrice = getSubmenuItemPrice(item);
+
+                      return (
                         <Link
-                          href={localizedHref(activeCategoryData.parent.href)}
+                          key={idx}
+                          href={localizedHref(item.href)}
                           onClick={closeMobileMenu}
-                          className="flex items-center gap-3 p-3 bg-[#F4F2F0] hover:bg-[#E4E0DE] transition-colors"
+                          className="flex items-center gap-3 p-3 bg-wbk-white hover:bg-[#FBF9F8] transition-colors group"
                         >
-                          <div className="w-12 h-12 shrink-0 bg-white border border-wbk-lightgrey/60 p-1 flex items-center justify-center">
+                          <div className="w-12 h-12 shrink-0 bg-[#F4F2F0] border border-wbk-lightgrey/50 p-1 flex items-center justify-center">
                             <Image
-                              src={activeCategoryData.parent.image}
-                              alt={
-                                activeCategoryData.parent.titleKey
-                                  ? t(
-                                      activeCategoryData.parent.titleKey,
-                                      activeCategoryData.parent.title,
-                                    )
-                                  : activeCategoryData.parent.title
-                              }
+                              src={item.image}
+                              alt={itemTitle}
                               width={42}
                               height={42}
-                              className="object-contain"
+                              className="object-contain group-hover:scale-105 transition-transform duration-200"
                             />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <span className="text-[10px] uppercase font-semibold tracking-wider text-wbk-gold block">
-                              {t("common.allModels", "All Models")}
-                            </span>
-                            <span className="text-xs font-semibold text-wbk-black truncate block">
-                              {activeCategoryData.parent.titleKey
-                                ? t(
-                                    activeCategoryData.parent.titleKey,
-                                    activeCategoryData.parent.title,
-                                  )
-                                : activeCategoryData.parent.title}
-                            </span>
+                            <div className="text-xs font-medium text-wbk-black group-hover:text-wbk-green transition-colors leading-snug">
+                              {itemTitle}
+                            </div>
+                            {formattedPrice && (
+                              <div className="text-[11px] font-semibold text-wbk-black mt-0.5 font-poppins">
+                                {formattedPrice}
+                              </div>
+                            )}
                           </div>
                           <IconChevronRight
-                            size={16}
-                            className="text-wbk-brown"
+                            size={14}
+                            className="text-wbk-brown group-hover:text-wbk-green group-hover:translate-x-0.5 transition-all"
                           />
                         </Link>
-                      )}
+                      );
+                    })}
 
-                    {/* Subcategories list or sections */}
-                    {activeCategoryData?.sections ? (
-                      <div className="flex flex-col divide-y divide-wbk-lightgrey/70">
-                        {activeCategoryData.sections.map((section) => (
-                          <div
-                            key={section.id || section.title}
-                            className="flex flex-col"
-                          >
-                            <div className="px-3.5 py-2 bg-[#F4F2F0] flex items-center justify-between border-b border-wbk-lightgrey/50">
-                              <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-wbk-black">
-                                {section.title}
-                              </span>
-                              {section.badge && (
-                                <span className="px-1.5 py-0.5 rounded bg-wbk-gold/15 text-wbk-black text-[9px] font-semibold uppercase">
-                                  {section.badge}
-                                </span>
-                              )}
-                            </div>
-
-                            {/* Section parent overview link */}
-                            {section.parent && (
-                              <Link
-                                href={localizedHref(section.parent.href)}
-                                onClick={closeMobileMenu}
-                                className="flex items-center gap-3 p-3 bg-[#FAF8F6] border-b border-wbk-lightgrey/50 hover:bg-[#F4F2F0] transition-colors group"
-                              >
-                                <div className="w-11 h-11 shrink-0 bg-white border border-wbk-lightgrey/60 p-1 flex items-center justify-center">
-                                  <Image
-                                    src={section.parent.image}
-                                    alt={
-                                      section.parent.titleKey
-                                        ? t(
-                                            section.parent.titleKey,
-                                            section.parent.title,
-                                          )
-                                        : section.parent.title
-                                    }
-                                    width={38}
-                                    height={38}
-                                    className="object-contain"
-                                  />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                  <span className="text-[9px] uppercase font-semibold tracking-wider text-wbk-gold block">
-                                    {t(
-                                      "nav.categoryOverview",
-                                      "Category Overview",
-                                    )}
-                                  </span>
-                                  <span className="text-xs font-semibold text-wbk-black group-hover:text-wbk-green transition-colors truncate block">
-                                    {section.parent.titleKey
-                                      ? t(
-                                          section.parent.titleKey,
-                                          section.parent.title,
-                                        )
-                                      : section.parent.title}
-                                  </span>
-                                </div>
-                                <IconChevronRight
-                                  size={14}
-                                  className="text-wbk-brown group-hover:text-wbk-green"
-                                />
-                              </Link>
-                            )}
-
-                            <div className="divide-y divide-wbk-lightgrey/50">
-                              {section.items?.map((item, idx) => {
-                                const itemTitle = item.titleKey
-                                  ? t(item.titleKey, item.title)
-                                  : item.title;
-                                const formattedPrice =
-                                  getSubmenuItemPrice(item);
-
-                                return (
-                                  <Link
-                                    key={idx}
-                                    href={localizedHref(item.href)}
-                                    onClick={closeMobileMenu}
-                                    className="flex items-center gap-3 p-3 bg-wbk-white hover:bg-[#FBF9F8] transition-colors group"
-                                  >
-                                    <div className="w-12 h-12 shrink-0 bg-[#F4F2F0] border border-wbk-lightgrey/50 p-1 flex items-center justify-center">
-                                      <Image
-                                        src={item.image}
-                                        alt={itemTitle}
-                                        width={42}
-                                        height={42}
-                                        className="object-contain group-hover:scale-105 transition-transform duration-200"
-                                      />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                      <div className="text-xs font-medium text-wbk-black group-hover:text-wbk-green transition-colors leading-snug">
-                                        {itemTitle}
-                                      </div>
-                                      {formattedPrice && (
-                                        <div className="text-[11px] font-semibold text-wbk-black mt-0.5 font-poppins">
-                                          {formattedPrice}
-                                        </div>
-                                      )}
-                                    </div>
-                                    <IconChevronRight
-                                      size={14}
-                                      className="text-wbk-brown group-hover:text-wbk-green group-hover:translate-x-0.5 transition-all"
-                                    />
-                                  </Link>
-                                );
-                              })}
-                            </div>
+                    {/* "All ..." button card at the very end (no image, black pill CTA) */}
+                    {mobileSingleParent && (
+                      <div className="p-4 bg-[#F4F2F0]">
+                        <Link
+                          href={localizedHref(mobileSingleParent.href)}
+                          onClick={closeMobileMenu}
+                          className="group flex flex-col items-start gap-3 w-full"
+                        >
+                          <div>
+                            <span className="text-[10px] uppercase font-semibold tracking-wider text-wbk-gold block">
+                              {t("nav.categoryOverview", "Category Overview")}
+                            </span>
+                            <span className="font-new-york text-lg text-wbk-black block mt-0.5">
+                              {mobileSingleParent.titleKey
+                                ? t(
+                                    mobileSingleParent.titleKey,
+                                    mobileSingleParent.title,
+                                  )
+                                : mobileSingleParent.title}
+                            </span>
                           </div>
-                        ))}
+                          <span className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-wbk-black text-wbk-white group-hover:bg-wbk-green group-hover:text-wbk-black text-[11px] font-semibold uppercase tracking-wider transition-colors">
+                            <span>
+                              {mobileSingleParent.titleKey
+                                ? t(
+                                    mobileSingleParent.titleKey,
+                                    mobileSingleParent.title,
+                                  )
+                                : mobileSingleParent.title}
+                            </span>
+                            <IconChevronRight size={14} />
+                          </span>
+                        </Link>
                       </div>
-                    ) : (
-                      activeCategoryData?.items?.map((item, idx) => {
-                        const itemTitle = item.titleKey
-                          ? t(item.titleKey, item.title)
-                          : item.title;
-                        const formattedPrice = getSubmenuItemPrice(item);
-
-                        return (
-                          <Link
-                            key={idx}
-                            href={localizedHref(item.href)}
-                            onClick={closeMobileMenu}
-                            className="flex items-center gap-3 p-3 bg-wbk-white hover:bg-[#FBF9F8] transition-colors group"
-                          >
-                            <div className="w-12 h-12 shrink-0 bg-[#F4F2F0] border border-wbk-lightgrey/50 p-1 flex items-center justify-center">
-                              <Image
-                                src={item.image}
-                                alt={itemTitle}
-                                width={42}
-                                height={42}
-                                className="object-contain group-hover:scale-105 transition-transform duration-200"
-                              />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="text-xs font-medium text-wbk-black group-hover:text-wbk-green transition-colors leading-snug">
-                                {itemTitle}
-                              </div>
-                              {formattedPrice && (
-                                <div className="text-[11px] font-semibold text-wbk-black mt-0.5 font-poppins">
-                                  {formattedPrice}
-                                </div>
-                              )}
-                            </div>
-                            <IconChevronRight
-                              size={14}
-                              className="text-wbk-brown group-hover:text-wbk-green group-hover:translate-x-0.5 transition-all"
-                            />
-                          </Link>
-                        );
-                      })
                     )}
                   </motion.div>
                 )}
