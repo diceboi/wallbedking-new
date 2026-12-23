@@ -203,6 +203,12 @@ function getSalePriceEffectiveDate(campaign, now = new Date()) {
 export async function getGoogleFeedItems(countryConfig, baseUrl = "https://www.wallbedking.com") {
   const { locale, currency } = countryConfig;
   const now = new Date();
+  const isLocalBase = /localhost|127\.0\.0\.1|vercel\.app/i.test(baseUrl || "");
+  const effectiveBaseUrl = isLocalBase
+    ? baseUrl.replace(/\/+$/, "")
+    : String(locale || "en").toLowerCase() === "en"
+      ? "https://wallbedking.co.uk"
+      : "https://www.wallbedking.com";
 
   // 1. Fetch live products and active public promotional campaigns in parallel
   const [rawCatalog, allCampaigns] = await Promise.all([
@@ -225,9 +231,14 @@ export async function getGoogleFeedItems(countryConfig, baseUrl = "https://www.w
   const items = [];
 
   for (const p of catalog) {
-    // 2. Strict Public / Visibility filter
+    // 2. Strict Public / Visibility & non-test filter
     const visibility = String(p.visibility || "").toLowerCase().trim();
+    const isTestProduct =
+      p.id === 235 ||
+      p.id === 236 ||
+      /\btest\s*product\b/i.test(p.name || "");
     if (
+      isTestProduct ||
       visibility === "hidden" ||
       p.visibility === false ||
       p.is_visible === false ||
@@ -259,16 +270,16 @@ export async function getGoogleFeedItems(countryConfig, baseUrl = "https://www.w
       `${title} by WallBedKing - High quality space saving furniture.`
     );
 
-    // Link: Full canonical product URL
+    // Link: Full canonical product URL (using proper .co.uk / .com origin)
     const relativeUrl = getStorefrontProductUrl(p, locale);
     const link = relativeUrl.startsWith("http")
       ? relativeUrl
-      : `${baseUrl}${relativeUrl.startsWith("/") ? "" : "/"}${relativeUrl}`;
+      : `${effectiveBaseUrl}${relativeUrl.startsWith("/") ? "" : "/"}${relativeUrl}`;
 
     // Image Link: Main product image
     let imageLink = p.image || (Array.isArray(p.product_images) && p.product_images[0]) || "";
     if (imageLink && !imageLink.startsWith("http")) {
-      imageLink = `${baseUrl}${imageLink.startsWith("/") ? "" : "/"}${imageLink}`;
+      imageLink = `${effectiveBaseUrl}${imageLink.startsWith("/") ? "" : "/"}${imageLink}`;
     }
     if (!imageLink) {
       // Products without image are invalid in Google Merchant Center
@@ -282,7 +293,7 @@ export async function getGoogleFeedItems(countryConfig, baseUrl = "https://www.w
         if (!img || img === imageLink) continue;
         const fullImg = img.startsWith("http")
           ? img
-          : `${baseUrl}${img.startsWith("/") ? "" : "/"}${img}`;
+          : `${effectiveBaseUrl}${img.startsWith("/") ? "" : "/"}${img}`;
         if (!additionalImages.includes(fullImg)) {
           additionalImages.push(fullImg);
         }

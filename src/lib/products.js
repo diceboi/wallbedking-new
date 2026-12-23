@@ -2,6 +2,8 @@ import { supabase } from "@/lib/supabase";
 import {
   ALL_PRODUCTS,
   RAW_CATALOG,
+  TABLES_CATALOG_VARIANTS,
+  TABLES_FLAGSHIP_LIST,
   findProductBySlug,
   getProductVariants,
 } from "@/data/products";
@@ -485,7 +487,12 @@ export function getStorefrontProductUrl(p, locale = null, options = {}) {
           ? `${Math.round(minDim / 10)}x${Math.round(maxDim / 10)}`
           : p.sizeSlug || null;
 
-      targetUrl = `${prefix}/products/beds/${flagshipSlug}${sizeSlug ? `?size=${sizeSlug}` : ""}`;
+      const bedParams = new URLSearchParams();
+      if (sizeSlug) bedParams.set("size", sizeSlug);
+      if (!isJonas && o === "horizontal") bedParams.set("format", "horizontal");
+      const bedQs = bedParams.toString();
+
+      targetUrl = `${prefix}/products/beds/${flagshipSlug}${bedQs ? `?${bedQs}` : ""}`;
     } else if (category === "sofas") {
       const s = (p.sub_category || p.type || "").toLowerCase();
       const slug =
@@ -519,16 +526,51 @@ export function getStorefrontProductUrl(p, locale = null, options = {}) {
         slug = "overhead-storage-extension-cabinet";
       else if (s.includes("horiz") || o === "horizontal")
         slug = "horizontal-wall-bed-cabinet";
-      const sizeSlug = p.sizeSlug || null;
-      targetUrl = `${prefix}/products/cabinets/${slug}${sizeSlug ? `?size=${sizeSlug}` : ""}`;
+
+      const cabParams = new URLSearchParams();
+      let sizeSlug = p.sizeSlug || null;
+      if (!sizeSlug && p.width && p.length) {
+        const wCm = Math.round(Number(p.width) / 10);
+        const lCm = Math.round(Number(p.length) / 10);
+        const nameLower = String(p.name || "").toLowerCase();
+        if (s.includes("side") || s.includes("wardrobe")) {
+          const suffix = nameLower.includes("shelf") || nameLower.includes("shelves") ? "-shelves" : "-door";
+          sizeSlug = `${wCm}x${lCm}${suffix}`;
+        } else {
+          sizeSlug = `${wCm}x${lCm}`;
+        }
+      }
+      if (sizeSlug) cabParams.set("size", sizeSlug);
+      if (p.color) cabParams.set("color", String(p.color).toLowerCase());
+      const cabQs = cabParams.toString();
+      targetUrl = `${prefix}/products/cabinets/${slug}${cabQs ? `?${cabQs}` : ""}`;
     } else if (category === "tables") {
-      const s = (p.sub_category || p.type || "").toLowerCase();
-      let slug = "transforming-coffee-dining-table";
-      if (s.includes("mounted") || s.includes("folding"))
-        slug = "wall-mounted-folding-table";
-      else if (s.includes("extending") || s.includes("console"))
-        slug = "extending-console-dining-table";
-      targetUrl = `${prefix}/products/tables/${slug}`;
+      // Resolve live table flagship slug + pre-select exact finish variant (never use dead legacy slugs)
+      const pSlug = String(p.slug || "").trim();
+      const localVar =
+        (TABLES_CATALOG_VARIANTS || []).find(
+          (v) =>
+            (pSlug && v.slug === pSlug) ||
+            (p.sku && v.sku === p.sku) ||
+            (p.id != null && String(v.id) === String(p.id)),
+        ) || null;
+      const matchedFlagship =
+        (TABLES_FLAGSHIP_LIST || []).find(
+          (f) =>
+            (p.parent_slug && f.slug === p.parent_slug) ||
+            (localVar?.parent_slug && f.slug === localVar.parent_slug) ||
+            (pSlug &&
+              (f.slug === pSlug ||
+                (Array.isArray(f.aliases) && f.aliases.includes(pSlug)))),
+        ) || null;
+
+      const flagshipSlug =
+        matchedFlagship?.slug || p.parent_slug || localVar?.parent_slug || null;
+      if (flagshipSlug && pSlug && flagshipSlug !== pSlug) {
+        targetUrl = `${prefix}/products/tables/${flagshipSlug}?variant=${encodeURIComponent(pSlug)}`;
+      } else {
+        targetUrl = `${prefix}/products/tables/${flagshipSlug || pSlug || p.id}`;
+      }
     } else {
       targetUrl = `${prefix}/products/${category}/${p.slug || p.id}`;
     }
