@@ -264,7 +264,7 @@ const SNOWFLAKES = [
  * - t: translation helper t(key, fallback)
  * - localizedHref: helper to prefix internal links with current locale
  */
-export function CustomStarterHero({
+export function ChristmasHeroFriday({
   campaign = null,
   heroBanner = null,
   locale = "en",
@@ -273,21 +273,19 @@ export function CustomStarterHero({
 }) {
   const shouldReduceMotion = useReducedMotion();
   const hasPromo = Boolean(campaign && heroBanner?.enabled);
-  const headline =
-    (hasPromo && getLocalizedCampaignField(heroBanner, "headline", locale)) ||
-    t(
-      "home.christmasHeroTitleFriday",
-      "Pre-Christmas SALE - 10% off everything until Friday!",
-    );
+  const headline = t(
+    "home.christmasHeroTitle",
+    "Christmas SALE - 10% off everything until Friday!",
+  );
   const subtitle =
     (hasPromo && getLocalizedCampaignField(heroBanner, "subtitle", locale)) ||
     t(
-      "home.christmasHeroSubtitle",
+      "home.heroSubtitle",
       "Discover precision-engineered wall beds and multifunctional furniture tailored to your home.",
     );
   const ctaText =
     (hasPromo && getLocalizedCampaignField(heroBanner, "cta_text", locale)) ||
-    t("home.christmasShopCollection", "Explore");
+    t("home.explore", "Explore");
   const primaryLink = localizedHref(
     (hasPromo && heroBanner?.cta_link) || "/products",
   );

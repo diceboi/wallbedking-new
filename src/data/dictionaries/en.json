@@ -1,6 +1,6 @@
 {
   "home": {
-    "christmasHeroTitle": "Pre-Christmas SALE - 10% off everything until Friday!",
+    "christmasHeroTitle": "Christmas SALE - 10% off everything until Friday!",
     "heroTitle": "Modular Murphy Beds",
     "heroSubtitle": "Space-saving, handcrafted wall beds engineered for seamless everyday living.",
     "shopCollection": "Shop Collection",
@@ -21,7 +21,8 @@
     "startConfigurator": "Start configurator",
     "explore": "Explore",
     "addToExistingBed": "Add to your existing bed",
-    "viewMorphyBeds": "Explore MORPHY™ Beds"
+    "viewMorphyBeds": "Explore MORPHY™ Beds",
+    "christmasHeroTitleMonday": "Christmas SALE EXTENDED until Monday!"
   },
   "topbar": {
     "freeDelivery": "Free UK Mainland Delivery",

@@ -2,7 +2,8 @@
 
 import { DefaultClassicHero } from "./DefaultClassicHero";
 import { EditorialSplitHero } from "./EditorialSplitHero";
-import { CustomStarterHero } from "./CustomStarterHero";
+import { ChristmasHeroFriday } from "./ChristmasHeroFriday";
+import { ChristmasHeroMonday } from "./ChristmasHeroMonday";
 
 /**
  * HERO_COMPONENTS Registry
@@ -39,14 +40,24 @@ export const HERO_COMPONENTS = [
     Component: EditorialSplitHero,
   },
   {
-    id: "custom-starter",
-    name: "Left-Aligned Overlay Hero",
+    id: "christmas-friday",
+    name: "Christmas Friday Hero",
     description:
       "Bottom-left editorial overlay hero leaving the right side of the photo unobstructed (great starter template).",
-    file: "src/components/home/heroes/CustomStarterHero.jsx",
+    file: "src/components/home/heroes/ChristmasHeroFriday.jsx",
     previewImage: "/hero2.webp",
-    tags: ["Left-Aligned", "Template"],
-    Component: CustomStarterHero,
+    tags: ["Christmas", "Campaign"],
+    Component: ChristmasHeroFriday,
+  },
+  {
+    id: "christmas-monday",
+    name: "Christmas Monday Hero",
+    description:
+      "Bottom-left editorial overlay hero leaving the right side of the photo unobstructed (great starter template).",
+    file: "src/components/home/heroes/ChristmasHeroMonday.jsx",
+    previewImage: "/hero2.webp",
+    tags: ["Christmas", "Campaign"],
+    Component: ChristmasHeroMonday,
   },
 ];
 
